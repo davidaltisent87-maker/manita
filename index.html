@@ -288,7 +288,7 @@ async function mgStart(el,hint){const f=MGK&&FAM[MGK];if(f){const sc=document.qu
    Los toques durante la preparación no cuentan. Después, una única pasada. (beat: pausa corta entre los dos toques del Tam-Tam) */
 const BEAT_MS=350;
 function runSteps(){const c=ac();if(!c||S.mute)return;const t0=c.currentTime;[0,.26,.5,.7,.85,.96].forEach((dt,i)=>{const t=t0+dt;const b=c.createBuffer(1,c.sampleRate*.07,c.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,3);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700+i*120;const g=c.createGain();g.gain.value=.22+i*.07;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)})}
-/* Cuenta atrás 3·2·1·¡PUM! sobre el minijuego quieto (CD_MS por número), con la carrera del futbolista. */
+/* Cuenta atrás 3·2·1·¡YA! sobre el minijuego quieto (CD_MS por número), con la carrera del futbolista. */
 const CD_MS=330;
 function cdBeep(hi){const c=ac();if(!c||S.mute)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=hi?1320:660;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+(hi?.25:.12));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)}
 const ready=async(el,beat)=>{const s=el.querySelector('.go-s');
@@ -298,7 +298,7 @@ const ready=async(el,beat)=>{const s=el.querySelector('.go-s');
   const go=el.querySelector('.go');const orig=go?go.innerHTML:'';if(s)s.style.visibility='hidden';
   const show=(t,cls)=>{if(!go)return;go.innerHTML=`<span class="cdn ${cls||''}">${t}</span>`;go.classList.add('cding')};
   for(const n of ['3','2','1']){show(n);cdBeep(false);await wait(CD_MS)}
-  show('¡PUM!','pum');cdBeep(true);setTimeout(()=>{if(!go)return;go.classList.remove('cding');if(go.querySelector('.cdn'))go.innerHTML=orig},260)}
+  show('¡YA!','pum');cdBeep(true);setTimeout(()=>{if(!go)return;go.classList.remove('cding');if(go.querySelector('.cdn'))go.innerHTML=orig},260)}
  if(s){s.style.visibility='';s.textContent='¡YA!';s.style.color='#8fe0ae'}};
 function qual(d,c){return d<=c.gd/2?'gold':d<=c.gw/2?'green':'red'}
 // Registro local de tiros propios en tandas terminadas; no modifica el resultado.
