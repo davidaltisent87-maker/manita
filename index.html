@@ -129,6 +129,45 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 
 .bracket{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .bm{background:#0f1a13;border:1px solid #2a3a2e;border-radius:10px;padding:6px 8px;font-size:13px}.bm div{padding:2px 0}.bm .w{color:var(--gold2);font-weight:800}.bm b{display:block;font-size:11px;color:#cdb98f;margin-top:2px}
+.arenaStage{position:relative;isolation:isolate;width:100%;aspect-ratio:4/3;overflow:hidden;background:#1a2823;border-top:1px solid #aa855459;border-bottom:1px solid #aa855459;touch-action:manipulation;--goal-left:15%;--goal-right:85%;--goal-top:27%;--goal-floor:59%;--ball-x:50%;--ball-y:87%;--keeper-h:25%;--keeper-x:50%;--keeper-y:60%;--striker-x:24%;--striker-y:99%;--striker-h:57%;--banner-x:50%;--banner-y:22%;--banner-w:48%}
+.arenaBackground{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;z-index:0;pointer-events:none}
+.arenaShadow{position:absolute;left:var(--keeper-x);top:var(--keeper-y);width:10%;height:2.4%;border-radius:50%;background:#0007;filter:blur(4px);transform:translate(-50%,-50%);z-index:1;pointer-events:none;transition:left .30s}
+.arenaKeeper{position:absolute;left:var(--keeper-x);top:var(--keeper-y);height:var(--keeper-h);width:auto;max-width:none;transform:translate(-50%,-100%);object-fit:contain;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 2px #10151080);will-change:transform,left,top}
+.arenaKeeper.dive{height:auto;width:var(--keeper-dive-w);transform:translate(-50%,-55%);animation:diveIn .32s ease-out both}
+@keyframes diveIn{from{opacity:.55;scale:.9}to{opacity:1;scale:1}}
+.arenaStriker{position:absolute;left:var(--striker-x);top:var(--striker-y);height:var(--striker-h);width:auto;object-fit:contain;transform:translate(-50%,-100%);z-index:4;filter:drop-shadow(0 5px 5px #0e100e8c);pointer-events:none;transition:opacity .22s}
+.arenaStage[data-phase="flight"] .arenaStriker{opacity:.12}.arenaStage[data-phase="result"] .arenaStriker{opacity:0}
+.arenaBall{position:absolute;left:var(--ball-x);top:var(--ball-y);height:5.4%;width:auto;transform:translate(-50%,-50%);z-index:5;pointer-events:none;filter:drop-shadow(0 4px 2px #10171091);will-change:top,left,height}
+.arenaStage[data-phase="flight"] .arenaBall{transition:left .48s cubic-bezier(.15,.55,.5,1),top .48s cubic-bezier(.15,.55,.5,1),height .48s linear}
+.arenaStage[data-phase="flight"] .arenaBall.stop{transition-duration:.36s}
+.arenaBanner{position:absolute;left:var(--banner-x);top:var(--banner-y);width:var(--banner-w);min-height:4%;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%) rotate(-.6deg);color:#e9dfc4;font-size:clamp(8px,2.4vw,16px);font-weight:850;font-style:italic;letter-spacing:.08em;text-shadow:0 1px 2px #2c1722;padding:3px 4px;background:repeating-linear-gradient(90deg,#471a2c,#6a2537 15%,#4c1c2b 28%);box-shadow:0 3px 5px #08070888;clip-path:polygon(0 3%,20% 5%,38% 0,58% 5%,76% 1%,100% 2%,99% 100%,74% 94%,55% 99%,33% 95%,12% 100%,0 96%);z-index:1;pointer-events:none;white-space:nowrap;overflow:hidden}
+.arenaTargets{position:absolute;left:var(--goal-left);right:calc(100% - var(--goal-right));top:var(--goal-top);bottom:calc(100% - var(--goal-floor));z-index:6;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.arenaTargets button{background:#0000;border:1px solid #0000;cursor:pointer;min-width:0;border-radius:4px;padding:0;position:relative;color:white;touch-action:manipulation;transition:background .15s,border .15s}
+.arenaTargets button:focus-visible,.arenaTargets button[aria-pressed="true"]{outline:none;border:1.5px solid #ecce8b;background:#e4bf7328}
+.arenaTargets button[aria-pressed="true"]:after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);border:1.5px solid #fff4d8;border-radius:50%;box-shadow:0 0 8px #f7ce7c}
+.arenaStage:not([data-phase="aim"]) .arenaTargets{visibility:hidden;pointer-events:none}
+.arenaResult{position:absolute;z-index:7;left:50%;top:14%;transform:translateX(-50%);border:1px solid #e4c28c;box-shadow:0 5px 18px #0009;background:#17141ee8;border-radius:9px;padding:9px 18px;color:#ffe0a6;font-weight:950;letter-spacing:.08em;white-space:nowrap;font-size:clamp(15px,4.2vw,26px);animation:resultIn .23s ease-out both;pointer-events:none}
+@keyframes resultIn{from{opacity:0;transform:translate(-50%,-10px) scale(.93)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.arenaStage[data-phase="result"] .arenaResult.goal{color:#d0ffdb;border-color:#86dcb0}
+.arenaStage[data-phase="result"] .arenaResult.miss{color:#f9b9b8;border-color:#ba6d70}
+@media(prefers-reduced-motion:reduce){.arenaKeeper,.arenaBall,.arenaStriker,.arenaShadow,.arenaResult{animation:none!important;transition:none!important}}
+.arenaBanner{color:#492632;background:none;box-shadow:none;clip-path:none;text-shadow:0 1px 1px #fff3;transform:translate(-50%,-50%);letter-spacing:.11em}
+.arenaStage[data-phase="result"] .arenaStriker.celebrate{opacity:1;left:23%;height:64%;animation:celebrateIn .35s ease-out both}
+@keyframes celebrateIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+.arenaKeeper.centerSave{animation:diveIn .25s ease-out both;scale:1.04}
+
+.scene.arenaStage{height:auto!important;min-height:0!important;width:min(100%,calc(44svh*4/3));margin:0 auto;aspect-ratio:4/3;flex:none}
+#match.mgon .scene.arenaStage{width:min(100%,calc(30svh*4/3))}
+.arenaStage .backname{position:absolute;left:27%;top:68%;transform:translate(-50%,-50%);z-index:5;font:800 clamp(7px,2.1vw,12px) Georgia,serif;color:#f3e6c4;letter-spacing:.06em;text-shadow:0 1px 2px #000;pointer-events:none;transition:opacity .2s}
+.arenaStage:not([data-phase="aim"]) .backname{opacity:0}
+.arenaTargets .atg.on{border:1px dashed #ffffff40}
+.extIntro{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:flex-end;justify-content:center;transition:opacity .3s}
+.extIntro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;animation:extZoom 1.8s ease-out both}
+.extIntro>div{position:relative;text-align:center;padding:0 16px max(40px,env(safe-area-inset-bottom));text-shadow:0 2px 8px #000}
+.extIntro b{display:block;font:900 clamp(26px,8vw,44px) Georgia,serif;color:#ffd76a}.extIntro span{display:block;font-size:17px;color:#f3e6c4}.extIntro small{display:block;margin-top:10px;color:#cdb98f}
+.extIntro.out{opacity:0}@keyframes extZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.extIntro img{animation:none}}
+.rules h2{font:900 28px Georgia,serif;margin:8px 0 2px;color:var(--gold2)}.rules p{margin:6px 0;font-size:14.5px;line-height:1.45}.rules li{margin:5px 0}
 </style></head><body><div id="app"></div>
 <script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=6"></script>
 <script>
@@ -312,7 +351,7 @@ function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosH
  <div class="card"><div class="k" style="margin-bottom:6px">RETOS DE HOY</div>${R.l.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;${x.done?'color:#8fe0ae':''}"><span>${x.done?'✓ ':''}${x.t}</span><span class="muted" style="white-space:nowrap">${x.p}/${x.g} · +${x.r}</span></div>`).join('')}
   <div class="small muted" style="margin-top:4px">${R.bonus?'Bonus de hoy recogido.':'Cumple los tres: Roberto te deja elegir 1 futbolista entre 3.'}</div></div>
  ${(S.hist&&S.hist.length)?`<div class="card"><div class="k" style="margin-bottom:6px">ÚLTIMAS TANDAS</div>${S.hist.slice(0,5).map(h=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${h.w?'✅':'❌'} ${h.m=='amigo'?'🤝':'🤖'} ${esc(h.r)}</span><span class="muted" style="white-space:nowrap">${h.a}–${h.b}${h.s&&h.s.length?' · 🛂'+h.s.length:''}</span></div>`).join('')}</div>`:''}
- <div class="row"><button class="btn g" id="tr">🎯 Entrenar</button><button class="btn g" id="gd">❓ Cómo se juega</button></div>
+ <div class="row"><button class="btn g" id="tr">🎯 Entrenar</button><button class="btn g" id="gd">📋 Reglamento</button></div>
  <button class="btn g" id="io" style="margin-top:8px">💾 Copia de mi club (pasar a otro móvil o versión)</button>`);
  $('#play').onclick=()=>{ac();preMatch()};$('#friend').onclick=()=>window.friendMenu&&friendMenu();$('#mdemo').onclick=manitaDemo;$('#comp').onclick=compPreview;if($('#resume'))$('#resume').onclick=()=>{ac();roomResume()};$('#tr').onclick=()=>squad('train');$('#gd').onclick=guide;$('#io').onclick=clubIO;
  if(R.l.every(x=>x.done)&&!R.bonus)setTimeout(choose3,400)}
@@ -379,12 +418,40 @@ function compPreview(){const ov=document.createElement('div');ov.className='lobb
   <div class="card coach"><img src="assets/tito/avatar.webp" alt=""><div><div class="k">TITO PIZARRA</div><div style="font-size:14px;margin-top:3px">«Primero probamos bien los partidos contra amigos con código. Cuando funcionen sin un fallo, abrimos ligas y copa. Paciencia, presi, que Roma no se hizo en una tanda.»</div></div></div>
   <button class="btn" id="fr">🤝 Mientras tanto: jugar contra un amigo</button></div>`;
   ov.querySelector('#x').onclick=()=>ov.remove();ov.querySelector('#fr').onclick=()=>{ov.remove();window.friendMenu&&friendMenu()};ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()})};draw()}
-function guide(){const m=modal(`<h3>Cómo se juega</h3><div style="text-align:left;font-size:14.5px;line-height:1.5">
- <p><b>1 · Tiras tú.</b> Elige izquierda, centro o derecha y haz la técnica de tu futbolista (una por continente). <span class="dG">Amarillo</span>: gol imparable. <span class="dV">Verde</span>: gol si el portero se tira a otro lado. <span class="dR">Rojo</span>: fuera o al palo.</p>
- <p><b>2 · Paras tú.</b> Solo eliges a qué lado te tiras. Si aciertas, paras cualquier tiro verde. El continente de tu portero hace más difícil (o más fácil) la técnica del lanzador rival: lo ves antes de la tanda.</p>
- <p><b>3 · Conquista el mundo.</b> Cada gol sella el país de quien lo marca; cada parada, el de tu portero. Aunque pierdas la tanda.</p>
- <p><b>4 · Colecciona.</b> Gana fichas, abre sobres, descubre futbolistas y prueba cómo juega cada uno desde su carta.</p></div><button class="btn">Entendido</button>`);m.querySelector('button').onclick=()=>m.remove()}
-
+function guide(){const ov=document.createElement('div');ov.className='lobby';document.body.appendChild(ov);
+ const row=k=>{const i=CORD.indexOf(k),nx=CORD[(i+1)%5],pv=CORD[(i+4)%5];return`<tr style="border-top:1px solid #2a3a2e"><td>${CF[k]} ${CN[k]}</td><td style="color:#8fe0ae">${CF[nx]} ${FAM[nx].ic} ${FAM[nx].n}</td><td style="color:#ff8a7a">${CF[pv]} ${FAM[pv].ic} ${FAM[pv].n}</td></tr>`};
+ ov.innerHTML=`<div class="wrap rules" style="padding-top:max(14px,env(safe-area-inset-top))"><div class="row" style="align-items:center"><button class="btn g" id="x" style="width:auto;padding:8px 12px">✕ Cerrar</button><div class="k" style="margin-left:auto">REGLAMENTO DE MANITA</div></div>
+ <h2>Cómo se juega</h2><p class="muted small">Todo lo que pasa en un partido, explicado antes de jugar. Sin sorpresas.</p>
+ <div class="card"><div class="k">1 · EL PENALTI</div>
+  <p>El <b>lanzador</b> elige en secreto izquierda, centro o derecha y después hace la técnica de su carta. El <b>portero</b> solo elige un lado: no tiene minijuego.</p>
+  <p><span class="dG">● Dorado</span>: gol imparable, aunque el portero acierte el lado.<br><span class="dV">● Verde</span>: gol si el portero se tira a otro lado; parada si acierta.<br><span class="dR">● Rojo</span>: fuera o al palo, se tire donde se tire el portero.</p>
+  <p class="small muted">Si no eliges a tiempo, vas al centro. No hay azar escondido: lo que ves en la carta es lo que cuenta.</p></div>
+ <div class="card"><div class="k">2 · LAS CINCO TÉCNICAS (UNA POR CONTINENTE)</div>
+  ${CORD.map(k=>`<p>${CF[k]} <b>${FAM[k].ic} ${FAM[k].n}</b> · ${CN[k]}<br><span class="small">${FAM[k].how}.</span></p>`).join('')}
+  <p class="small muted">Todos los de un continente juegan la misma técnica; los mejores tienen más margen (zonas y milisegundos en su carta). Puedes probar a cualquiera desde su carta con «Probar».</p></div>
+ <div class="card"><div class="k">3 · PORTEROS: FAVORABLE Y DESFAVORABLE</div>
+  <p>Cada portero <b>frena</b> una técnica y <b>sufre</b> con otra, según su continente. Con las otras tres es neutro.</p>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr class="muted" style="font-size:12px"><td>Portero de…</td><td>Frena (▼ al rival)</td><td>Sufre con (▲ al rival)</td></tr>${CORD.map(row).join('')}</table>
+  <p class="small" style="margin-top:8px"><b>▼ Desfavorable para el lanzador</b>: su zona verde se encoge un 12 % y la dorada un 15 %.<br><b>▲ Favorable para el lanzador</b>: su zona verde crece un 12 % y la dorada un 15 %.<br><b>= Neutro</b>: no cambia nada.</p>
+  <p class="small muted">El portero nunca decide el gol por sí solo: solo hace más fácil o más difícil la técnica. Sigue mandando el color del tiro y el lado.</p></div>
+ <div class="card"><div class="k">4 · CÓMO ELEGIR TU ALINEACIÓN</div>
+  <p>Alineas <b>5 lanzadores</b> (en el orden en que tirarán) y <b>1 portero</b>.</p>
+  <p class="small">• <b>Mezcla continentes</b>: si pones a todos del mismo, un solo portero rival te frena a los cinco.<br>• <b>Tu portero</b>: piensa a qué continente frena. Si el rival suele llevar muchos de ese continente, es tu portero.<br>• <b>El orden importa</b>: pon delante a quien tenga ▲ o al más fiable; guarda a alguien bueno para la muerte súbita.<br>• <b>Ten banquillo</b>: un lanzador o un portero de otro continente te da opciones para el cambio.</p></div>
+ <div class="card"><div class="k">5 · CÓMO SE JUEGA UN PARTIDO, PASO A PASO</div>
+  <ol class="small" style="padding-left:18px;margin:6px 0"><li><b>Alineación a ciegas.</b> Cada uno elige sus 5 lanzadores, el orden y el portero sin ver nada del rival, y confirma.</li>
+  <li><b>Se destapan las dos alineaciones a la vez.</b> Ves su portero y sus lanzadores, con ▲ ▼ = en cada emparejamiento.</li>
+  <li><b>Ventana de cambios (25 segundos).</b> Cada uno puede hacer <b>1 cambio</b>: meter un lanzador del banquillo o cambiar el portero. Se hace a la vez y en secreto: no ves el cambio del rival hasta que los dos confirmáis. También puedes no cambiar nada.</li>
+  <li><b>Se destapan los cambios</b> y ya no se puede tocar nada más.</li>
+  <li><b>La tanda.</b> Tira primero el equipo de casa. Se alternan hasta <b>5 penaltis cada uno</b>, siempre los cinco aunque la tanda ya esté decidida, para que todos puedan sellar país.</li>
+  <li><b>Empate tras los cinco:</b> muerte súbita por parejas, siguiendo el mismo orden de lanzadores.</li>
+  <li><b>Final:</b> marcador, goles, dorados, paradas, fichas y sellos nuevos. Podéis pedir revancha.</li></ol>
+  <p class="small muted">Contra la máquina es igual: la máquina también puede hacer su cambio a la vez que tú, sin ver el tuyo.</p></div>
+ <div class="card"><div class="k">6 · JUEGO LIMPIO EN PARTIDOS ONLINE</div>
+  <p class="small">Cada decisión (alineación, cambio, lado y color del tiro) se sella en tu móvil antes de ver la del rival y luego se comprueba. Nadie puede ver tu elección antes de tiempo ni cambiarla después. Si alguien hace trampas, el partido se anula. Si se corta la conexión, puedes volver al partido donde lo dejaste.</p></div>
+ <div class="card"><div class="k">7 · CONQUISTA EL MUNDO</div>
+  <p class="small">Cada gol sella en tu pasaporte el país del lanzador; cada parada, el de tu portero. Aunque pierdas la tanda. Los sellos son para siempre. Ganas fichas por jugar (más si ganas), y con ellas abres sobres en la tienda de Roberto.</p></div>
+ <button class="btn big" id="ok" style="margin-bottom:24px">Entendido</button></div>`;
+ ov.querySelector('#x').onclick=ov.querySelector('#ok').onclick=()=>ov.remove()}
 /* =========================================================================
    BIENVENIDA: nombre del club → sobre de bienvenida → primera tanda
    ========================================================================= */
@@ -524,13 +591,14 @@ function cpuChange(rv,myShIds){if(Math.random()<.45)return null;const cnt={};myS
 function preMatch(){autoLine();if(!lineOk()){toast('Necesitas 5 lanzadores y un portero');return squad()}
  const rv={name:pick(RIVALS),sh:shuffle(FIELD.filter(p=>!S.line.sh.includes(p.id))).slice(0,5),gk:pick(GKS.filter(p=>p.id!=S.line.gk))};let changed=false;const cpu=cpuChange(rv,S.line.sh.slice());
  const draw=()=>{const m=$('#pm')||modal('');m.id='pm';const myG=BY[S.line.gk];m.querySelector('.dlg').innerHTML=`<div class="k">TANDA CONTRA LA MÁQUINA</div><h3>${esc(S.club)} <span class="muted" style="font-size:15px">vs</span> ${esc(rv.name)}</h3>
-  <div class="small" style="text-align:left;background:#1b2a20;border-radius:10px;padding:8px 10px;margin:6px 0">📋 <b>Regla:</b> ya veis las dos alineaciones. Cada uno puede hacer <b>1 cambio</b> (un lanzador o el portero) a la vez y sin ver el del otro. Después, a jugar.</div>
+  <div class="small" style="text-align:left;background:#1b2a20;border-radius:10px;padding:8px 10px;margin:6px 0">📋 <b>Regla:</b> ya veis las dos alineaciones. Cada uno puede hacer <b>1 cambio</b> (un lanzador o el portero) a la vez y sin ver el del otro. Después, a jugar. <a href="#" id="rgl" style="color:var(--gold2)">Ver reglamento</a></div>
   <div class="k" style="text-align:left;margin:10px 0 6px">PORTERO RIVAL</div><div class="who" style="text-align:left"><img src="${rv.gk.face||rv.gk.card}" alt=""><div><b>${esc(rv.gk.ap)}</b><div class="muted">${gkLine(rv.gk)}</div></div></div>
   <div class="k" style="text-align:left;margin:12px 0 6px">TUS LANZADORES CONTRA SU PORTERO ${changed?'· cambio hecho ✓':'· toca uno para cambiarlo'}</div><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:6px">${S.line.sh.map(id=>`<button class="pc" data-s="${id}" ${changed?'disabled':''}>${cardImg(BY[id])}<span class="fm">${FAM[cont(BY[id])].ic}</span><span style="font-size:10px">${ARW(vsGK(cont(rv.gk),cont(BY[id])))}</span></button>`).join('')}</div>
   <div class="k" style="text-align:left;margin:12px 0 6px">TU PORTERO CONTRA SUS LANZADORES</div><div class="who" style="text-align:left"><img src="${myG.face||myG.card}" alt=""><div><b>${esc(myG.ap)}</b><div class="muted">${gkLine(myG)}</div><div class="small">${rv.sh.map(p=>`${FAM[cont(p)].ic}${vsGK(cont(myG),cont(p))=='fuerte'?'▼':vsGK(cont(myG),cont(p))=='debil'?'▲':'='}`).join(' ')}</div></div></div>
   ${changed?'':'<button class="btn g" id="cg" style="margin-top:8px">🧤 Cambiar el portero (gasta tu cambio)</button>'}
   <button class="btn big" id="kick" style="margin-top:10px">¡A LA TANDA!</button><button class="btn g" id="bk" style="margin-top:8px">Volver</button>`;
   m.querySelector('#kick').onclick=()=>{m.remove();if(cpu){rv.gk=cpu.gk;const r=modal(`<div class="k">EL RIVAL TAMBIÉN HA CAMBIADO</div><h3>Entra ${esc(cpu.gk.ap)}</h3><p class="small">${gkLine(cpu.gk)}. Ha visto tus ${CN[cpu.why]} y ha cambiado a la vez que tú.</p><button class="btn" id="ok">A jugar</button>`);r.querySelector('#ok').onclick=()=>{r.remove();match(rv)}}else match(rv)};m.querySelector('#bk').onclick=()=>m.remove();
+  const rg=m.querySelector('#rgl');if(rg)rg.onclick=e=>{e.preventDefault();guide()};
   const cg=m.querySelector('#cg');if(cg)cg.onclick=()=>{const pool=ownP().filter(p=>p.pos=='POR'&&p.id!=S.line.gk);if(!pool.length){toast('No tienes más porteros');return}
    const m2=modal(`<h3>¿Qué portero entra?</h3><div class="grid">${pool.map(p=>`<button class="pc" data-in="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">🧤</span></button>`).join('')}</div><button class="btn g" id="c2" style="margin-top:10px">Cancelar</button>`);m2.querySelector('#c2').onclick=()=>m2.remove();
    m2.querySelectorAll('[data-in]').forEach(x=>x.onclick=()=>{S.line.gk=+x.dataset.in;changed=true;save();m2.remove();draw()})};
@@ -549,6 +617,41 @@ const RANK={red:0,green:1,gold:2};
 function cpuDir(hist){const w=[1,.6,1];hist.slice(-6).forEach(d=>w[d]+=.35);const s=w[0]+w[1]+w[2];let x=Math.random()*s;return x<w[0]?0:x<w[0]+w[1]?1:2}
 function resolve(sd,sq,kd){if(sq=='red')return'fuera';if(sq=='gold')return'gol';return kd===sd?'parada':'gol'}
 const others=(d)=>[0,1,2].filter(x=>x!==d);
+/* =========================================================================
+   ARENA (estadio cinematográfico de ChatGPT): solo presentación.
+   El resultado lo decide siempre el motor de MANITA; aquí solo se dibuja.
+   Arte por ID estable: si un futbolista no tiene pose propia se usa la genérica, nunca la cara de otro.
+   ========================================================================= */
+const AGEN={stadium:'assets/arena/stadium.webp',exterior:'assets/arena/exterior.webp',ready:'assets/arena/keeper_ready.webp',diveLeft:'assets/arena/keeper_dive_left.webp',diveRight:'assets/arena/keeper_dive_right.webp',catch:'assets/arena/keeper_catch.webp',striker:'assets/arena/striker.webp',ball:'assets/arena/ball.webp'};
+const ART_P={7203:{back:'assets/arena/tobias_back.webp',celebrate:'assets/arena/tobias_celebrate.webp'}};               // Tobias Kramer
+const ART_K={7103:{ready:'assets/arena/ardit_ready.webp',diveLeft:'assets/arena/ardit_dive_left.webp',diveRight:'assets/arena/ardit_dive_right.webp',catch:'assets/arena/ardit_ready.webp'}};  // Ardit Hoxha
+const AG={goal:{left:.16,right:.84,top:.307,floor:.604},ball:{x:.5,y:.858},keeper:{x:.5,floor:.603,height:.227},striker:{x:.27,floor:1.01,height:.48},banner:{x:.5,y:.25,width:.53},size:[1400,1050]};
+function arenaHTML(){return`<div class="scene arenaStage" id="scene" data-phase="aim"><img class="arenaBackground" src="${AGEN.stadium}" alt=""><div class="arenaBanner" hidden></div><div class="arenaShadow"></div><img class="arenaKeeper" src="${AGEN.ready}" alt=""><img class="arenaStriker" src="${AGEN.striker}" alt=""><div class="backname" id="bn"></div><img class="arenaBall" src="${AGEN.ball}" alt=""><div class="arenaTargets">${['Izquierda','Centro','Derecha'].map((t,i)=>`<button class="atg" data-t="${i}" aria-label="${t}"></button>`).join('')}</div><div class="arenaResult" hidden></div></div>`}
+function mkArena(ov){const R=ov.querySelector('.arenaStage'),q=c=>R.querySelector(c);const kp=q('.arenaKeeper'),st=q('.arenaStriker'),bl=q('.arenaBall'),sh=q('.arenaShadow'),rs=q('.arenaResult'),bn=q('.arenaBanner'),nm=q('#bn');
+ const set=(k,v)=>R.style.setProperty(k,(v*100)+'%');const g=AG;set('--goal-left',g.goal.left);set('--goal-right',g.goal.right);set('--goal-top',g.goal.top);set('--goal-floor',g.goal.floor);set('--ball-x',g.ball.x);set('--ball-y',g.ball.y);set('--keeper-h',g.keeper.height);set('--keeper-x',g.keeper.x);set('--keeper-y',g.keeper.floor);set('--keeper-dive-w',g.keeper.height*g.size[1]/g.size[0]*1.85);set('--striker-x',g.striker.x);set('--striker-y',g.striker.floor);set('--striker-h',g.striker.height);set('--banner-x',g.banner.x);set('--banner-y',g.banner.y);set('--banner-w',g.banner.width);
+ let P={},K={},run=0;const pre=a=>a.forEach(u=>{if(u){const i=new Image();i.src=u}});pre(Object.values(AGEN));
+ const A={scene:R,
+  pair(shooter,keeper){P=ART_P[shooter.id]||{};K=ART_K[keeper.id]||{};pre([P.back,P.celebrate,K.ready,K.diveLeft,K.diveRight,K.catch]);nm.textContent=P.back?'':shooter.ap.split(' ').slice(-1)[0].toUpperCase();A.reset()},
+  banner(t){t=String(t||'').slice(0,24);bn.textContent=t;bn.hidden=!t},
+  reset(){run++;R.dataset.phase='aim';rs.hidden=true;rs.textContent='';rs.className='arenaResult';st.src=P.back||AGEN.striker;st.className='arenaStriker';kp.src=K.ready||AGEN.ready;kp.className='arenaKeeper';kp.style.cssText='';sh.style.left='var(--keeper-x)';sh.style.top='var(--keeper-y)';bl.className='arenaBall';bl.style.cssText='';R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed','false'))},
+  mark(d){R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===d)))},
+  pickX(cx){const r=R.querySelector('.arenaTargets').getBoundingClientRect();const x=(cx-r.left)/r.width;return x<1/3?0:x<2/3?1:2},
+  async play(sd,sq,kd,out){const side=['left','center','right'][sd],keeper=['left','center','right'][kd],result={gol:'goal',parada:'save',fuera:'miss'}[out];const id=++run;
+   const L=g.goal.left,Rr=g.goal.right,T=g.goal.top,F=g.goal.floor,GW=Rr-L,GH=F-T;
+   const targetX={left:L+GW*.14,center:(L+Rr)/2,right:Rr-GW*.14}[side],diveX={left:L+GW*.30,center:(L+Rr)/2,right:Rr-GW*.30}[keeper];
+   let x=targetX,y=T+GH*(sq=='gold'?.22:.45);
+   if(result=='save'){x=keeper=='center'?g.keeper.x:(keeper=='left'?L+GW*.16:Rr-GW*.16);y=keeper=='center'?F-g.keeper.height*.72:F-GH*.38}
+   if(result=='goal'&&keeper==side){y=T+GH*.08;x=side=='center'?(L+Rr)/2:side=='left'?L+GW*.06:Rr-GW*.06}
+   if(result=='miss'){x=side=='left'?Math.max(.025,L-.085):side=='right'?Math.min(.975,Rr+.085):.62;y=side=='center'?T-.07:T+GH*.12}
+   R.dataset.phase='flight';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(id!==run)return;
+   if(keeper=='center'){kp.src=K.catch||AGEN.catch;kp.classList.add('centerSave')}
+   else{kp.src=keeper=='left'?(K.diveLeft||AGEN.diveLeft):(K.diveRight||AGEN.diveRight);kp.classList.add('dive');kp.style.left=(diveX*100)+'%';kp.style.top=((F-GH*.31)*100)+'%';sh.style.left=diveX*100+'%'}
+   bl.style.left=(x*100)+'%';bl.style.top=(y*100)+'%';bl.style.height='2.5%';bl.classList.toggle('stop',result=='save');
+   await wait(520);if(id!==run)return;R.dataset.phase='result';
+   if(result=='goal'&&P.celebrate){st.src=P.celebrate;st.classList.add('celebrate')}
+   rs.textContent=result=='goal'?(sq=='gold'?'¡GOL PERFECTO!':'¡GOL!'):result=='save'?'¡PARADA!':'¡FUERA!';rs.className='arenaResult '+result;rs.hidden=false}};
+ return A}
+function exteriorIntro(home,away){return new Promise(res=>{if(S.seenExt&&Math.random()<.5)return res();const d=document.createElement('div');d.className='extIntro';d.innerHTML=`<img src="${AGEN.exterior}" alt=""><div><div class="k">ESTADIO DE</div><b></b><span></span><small>Toca para saltar</small></div>`;d.querySelector('b').textContent=home;d.querySelector('span').textContent='recibe a '+away;document.body.appendChild(d);let done=false;const end=()=>{if(done)return;done=true;d.classList.add('out');setTimeout(()=>{d.remove();res()},300)};d.onclick=end;setTimeout(end,1600);S.seenExt=1})}
 const L_=window.M2L||{},T_=window.M2T||{},seenL={};
 function lineShot(p,out,q){const l=L_[p.id]||{};const pers=out=='gol'?l.g:l.f;const gen=out=='gol'?(q=='gold'?T_.gold:T_.gol):out=='parada'?T_.parada:T_.fuera;const k=p.id+out;if(pers&&(!seenL[k]||Math.random()<.55)){seenL[k]=1;return pers}return pick(gen||[''])}
 function lineKeep(g,out){const l=L_[g.id]||{};if(out=='parada')return l.p&&Math.random()<.75?l.p:pick(T_.parada);if(out=='gol')return l.e&&Math.random()<.6?l.e:pick(T_.gol);return pick(T_.fuera)}
@@ -557,36 +660,26 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
  const me={sh:S.line.sh.map(id=>BY[id]),gk:BY[S.line.gk],res:[]},op={sh:rv.sh,gk:rv.gk,res:[]};
  const tally=a=>a.filter(x=>x=='gol').length;const st={gold:0,saves:0,goals:0,newSeals:[],run:retosHoy().run||0};
  ov.innerHTML=`<div class="sb"><div class="tm">${esc(S.club)}</div><div style="text-align:center"><div class="sc" id="sc">0 – 0</div><div class="dots" id="d1"></div><div class="dots" id="d2"></div></div><div class="tm" style="text-align:right">${esc(rv.name)}</div></div>
- <div class="scene" id="scene"><div class="world" id="world"><img class="bg" src="assets/campo.webp" alt=""><div class="backname" id="bn"></div>
-  ${[0,1,2].map(i=>`<div class="target" data-t="${i}" style="left:${TGT.green[i][0]/IMG.w*100}%;top:${TGT.green[i][1]/IMG.h*100}%"></div>`).join('')}
-  <div class="ent keeper" id="kp"><img src="assets/keeper.svg" alt=""></div><div class="ent ball" id="bl"><img src="assets/ball.png" alt=""></div></div><div class="boom" id="boom"></div></div>
+ ${arenaHTML()}
  <div class="panel" id="pn"></div>`;
- const world=ov.querySelector('#world'),scene=ov.querySelector('#scene');const fit=()=>{const H=scene.clientHeight,W=H*IMG.w/IMG.h;world.style.width=W+'px';world.style.left=(scene.clientWidth/2-(IMG.keeper[0]-30)/IMG.w*W)+'px'};fit();
- const kp=ov.querySelector('#kp'),bl=ov.querySelector('#bl'),pn=ov.querySelector('#pn'),boom=ov.querySelector('#boom');
- const reset=()=>{Object.assign(kp.style,pc(...IMG.keeper));kp.style.transform='translate(-50%,-50%)';Object.assign(bl.style,pc(...IMG.ball));bl.style.transform='translate(-50%,-50%) scale(1)';boom.className='boom'};reset();
+ const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};const pn=ov.querySelector('#pn');AR.banner((S.std&&S.std.banner)||('¡Vamos '+(S.club||'equipo')+'!'));
  const dots=()=>{const row=(a,el)=>{const arr=a.length<=5?a:a.slice(-5);ov.querySelector(el).innerHTML=Array.from({length:5},(_,i)=>`<i class="${arr[i]=='gol'?'g':arr[i]?'f':''}"></i>`).join('')};row(me.res,'#d1');row(op.res,'#d2');ov.querySelector('#sc').textContent=`${tally(me.res)} – ${tally(op.res)}`};dots();
  const over=()=>{const a=me.res,b=op.res,x=tally(a),y=tally(b);if(a.length<5||b.length<5)return false;return a.length==b.length&&x!=y};
- async function anim(sd,sq,kd,kq,out){whistle();await wait(450);kick();const tg=out=='fuera'?TGT.red[sd]:out=='parada'?TGT.save[sd]:sq=='gold'?TGT.gold[sd]:TGT.green[sd];
-  const kx=[IMG.keeper[0]-74,IMG.keeper[0],IMG.keeper[0]+74][kd],ky=kd==1?IMG.keeper[1]-14:IMG.keeper[1]+6-(sq=='gold'?34:0),rot=[-68,0,68][kd];
-  const W=world.clientWidth,Hh=world.clientHeight,dx=(tg[0]-IMG.ball[0])/IMG.w*W,dy=(tg[1]-IMG.ball[1])/IMG.h*Hh;
-  bl.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${dx*.55}px),calc(-50% + ${dy*.55-30}px)) scale(.78) rotate(220deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.52) rotate(420deg)`}],{duration:540,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
-  const kdx=(kx-IMG.keeper[0])/IMG.w*W,kdy=(ky-IMG.keeper[1])/IMG.h*Hh;kp.animate([{transform:'translate(-50%,-50%) rotate(0)'},{transform:`translate(calc(-50% + ${kdx}px),calc(-50% + ${kdy}px)) rotate(${rot}deg)`}],{duration:420,delay:90,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'});
-  await wait(560);
-  if(out=='parada'){bl.animate([{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.52)`},{transform:`translate(calc(-50% + ${dx*.7}px),calc(-50% + ${dy*.2+40}px)) scale(.7)`}],{duration:500,easing:'ease-out',fill:'forwards'});SND.hit&&SND.hit()}
-  else if(out=='fuera'){post()}else{SND.crowdStart&&0;SND.applause&&SND.applause(1.6,sq=='gold'?1.2:.8);scene.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,2px)'},{transform:'translate(0,0)'}],{duration:220})}
-  boom.innerHTML=out=='gol'?(sq=='gold'?'<span style="color:#ffd76a">¡GOLAZO!</span><small>DORADO</small>':'<span style="color:#fff">¡GOL!</span>'):out=='parada'?(kq=='gold'&&sq=='gold'?'<span style="color:#8fd6ff">¡PARADÓN!</span>':'<span style="color:#8fd6ff">¡PARADÓN!</span>'):'<span style="color:#ff8a7a">¡FUERA!</span>';boom.className='boom on';await wait(1300);reset()}
+ async function anim(sd,sq,kd,kq,out){whistle();await wait(450);kick();await AR.play(sd,sq,kd,out);
+  if(out=='parada'){SND.hit&&SND.hit()}else if(out=='fuera'){post()}else{SND.applause&&SND.applause(1.6,sq=='gold'?1.2:.8)}
+  await wait(1300);AR.reset()}
  const seal=p=>{p.nacs.forEach(n=>{if(!S.sellos[n]){S.sellos[n]={p:p.id,d:today()};st.newSeals.push(n);toast(`🛂 Nuevo sello: ${(CO[n]||{}).f||''} ${(CO[n]||{}).n||n}`)}})};
  const colorTxt=q=>q=='gold'?'<span class="dG">DORADO</span>':q=='green'?'<span class="dV">VERDE</span>':'<span class="dR">ROJO</span>';
- const dirPick=(ban,limit)=>new Promise(res=>{let done=false,tmo=null;const go=d=>{if(done||d===ban)return;done=true;clearTimeout(tmo);ov.querySelectorAll('.target').forEach(t=>{t.classList.remove('on');t.onclick=null});scene.onpointerdown=scene.onpointerup=null;res(d)};
+ const dirPick=(ban,limit)=>new Promise(res=>{let done=false,tmo=null;const go=d=>{if(done||d===ban)return;done=true;clearTimeout(tmo);ov.querySelectorAll('.atg').forEach(t=>{t.classList.remove('on');t.onclick=null});scene.onpointerdown=scene.onpointerup=null;AR.mark(d);res(d)};
   pn.insertAdjacentHTML('beforeend',`<div class="dirs">${['⬅ Izquierda','⬆ Centro','Derecha ➡'].map((t,k)=>`<button data-d="${k}">${t}</button>`).join('')}</div><div class="small muted" style="text-align:center">También puedes tocar la portería o deslizar el dedo hacia ella.</div>`);
-  ov.querySelectorAll('.target').forEach(t=>{t.classList.add('on');t.onclick=()=>go(+t.dataset.t)});pn.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go(+b.dataset.d));
-  let sx=0,sy=0;scene.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};scene.onpointerup=e=>{if(sy-e.clientY<30)return;const r=world.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*IMG.w,g=IMG.goal,w=(g.r-g.l)/3;go(x<g.l+w?0:x<g.l+2*w?1:2)};
+  ov.querySelectorAll('.atg').forEach(t=>{t.classList.add('on');t.onclick=()=>go(+t.dataset.t)});pn.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go(+b.dataset.d));
+  let sx=0,sy=0;scene.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};scene.onpointerup=e=>{if(sy-e.clientY<30)return;go(AR.pickX(e.clientX))};
   if(limit){const cd=document.createElement('div');cd.className='small';cd.style.cssText='text-align:center;color:#e7c27a';pn.appendChild(cd);let left=Math.round(limit/1000);const tick2=()=>{if(done)return;cd.textContent=`Si no eliges en ${left} s, te quedas en el centro`;left--;if(left<0){toast('Sin elegir: centro');go(1)}else tmo=setTimeout(tick2,1000)};tick2()}});
- let i=0;const myDirs=[];
+ await exteriorIntro(S.club||'Tu club',rv.name);let i=0;const myDirs=[];
  while(!over()){
   // ---- tiras tú
-  const sh=me.sh[i%5];ov.querySelector('#bn').textContent=sh.ap.split(' ').slice(-1)[0].toUpperCase();
-  pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>Tira ${esc(sh.ap)}</b><div class="muted">${FAM[cfg(sh).fam].ic} ${FAM[cfg(sh).fam].n} · ${traits(sh)[0]}</div></div></div><div class="k" style="text-align:center">1 · ¿DÓNDE TIRAS?</div>`;
+  const sh=me.sh[i%5];AR.pair(sh,op.gk);
+  pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>Tira ${esc(sh.ap)}</b><div class="muted">${FAM[cfg(sh).fam].ic} ${traits(sh)[0]}</div></div></div><div class="k" style="text-align:center">1 · ¿DÓNDE TIRAS?</div>`;
   const sd=await dirPick();pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>${esc(sh.ap)}</b><div class="muted">Tiras ${['a la izquierda','al centro','a la derecha'][sd]}${sd==1?'':''}</div></div></div><div id="mg"></div>`;
   ov.classList.add('mgon');setTimeout(fit,260);const sq=await runMechanic(pn.querySelector('#mg'),sh,sd,op.gk);ov.classList.remove('mgon');setTimeout(fit,260);const kd=cpuDir(myDirs);myDirs.push(sd);const out=resolve(sd,sq,kd);const kq='green';
   pn.innerHTML=`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(op.gk.ap)} se tira ${['a la izquierda','al centro','a la derecha'][kd]}</div>`;
@@ -595,7 +688,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   if(out=='gol'){st.goals++;seal(sh);st.run++;retoAdd('racha',st.run,true)}else st.run=0;
   if(over())break;
   // ---- paras tú
-  const os=op.sh[i%5];ov.querySelector('#bn').textContent=os.ap.split(' ').slice(-1)[0].toUpperCase();
+  const os=op.sh[i%5];AR.pair(os,me.gk);
   pn.innerHTML=`<div class="who"><img src="${os.face||os.card}" alt=""><div><b>Tira ${esc(os.ap)}</b><div class="muted">Paras tú con ${esc(me.gk.ap)} · ${FAM[cfg(me.gk).fam].ic} ${FAM[cfg(me.gk).fam].n}</div></div></div><div class="k" style="text-align:center">¿A QUÉ LADO TE TIRAS?</div>`;
   const sd2=botDir(),sq2=botShot(os,me.gk);const ban=null;{const v=vsGK(cont(me.gk),cont(os));pn.insertAdjacentHTML('beforeend',`<div class="small" style="text-align:center;color:${v=='fuerte'?'#8fe0ae':v=='debil'?'#ff8a7a':'#cdb98f'}">${v=='fuerte'?'Tu portero le complica la técnica ('+FAM[cont(os)].n+')':v=='debil'?'Ojo: su técnica ('+FAM[cont(os)].n+') le va bien contra tu portero':'Emparejamiento neutro'}</div>`)}
   const kd2=await dirPick(ban,12000);
