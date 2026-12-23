@@ -20,9 +20,9 @@ const dupCount=()=>owned().reduce((a,id)=>a+Math.max(0,S.own[id]-1),0);
 function takeDups(n){const L=owned().filter(id=>S.own[id]>1).sort((a,b)=>S.own[b]-S.own[a]);const out=[];while(out.length<n){const id=L.find(i=>S.own[i]>1);if(id==null)break;S.own[id]--;out.push(id);L.sort((a,b)=>S.own[b]-S.own[a])}return out}
 
 /* ---------- navegación: Inicio · Mi Club · Tienda · Pasaporte · Competir ---------- */
-function nav(){const it=[['home','⚽','Inicio'],['squad','👥','Mi Club'],['packs','🛒','Tienda'],['pass','🌍','Pasaporte'],['compNav','🏆','Competir']];return`<div class="nav">${it.map(([k,i,n])=>`<button data-nav="${k}" class="${NAV==k||(k=='squad'&&NAV=='ident')?'on':''}"><b>${i}</b>${n}</button>`).join('')}</div>`}
+function nav(){const it=[['home','⚽','Inicio'],['squad','👥','Mi Club'],['packs','🛒','Tienda'],['pass','🌍','Pasaporte'],['compNav','⚔️','Cromoduelo']];return`<div class="nav">${it.map(([k,i,n])=>`<button data-nav="${k}" class="${NAV==k||(k=='squad'&&NAV=='ident')?'on':''}"><b>${i}</b>${n}</button>`).join('')}</div>`}
 function paint(h){app.innerHTML=topBar()+`<div class="wrap">${h}</div>`+nav();app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>({home,squad,packs,pass,compNav})[b.dataset.nav]());$('#mute').onclick=()=>{S.mute=!S.mute;save();$('#mute').textContent=S.mute?'🔇':'🔊'};window.scrollTo(0,0)}
-function compNav(){compPreview()}
+function compNav(){if(window.cromoduelo)cromoduelo();else compPreview()}
 function rob(){packs('inter')}
 
 /* ---------- MI CLUB: pestañas Plantilla | Identidad ---------- */

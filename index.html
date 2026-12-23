@@ -189,6 +189,7 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 @keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) rotate(-8deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.stampfx{animation:none;opacity:1;transform:translate(-50%,-50%)}}
 .go.cding{filter:saturate(.75)}.go .cdn{display:inline-block;font:900 34px/1 system-ui;margin:-12px 0;letter-spacing:.02em;animation:cdpop .3s ease-out}.go .cdn.pum{color:#0d4a2a}#match .go.popgo,#tmg .go.popgo,.go.popgo{animation:cdpop .3s ease-out}@keyframes cdpop{from{transform:scale(1.7);opacity:0}35%{opacity:1}to{transform:scale(1);opacity:1}}
+.cduelb{background:linear-gradient(90deg,#7a1d16,#b3402a)!important;color:#ffe9c4!important;border:1px solid #e3a35a!important;position:relative}.cduelb .cdbadge{position:absolute;top:-7px;right:-4px;background:#2f8f58;color:#fff;font:900 12px system-ui;border-radius:99px;padding:3px 8px;border:2px solid #1a0f0c}
 .motto{text-align:center;margin:2px 0 10px}.motto b{display:block;font:italic 800 22px Georgia,serif;color:var(--gold2);letter-spacing:.01em}.motto span{display:block;font:600 12px system-ui;color:#b8a582;letter-spacing:.04em;margin-top:2px}
 #match .arenaStriker.runup{animation:runup .19s ease-in-out infinite alternate}@keyframes runup{from{translate:0 0}to{translate:0 -1.6%}}
 </style><link rel="stylesheet" href="manita-card.css?v=1"></head><body><div id="app"></div>
@@ -427,24 +428,25 @@ function statsInfo(p){const m=window.MANITA_CARD&&MANITA_CARD.get(p.id);if(!m)re
    ========================================================================= */
 function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosHoy();const nSel=Object.keys(S.sellos).length,nC=Object.keys(CO).length;
  const dup=owned().reduce((a,id)=>a+Math.max(0,S.own[id]-1),0);
- let tip;if(S.tandas==0)tip=['analisis','Pulsa JUGAR TANDA. Eliges dónde tiras y clavas la mecánica de tu futbolista. Marca con él y su país se sella en tu pasaporte.'];
+ let tip;if(S.tandas==0)tip=['analisis','Empieza con un Entrenamiento contra la máquina. Eliges dónde tiras y clavas la mecánica de tu futbolista. Marca con él y su país se sella en tu pasaporte.'];
  else if(S.fichas>=ECO.carta)tip=['bienvenida',`Tienes 🪙 ${nf(S.fichas)}. Abre un sobre en la Tienda: cada futbolista nuevo es un país más por conquistar.`];
  else if(dup)tip=['alerta',`Tienes ${dup} repetido${dup>1?'s':''}. En la Tienda, «Intercambio», Roberto te los cambia por futbolistas.`];
  else if(nSel<3)tip=['analisis','Marca con futbolistas distintos para sellar más países. Cámbialos en «Plantilla».'];
  else tip=['victoria','Cumple los retos de hoy y gana fichas para el próximo sobre.'];
- paint(`<div class="motto"><b>Un gol, un país.</b><span>Conquista el mundo a penaltis · llevas ${nSel} ${nSel==1?'país':'países'}</span></div><div class="card coach"><img src="assets/tito/avatar.webp" alt="Tito Pizarra"><div><div class="k">TITO PIZARRA · LO SIGUIENTE</div><div style="font-size:14px;line-height:1.4;margin-top:3px">${tip[1]}</div></div></div>
+ paint(`<div class="motto"><b>Un gol, un país.</b><span>Conquista el mundo a penaltis · llevas ${nSel} ${nSel==1?'país':'países'}</span></div>
  ${(typeof NET!=='undefined'&&NET.me&&NET.me.code&&!NET.me.left&&!NET.me.done&&Date.now()-(NET.me.at||0)<2*36e5)?`<button class="btn big" id="resume" style="background:linear-gradient(#ffd76a,#e0a92e);color:#231a05">⏯ VOLVER AL PARTIDO · ${esc(NET.me.code)}</button>`:''}
- <button class="btn big" id="friend">🤝 JUGAR CONTRA UN AMIGO</button>
- <div class="row"><button class="btn g" id="play">🤖 Contra la máquina</button><button class="btn g" id="qk" disabled title="Próximamente">🌍 Online rápido<br><small style="font-weight:500">próximamente</small></button></div>
- <div class="row" style="margin-top:8px"><button class="btn g" id="mdemo" style="border-color:#d9b26a">✋ Manita<br><small style="font-weight:500">pronósticos (demo)</small></button><button class="btn g" id="comp" style="border-color:#d9b26a">🏆 Ligas y Copa<br><small style="font-weight:500">próximamente</small></button></div>
+ <div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">PASAPORTE MUNDIAL</div><b>${nSel} / ${nC}</b></div><div class="prog" style="margin-top:6px"><i style="width:${Math.round(nSel/nC*100)}%"></i></div></div>
+ <button class="btn big cduelb" id="cduel">⚔️ CROMODUELO<br><small id="cdst" style="font-weight:600;font-size:13px">Juégate un cromo y gana un país que te falta</small></button>
+ <button class="btn big" id="friend" style="margin-top:8px">🤝 AMISTOSO CON UN AMIGO<br><small style="font-weight:600;font-size:13px">sin riesgo · no se juega ningún cromo</small></button>
+ <div class="row" style="margin-top:8px"><button class="btn g" id="play">🤖 Entrenamiento<br><small style="font-weight:500">tanda contra la máquina</small></button><button class="btn g" id="tr">🎯 Entrenar<br><small style="font-weight:500">un futbolista</small></button></div>
+ <div class="card coach"><img src="assets/tito/avatar.webp" alt="Tito Pizarra"><div><div class="k">TITO PIZARRA · LO SIGUIENTE</div><div style="font-size:14px;line-height:1.4;margin-top:3px">${tip[1]}</div></div></div>
  <div class="legend"><span class="dG">● Dorado: gol imparable</span><span class="dV">● Verde: lo para si acierta el lado</span><span class="dR">● Rojo: fuera</span></div>
- <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">PASAPORTE MUNDIAL</div><b>${nSel} / ${nC}</b></div><div class="prog" style="margin-top:8px"><i style="width:${Math.round(nSel/nC*100)}%"></i></div><div class="small muted" style="margin-top:6px">Marca con un futbolista (o para con un portero) y su país queda sellado para siempre.</div></div>
  <div class="card"><div class="k" style="margin-bottom:6px">RETOS DE HOY</div>${R.l.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;${x.done?'color:#8fe0ae':''}"><span>${x.done?'✓ ':''}${x.t}</span><span class="muted" style="white-space:nowrap">${x.p}/${x.g} · +${x.r}</span></div>`).join('')}
   <div class="small muted" style="margin-top:4px">${R.bonus?'Bonus de hoy recogido.':'Cumple los tres: Roberto te deja elegir 1 futbolista entre 3.'}</div></div>
  ${(S.hist&&S.hist.length)?`<div class="card"><div class="k" style="margin-bottom:6px">ÚLTIMAS TANDAS</div>${S.hist.slice(0,5).map(h=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${h.w?'✅':'❌'} ${h.m=='amigo'?'🤝':'🤖'} ${esc(h.r)}</span><span class="muted" style="white-space:nowrap">${h.a}–${h.b}${h.s&&h.s.length?' · 🛂'+h.s.length:''}</span></div>`).join('')}</div>`:''}
- <div class="row"><button class="btn g" id="tr">🎯 Entrenar</button><button class="btn g" id="gd">📋 Reglamento</button></div>
+ <div class="row"><button class="btn g" id="mdemo">✋ ¡Chócala!<br><small style="font-weight:500">pronósticos (demo)</small></button><button class="btn g" id="gd">📋 Reglamento</button></div>
  <button class="btn g" id="io" style="margin-top:8px">💾 Copia de mi club (pasar a otro móvil o versión)</button>`);
- $('#play').onclick=()=>{ac();preMatch()};$('#friend').onclick=()=>window.friendMenu&&friendMenu();$('#mdemo').onclick=manitaDemo;$('#comp').onclick=compPreview;if($('#resume'))$('#resume').onclick=()=>{ac();roomResume()};$('#tr').onclick=()=>squad('train');$('#gd').onclick=guide;$('#io').onclick=clubIO;
+ $('#play').onclick=()=>{ac();preMatch()};$('#friend').onclick=()=>window.friendMenu&&friendMenu();$('#mdemo').onclick=manitaDemo;if(window.cromoduelo)$('#cduel').onclick=()=>cromoduelo();if($('#resume'))$('#resume').onclick=()=>{ac();roomResume()};$('#tr').onclick=()=>squad('train');$('#gd').onclick=guide;$('#io').onclick=clubIO;
  if(R.l.every(x=>x.done)&&!R.bonus)setTimeout(choose3,400)}
 // Validación estricta de un club importado: solo se aceptan campos conocidos, ids reales y números razonables.
 function validClub(r){if(!r||typeof r!=='object'||r.v!==1||!r.own||typeof r.own!=='object')return null;const int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;const ds=/^\d{4}-\d{2}-\d{2}$/;
@@ -693,7 +695,7 @@ function cpuChange(rv,myShIds){if(Math.random()<.45)return null;const cnt={};myS
  const want=CORD[(CORD.indexOf(top)+4)%5];if(cont(rv.gk)==want)return null;const pool=GKS.filter(g=>cont(g)==want&&g.id!=S.line.gk);if(!pool.length)return null;return{gk:pick(pool),why:top}}
 function preMatch(rvIn){autoLine();if(!lineOk()){toast('Necesitas 5 lanzadores y un portero');return squad()}
  const rv=rvIn||{name:pick(RIVALS),sh:shuffle(FIELD.filter(p=>!S.line.sh.includes(p.id))).slice(0,5),gk:pick(GKS.filter(p=>p.id!=S.line.gk))};let changed=false;const cpu=cpuChange(rv,S.line.sh.slice());
- const draw=()=>{const m=$('#pm')||modal('');m.id='pm';const myG=BY[S.line.gk];m.querySelector('.dlg').innerHTML=`<div class="k">${rv.title||'TANDA CONTRA LA MÁQUINA'}</div><h3>${esc(S.club)} <span class="muted" style="font-size:15px">vs</span> ${esc(rv.name)}</h3>
+ const draw=()=>{const m=$('#pm')||modal('');m.id='pm';const myG=BY[S.line.gk];m.querySelector('.dlg').innerHTML=`<div class="k">${rv.title||'ENTRENAMIENTO · TANDA CONTRA LA MÁQUINA'}</div><h3>${esc(S.club)} <span class="muted" style="font-size:15px">vs</span> ${esc(rv.name)}</h3>
   <div class="small" style="text-align:left;background:#1b2a20;border-radius:10px;padding:8px 10px;margin:6px 0">📋 <b>Regla:</b> ya veis las dos alineaciones. Cada uno puede hacer <b>1 cambio</b> (un lanzador o el portero) a la vez y sin ver el del otro. Después, a jugar. <a href="#" id="rgl" style="color:var(--gold2)">Ver reglamento</a></div>
   <div class="k" style="text-align:left;margin:10px 0 6px">PORTERO RIVAL</div><div class="who" style="text-align:left"><img src="${rv.gk.face||rv.gk.card}" alt=""><div><b>${esc(rv.gk.ap)}</b><div class="muted">${gkLine(rv.gk)}</div></div></div>
   <div class="k" style="text-align:left;margin:12px 0 6px">TUS LANZADORES CONTRA SU PORTERO ${changed?'· cambio hecho ✓':'· toca uno para cambiarlo'}</div><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:6px">${S.line.sh.map(id=>`<button class="pc" data-s="${id}" ${changed||id==rv.lock?'disabled':''}>${id==rv.lock?'<span class="cdlock">EN JUEGO</span>':''}${cardImg(BY[id])}<span class="fm">${FAM[cont(BY[id])].ic}</span><span style="font-size:10px">${ARW(vsGK(cont(rv.gk),cont(BY[id])))}</span></button>`).join('')}</div>
@@ -705,7 +707,7 @@ function preMatch(rvIn){autoLine();if(!lineOk()){toast('Necesitas 5 lanzadores y
   const cg=m.querySelector('#cg');if(cg)cg.onclick=()=>{const pool=ownP().filter(p=>p.pos=='POR'&&p.id!=S.line.gk);if(!pool.length){toast('No tienes más porteros');return}
    const m2=modal(`<h3>¿Qué portero entra?</h3><div class="grid">${pool.map(p=>`<button class="pc" data-in="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">🧤</span></button>`).join('')}</div><button class="btn g" id="c2" style="margin-top:10px">Cancelar</button>`);m2.querySelector('#c2').onclick=()=>m2.remove();
    m2.querySelectorAll('[data-in]').forEach(x=>x.onclick=()=>{S.line.gk=+x.dataset.in;changed=true;save();m2.remove();draw()})};
-  if(!changed)m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const out=+b.dataset.s;const bench=ownP().filter(p=>p.pos!='POR'&&!S.line.sh.includes(p.id));if(!bench.length){toast('No tienes más lanzadores');return}
+  if(!changed)m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const out=+b.dataset.s;const bench=ownP().filter(p=>p.pos!='POR'&&!S.line.sh.includes(p.id)&&p.id!==rv.noIn);if(!bench.length){toast('No tienes más lanzadores');return}
    const m2=modal(`<h3>¿Quién entra?</h3><div class="grid">${bench.map(p=>`<button class="pc" data-in="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">${FAM[cont(p)].ic}</span><span style="font-size:10px">${ARW(vsGK(cont(rv.gk),cont(p)))}</span></button>`).join('')}</div><button class="btn g" id="c2" style="margin-top:10px">Cancelar</button>`);m2.querySelector('#c2').onclick=()=>m2.remove();
    m2.querySelectorAll('[data-in]').forEach(x=>x.onclick=()=>{S.line.sh=S.line.sh.map(y=>y==out?+x.dataset.in:y);changed=true;save();m2.remove();draw()})})};draw()}
 // coordenadas de la imagen del campo (582×364)
@@ -848,4 +850,4 @@ function rob(){NAV='rob';const dup=owned().filter(id=>S.own[id]>1).map(id=>BY[id
   m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{if(!(S.own[p.id]>0)){m.remove();return rob()}S.own[p.id]--;S.fichas+=ECO.recompra;save();SND.coins&&SND.coins(3);m.remove();rob()}})}
 
 home();
-</script><script src="paul.js?v=2"></script><script src="club.js?v=4"></script><script src="online.js?v=4"></script><script src="cromo.js?v=1"></script></body></html>
+</script><script src="paul.js?v=2"></script><script src="club.js?v=5"></script><script src="online.js?v=4"></script><script src="cromo.js?v=2"></script></body></html>
