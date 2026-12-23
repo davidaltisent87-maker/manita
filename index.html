@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>MANITA · Penaltis</title>
+<style>
+:root{--bg:#0c0909;--card:#1a1312;--line:#3a2a22;--gold:#e7c27a;--gold2:#f2d48f;--gar:#7a1f2d;--txt:#f3e6c8;--mut:#b8a27e;--green:#4cc477;--red:#e2574c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:520px;margin:0 auto;min-height:100svh;position:relative;padding-bottom:84px}
+.top{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 8px}
+.top .logo{font:900 22px/1 Georgia,serif;letter-spacing:.06em;color:var(--gold2)}
+.top .club{font-size:12px;color:var(--mut);margin-top:2px}
+.chip{margin-left:auto;background:#241a17;border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.wrap{padding:0 14px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.k{font:800 11px system-ui;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;color:#2a1608;background:linear-gradient(180deg,#f0d48d,#c9a24a);box-shadow:0 6px 18px rgba(201,162,74,.22)}
+.btn.big{padding:20px;font-size:20px;letter-spacing:.04em}
+.btn.g{background:#221816;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.muted{color:var(--mut)}.small{font-size:12.5px}
+.coach{display:flex;gap:12px;align-items:center;border-color:#6b4a2c;background:linear-gradient(135deg,#2c1d16,#171110)}
+.coach img{width:56px;height:56px;flex:0 0 56px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid var(--gold)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:rgba(12,9,9,.96);border-top:1px solid var(--line);padding:6px 6px max(8px,env(safe-area-inset-bottom));z-index:50;backdrop-filter:blur(8px)}
+.nav button{flex:1;max-width:110px;background:none;border:0;padding:6px 2px;font-size:11px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button b{font-size:20px;line-height:1}.nav button.on{color:var(--gold2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pc{position:relative;background:none;border:0;padding:0;text-align:center;font-size:11.5px;font-weight:600}
+.pc img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:9px;display:block;margin-bottom:4px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.pc .bd{position:absolute;top:5px;right:5px;background:#000a;border:1px solid var(--gold);color:var(--gold2);font:800 10px system-ui;border-radius:99px;padding:2px 6px}
+.pc .fm{position:absolute;top:5px;left:5px;background:#000b;border-radius:99px;padding:2px 6px;font:800 9.5px system-ui;letter-spacing:.05em}
+.pc.off img{filter:grayscale(1) brightness(.35)}
+.slot{background:#201715;border:1px dashed #6b4a2c;border-radius:10px;aspect-ratio:2/3;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.prog{height:8px;border-radius:5px;background:#2a201c;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#8a6a2e,#e2c16f)}
+.legend{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:11.5px;font-weight:700}
+.legend span{padding:4px 8px;border-radius:99px;background:#1d1513;border:1px solid var(--line)}
+.dG{color:#ffd76a}.dV{color:var(--green)}.dR{color:var(--red)}
+/* ---------- partido ---------- */
+#match{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+.sb{display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 8px;background:#0c0808;gap:8px}
+.sb .tm{font-size:12px;font-weight:800;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb .sc{font:900 26px/1 Georgia,serif;color:var(--gold2)}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:4px}.dots i{width:11px;height:11px;border-radius:50%;background:#2a201c;border:1px solid #4a3a30;display:block}
+.dots i.g{background:var(--green);border-color:var(--green)}.dots i.f{background:var(--red);border-color:var(--red)}.dots i.n{box-shadow:0 0 0 2px var(--gold)}
+.scene{position:relative;height:44svh;min-height:240px;transition:height .25s;overflow:hidden;background:#05070a}
+.world{position:absolute;top:0;height:100%}
+.world img.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ent{position:absolute;transform:translate(-50%,-50%);will-change:transform}
+.keeper{width:15.5%;transform-origin:50% 90%}
+.keeper img{width:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.ball{width:5.4%}.ball img{width:100%;display:block}
+.backname{position:absolute;left:14.5%;top:36.2%;width:21%;text-align:center;font:800 13px Georgia,serif;letter-spacing:.06em;color:#f1dfb8;text-shadow:0 1px 2px #0008;transform:rotate(-1.5deg);pointer-events:none}
+.target{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,230,160,.0);transform:translate(-50%,-50%);transition:border-color .2s}
+.target.on{border-color:rgba(255,230,160,.85);box-shadow:0 0 18px rgba(255,220,140,.5)}
+.boom{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 clamp(34px,11vw,56px)/1 Georgia,serif;letter-spacing:.04em;text-shadow:0 4px 24px rgba(0,0,0,.9);opacity:0;transform:scale(.6);transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.boom.on{opacity:1;transform:none}.boom small{display:block;font:800 13px system-ui;letter-spacing:.2em;margin-top:8px;color:#f6e7c6}
+.panel{flex:1;background:linear-gradient(180deg,#140e0d,#0a0707);padding:12px 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;overflow:auto}
+.who{display:flex;gap:10px;align-items:center}.who img{width:46px;height:60px;flex:0 0 46px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.who b{font-size:16px}.who .muted{font-size:12px}
+.dirs{display:flex;gap:8px}.dirs button{flex:1;border:1px solid #6b4a2c;background:#241a17;border-radius:14px;padding:16px 4px;font:800 15px system-ui}
+.dirs button:active{background:#3a2a20}
+.mg{position:relative;border-radius:14px;background:#120d0c;border:1px solid var(--line);padding:14px;user-select:none;-webkit-user-select:none;touch-action:none}
+.mg .hint{text-align:center;font:800 12px system-ui;letter-spacing:.14em;color:var(--gold);margin-bottom:10px}
+.bar{position:relative;height:48px;border-radius:10px;background:#6b2620;overflow:hidden;box-shadow:inset 0 0 0 1px #0006}
+.bar .gz{position:absolute;top:0;bottom:0;background:#2f8f58}.bar .dz{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ffe28a,#ffc542,#ffe28a);box-shadow:0 0 10px #ffd56a}
+.bar .cur{position:absolute;top:-4px;bottom:-4px;width:5px;margin-left:-2.5px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
+.vbar{height:170px;width:64px;margin:0 auto}
+.vbar .gz{left:0;right:0;top:auto;bottom:auto}.vbar .dz{left:0;right:0;top:auto;bottom:auto}.vbar .cur{left:-4px;right:-4px;top:auto;bottom:auto;height:5px;width:auto;margin:0;margin-top:-2.5px}
+.go{margin-top:12px}
+.orb{display:block;margin:0 auto;width:min(46vw,190px,26svh);height:min(46vw,190px,26svh)}
+.rosca{display:block;width:100%;height:200px;border-radius:10px;background:radial-gradient(ellipse at 50% 100%,#1f4a2c,#0f2416 70%);touch-action:none}
+.steps{display:flex;justify-content:center;align-items:flex-end;gap:12px;height:90px}
+.steps i{width:22px;height:34px;border-radius:50% 50% 45% 45%;background:#3a2c24;display:block;transition:background .1s,transform .1s}
+.steps i.on{background:#cdb98f}.steps i.plant{background:#ffd76a;transform:scale(1.25);box-shadow:0 0 16px #ffd76a}
+.res{text-align:center;font:900 22px Georgia,serif}
+/* ---------- modales ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:80;display:grid;place-items:center;padding:16px}
+.dlg{background:#1a1312;border:1px solid #6b4a2c;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:90svh;overflow:auto;text-align:center}
+.dlg h3{margin:6px 0 8px;font:700 22px Georgia,serif;color:var(--gold2)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2a1c17;border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:99px;font-weight:800;font-size:14px;z-index:99;box-shadow:0 8px 24px #000a;white-space:nowrap}
+.stamp{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:10px 12px;border:2px solid #8e1f2c;border-radius:12px;color:#f2c6b8;transform:rotate(-6deg);margin:6px;background:#2a1013}
+.stamp b{font-size:30px;line-height:1}
+.flags{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fl{background:#1d1513;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:10.5px;line-height:1.2}
+.fl b{display:block;font-size:26px;filter:grayscale(1) opacity(.35)}.fl.ok{border-color:#8e1f2c;background:#2a1013}.fl.ok b{filter:none}
+input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;background:#120d0c;color:var(--txt);font:700 17px system-ui;text-align:center}
+#match.mgon .scene{height:30svh}#match.mgon .who img{width:34px;height:44px;flex-basis:34px}#match.mgon .panel{gap:6px;padding-top:8px}#match.mgon .mg{padding:10px}#match.mgon .orb{width:min(42vw,170px,22svh);height:min(42vw,170px,22svh)}#match.mgon .mg .hint{margin-bottom:6px}
+
+.lobby{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#0b140e)}
+.lobby .pc[disabled]{opacity:.85}
+.timer{position:relative;height:22px;border-radius:11px;background:#1b2a20;overflow:hidden;margin-top:6px}
+.timer i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#e0a92e,#ffd76a);opacity:.45;transition:width .25s linear}
+.timer span{position:relative;display:block;text-align:center;font-size:12.5px;line-height:22px;color:#f3e6c4}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #ffd76a;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}@keyframes sp{to{transform:rotate(360deg)}}
+.bubble{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:90;background:#fff;color:#1a1a1a;font-weight:800;padding:9px 14px;border-radius:16px;box-shadow:0 6px 20px #0008;animation:bb 3.2s ease forwards;max-width:86vw;text-align:center}
+@keyframes bb{0%{opacity:0;transform:translate(-50%,-8px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.msgb{position:absolute;right:8px;bottom:8px;z-index:6;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:20px}
+.msgs{position:absolute;right:8px;bottom:58px;z-index:7;display:flex;flex-direction:column;gap:5px;background:#000c;padding:8px;border-radius:14px}
+.msgs[hidden]{display:none}
+.msgs button{border:0;border-radius:10px;padding:8px 12px;background:#24372b;color:#fff;font-weight:700;font-size:14px;text-align:left}
+.banner{position:absolute;left:50%;top:1.5%;transform:translateX(-50%);width:46%;height:9%;z-index:2;pointer-events:none;background:repeating-linear-gradient(90deg,#c8102e 0 12%,#a50d26 12% 13%);border-radius:2px 2px 6px 6px;box-shadow:0 3px 6px #0007,inset 0 -6px 8px #0004;display:flex;align-items:center;justify-content:center;animation:flap 3.4s ease-in-out infinite;transform-origin:50% 0}
+.banner:before,.banner:after{content:"";position:absolute;top:-3px;width:5px;height:5px;border-radius:50%;background:#ddd}.banner:before{left:3px}.banner:after{right:3px}
+.banner span{color:#fff;font:900 clamp(9px,2.3vh,15px) Georgia,serif;letter-spacing:.5px;text-shadow:0 1px 0 #0008;white-space:nowrap;overflow:hidden;max-width:96%}
+@keyframes flap{0%,100%{transform:translateX(-50%) skewX(0) scaleY(1)}50%{transform:translateX(-50%) skewX(-2deg) scaleY(.96)}}
+@media (prefers-reduced-motion:reduce){.banner{animation:none}}
+</style></head><body><div id="app"></div>
+<script src="data.js?v=4"></script><script src="manim.js?v=6"></script>
+<script>
+'use strict';
+/* =========================================================================
+   MANITA · Penaltis — primera versión jugable (contra la máquina)
+   Bucle: sobres → futbolistas → probar → tanda → sellar países → fichas → sobres
+   Reglas del duelo (sin azar oculto entre personas; la máquina sí sortea lo suyo):
+     · Tiro ROJO → fuera/palo.
+     · Portero al lado equivocado → gol (tiro verde o dorado).
+     · Portero al lado correcto → para si su ejecución es igual o mejor que la del tiro
+       (dorado para todo; verde para verde; con rojo no para nada).
+   ========================================================================= */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>Math.round(n).toLocaleString('es-ES');
+const PL=window.M2P,CO=window.M2C,BY={};PL.forEach(p=>BY[p.id]=p);
+const FIELD=PL.filter(p=>p.pos!='POR'),GKS=PL.filter(p=>p.pos=='POR');
+const POSN={POR:'Portero',DEF:'Lanzador',MED:'Lanzador',DEL:'Lanzador'};   // en MANITA Penaltis solo importa si es portero o lanzador
+const flags=p=>p.nacs.map(n=>(CO[n]||{}).f||'').join(' ');
+const paises=p=>p.nacs.map(n=>(CO[n]||{}).n||n);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- configuración de cada futbolista (determinista: siempre igual para el mismo jugador) ---------- */
+function hrand(seed){let s=(seed*2654435761)>>>0;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const CFG={};
+/* ---------- CINCO TÉCNICAS (una por continente) ----------
+   Europa Bisturí · América Órbita · África Potencia · Asia Doble toque · Oceanía Convergencia.
+   Reglas iguales dentro de cada familia; la calidad individual (orden de su antiguo % de penalti) da más margen.
+   Un intento, un recorrido; si se acaba el recorrido sin tocar = rojo. Todo con reloj real (performance.now). */
+const CONT={AFG:'AS',ALB:'EU',ALG:'AF',AND:'EU',ANG:'AF',ARG:'AM',ARM:'EU',ATG:'AM',AUS:'OC',AUT:'EU',BEL:'EU',BEN:'AF',BHU:'AS',BIH:'EU',BLZ:'AM',BOL:'AM',BRA:'AM',BWA:'AF',CAN:'AM',CGO:'AF',CHI:'AM',CMR:'AF',CPV:'AF',CRC:'AM',CRO:'EU',CUB:'AM',CYP:'EU',CZE:'EU',DOM:'AM',ECU:'AM',EGY:'AF',ENG:'EU',ESP:'EU',EST:'EU',FIJ:'OC',FIN:'EU',GE:'EU',GER:'EU',GHA:'AF',GN:'AF',GNB:'AF',GQ:'AF',GUA:'AM',GUY:'AM',HAI:'AM',HON:'AM',IDN:'AS',IND:'AS',IRL:'EU',ISL:'EU',ITA:'EU',JAM:'AM',JPN:'AS',KAZ:'AS',KEN:'AF',KGZ:'AS',KOR:'AS',LBN:'AS',LCA:'AM',LSO:'AF',LTU:'EU',LVA:'EU',MAD:'AF',MAR:'AF',MEX:'AM',MLT:'EU',MNE:'EU',MNG:'AS',MOZ:'AF',MRI:'AF',MWI:'AF',MYA:'AS',NCA:'AM',NGA:'AF',NOR:'EU',NPL:'AS',NRU:'OC',NZL:'OC',PAN:'AM',PAR:'AM',PER:'AM',PHL:'AS',PNG:'OC',POL:'EU',PRT:'EU',ROU:'EU',RW:'AF',SAM:'OC',SAU:'AS',SEN:'AF',SIN:'AS',SLV:'AM',SRI:'AS',SUR:'AM',SVK:'EU',SVN:'EU',TGA:'OC',THA:'AS',TRI:'AM',TUN:'AF',UAE:'AS',UGA:'AF',URY:'AM',USA:'AM',UZB:'AS',VAT:'EU',VEN:'AM',VNM:'AS',VUT:'OC'};
+const CN={EU:'Europa',AM:'América',AF:'África',AS:'Asia',OC:'Oceanía'},CORD=['EU','AM','AF','AS','OC'];
+const cont=p=>CONT[p.nacs[0]]||'EU';
+const FAM={EU:{n:'Bisturí',ic:'🗡',how:'Una línea cruza la barra una sola vez: toca cuando pase por el amarillo'},
+ AM:{n:'Órbita',ic:'◔',how:'Un punto da una sola vuelta al anillo: toca cuando cruce el amarillo'},
+ AF:{n:'Potencia',ic:'⚡',how:'Mantén pulsado para cargar y suelta en el amarillo (o toca para empezar y toca para soltar)'},
+ AS:{n:'Doble toque',ic:'✌',how:'Dos barras seguidas: para las dos en verde o amarillo; amarillo + amarillo = dorado'},
+ OC:{n:'Convergencia',ic:'◎',how:'Un anillo se cierra hacia el centro: toca cuando coincida con el círculo amarillo'},
+ POR:{n:'Portero',ic:'🧤',how:'Solo eliges lado. Su continente endurece o facilita las técnicas rivales'}};
+// calidad relativa: orden de su antiguo % de penalti (no se usa como probabilidad)
+const QL=(()=>{const f=PL.filter(p=>p.pos!='POR').map(p=>[p.id,p.pen==null?77:p.pen]).sort((a,b)=>a[1]-b[1]);const o={};f.forEach(([id],i)=>o[id]=f.length>1?i/(f.length-1):.5);return o})();
+function cfg(p){if(CFG[p.id])return CFG[p.id];const R=hrand(p.id+7);const k=cont(p);let c={k,fam:k};
+ if(p.pos=='POR'){c={k,fam:'POR'};return CFG[p.id]=c}
+ const t=QL[p.id]??.5;c.t=t;
+ const ease=['lineal','acelera','frena'][Math.floor(R()*3)];
+ if(k=='EU')Object.assign(c,{D:1.75-.35*t+R()*.15,gw:.15+.09*t,gd:.034+.03*t,c:.36+R()*.28,dir:R()<.5?1:-1,ease});
+ if(k=='AM')Object.assign(c,{D:2.0-.4*t+R()*.15,gw:(38+28*t)/360,gd:(9+8*t)/360,a0:R(),dir:R()<.5?1:-1,ease:'lineal'});
+ if(k=='AF')Object.assign(c,{D:1.55-.3*t+R()*.15,gw:.15+.08*t,gd:.035+.03*t,c:.66+R()*.18,ease:R()<.5?'lineal':'acelera'});
+ if(k=='AS')Object.assign(c,{D:1.45-.25*t+R()*.12,gw:.22+.09*t,gd:.07+.045*t,c:.38+R()*.24,c2:.4+R()*.2,dir:R()<.5?1:-1,ease:'lineal'});
+ if(k=='OC')Object.assign(c,{D:1.8-.35*t+R()*.15,gw:.13+.08*t,gd:.032+.028*t,c:.36+R()*.22,ease:R()<.5?'lineal':'frena'});
+ return CFG[p.id]=c}
+// emparejamiento portero ↔ técnica: fuerte contra las dos siguientes del ciclo, débil contra las dos anteriores
+function vsGK(gkC,shC){const i=CORD.indexOf(gkC),j=CORD.indexOf(shC),d=(j-i+5)%5;return d==0?'neutro':d<=2?'fuerte':'debil'}
+function withGK(c,gk){if(!gk||!c.gw)return c;const r=vsGK(cont(gk),c.k);const m=r=='fuerte'?[.92,.90]:r=='debil'?[1.08,1.10]:[1,1];return{...c,gw:c.gw*m[0],gd:Math.min(c.gw*m[0]*.6,c.gd*m[1]),vs:r}}
+const fmtS=x=>x.toFixed(1).replace('.',',')+' s';
+function zones(c){const y=c.gd,g=Math.max(0,c.gw-c.gd),r=1-c.gw;return{r:Math.round(r*100),g:Math.round(g*100),y:100-Math.round(r*100)-Math.round(g*100),wv:Math.round(c.gw*c.D*1000),wd:Math.round(c.gd*c.D*1000)}}
+function traits(p){const c=cfg(p);if(p.pos=='POR'){const i=CORD.indexOf(c.k);return[`Portero de ${CN[c.k]}`,`Fuerte contra ${FAM[CORD[(i+1)%5]].n} y ${FAM[CORD[(i+2)%5]].n}`,`Débil contra ${FAM[CORD[(i+4)%5]].n} y ${FAM[CORD[(i+3)%5]].n}`]}
+ const z=zones(c),t=[`${FAM[c.k].n} (${CN[c.k]}) · recorrido ${fmtS(c.D)}`,`Zonas: rojo ${z.r} % · verde ${z.g} % · amarillo ${z.y} %`,`Ventana válida ${z.wv} ms · dorada ${z.wd} ms`];
+ const v=c.k=='EU'||c.k=='AS'?(c.dir>0?'de izquierda a derecha':'de derecha a izquierda'):c.k=='AM'?(c.dir>0?'en sentido horario':'en sentido antihorario'):'';
+ t.push([v,c.ease&&c.ease!='lineal'?(c.ease=='acelera'?'acelera':'frena al final'):'ritmo regular'].filter(Boolean).join(' · '));return t}
+const easeF={lineal:x=>x,acelera:x=>x*x*(.4)+x*.6,frena:x=>1-(1-x)*(1-x)*.4-(1-x)*.6};
+// preparación común: enseña la técnica, «Listo… ¡YA!» y devuelve el cuerpo del minijuego
+async function mgStart(el,hint){el.innerHTML=`<div class="mg"><div class="hint">${hint}</div><div class="mgb"></div><div class="go-s" style="text-align:center;font:800 13px system-ui;letter-spacing:.2em;color:#e7c27a;margin-top:8px">LISTO…</div></div>`;return el.querySelector('.mgb')}
+const ready=async el=>{await wait(750);const s=el.querySelector('.go-s');if(s){s.textContent='¡YA!';s.style.color='#8fe0ae'}};
+function qual(d,c){return d<=c.gd/2?'gold':d<=c.gw/2?'green':'red'}
+function oneTap(el,ondown){return new Promise(res=>{const h=e=>{e.preventDefault();el.removeEventListener('pointerdown',h);res(ondown())};el.addEventListener('pointerdown',h)})}
+// EUROPA · Bisturí (y cada barra del Doble toque)
+async function mgBisturi(el,c,{hint='TOCA CUANDO LA LÍNEA PASE POR EL AMARILLO',center,body}={}){const b=body||await mgStart(el,hint);const cc=center??c.c;
+ const box=document.createElement('div');box.innerHTML=`<div class="bar" style="touch-action:none"><div class="gz"></div><div class="dz"></div><div class="cur"></div></div><button class="btn go">¡CHUTA!</button>`;b.appendChild(box);
+ const gz=box.querySelector('.gz'),dz=box.querySelector('.dz'),cur=box.querySelector('.cur');gz.style.left=(cc-c.gw/2)*100+'%';gz.style.width=c.gw*100+'%';dz.style.left=(cc-c.gd/2)*100+'%';dz.style.width=c.gd*100+'%';
+ const pos=u=>{const e=easeF[c.ease||'lineal'](Math.min(1,Math.max(0,u)));return c.dir>0?e:1-e};cur.style.left=pos(0)*100+'%';
+ await ready(el);const t0=now();let done=false,raf;
+ return new Promise(res=>{const fin=(late)=>{if(done)return;done=true;cancelAnimationFrame(raf);const u=(now()-t0)/1000/c.D,x=pos(u);cur.style.left=x*100+'%';const r=late?'red':qual(Math.abs(x-cc),c);setTimeout(()=>res(r),220)};
+  const loop=()=>{const u=(now()-t0)/1000/c.D;if(u>=1){cur.style.left=pos(1)*100+'%';return fin(true)}cur.style.left=pos(u)*100+'%';raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  [box.querySelector('.go'),box.querySelector('.bar')].forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();fin(false)}))})}
+// AMÉRICA · Órbita (una sola vuelta; la salida nunca cae dentro del sector)
+async function mgOrbita(el,c){const b=await mgStart(el,'TOCA CUANDO EL PUNTO CRUCE EL AMARILLO');const A0=c.a0*360;const start=(A0+180)%360;
+ const arc=(a,w,r)=>{w=Math.max(w,.5);const s=(a-w/2-90)*Math.PI/180,e=(a+w/2-90)*Math.PI/180;return`M ${100+r*Math.cos(s)} ${100+r*Math.sin(s)} A ${r} ${r} 0 ${w>180?1:0} 1 ${100+r*Math.cos(e)} ${100+r*Math.sin(e)}`};
+ b.innerHTML=`<svg class="orb" viewBox="0 0 200 200" style="touch-action:none"><circle cx="100" cy="100" r="78" fill="none" stroke="#6b2620" stroke-width="22"/><path d="${arc(A0,c.gw*360,78)}" fill="none" stroke="#2f8f58" stroke-width="22"/><path d="${arc(A0,Math.max(c.gd*360,4),78)}" fill="none" stroke="#ffc542" stroke-width="26"/><circle id="dot" r="11" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)"/></svg><button class="btn go">¡CHUTA!</button>`;
+ const dot=b.querySelector('#dot');const ang=u=>start+c.dir*360*u;const place=a=>{const r=(a-90)*Math.PI/180;dot.setAttribute('cx',100+78*Math.cos(r));dot.setAttribute('cy',100+78*Math.sin(r))};place(ang(0));
+ await ready(el);const t0=now();let done=false,raf;
+ return new Promise(res=>{const fin=late=>{if(done)return;done=true;cancelAnimationFrame(raf);const u=Math.min(1,(now()-t0)/1000/c.D);const a=((ang(u)%360)+360)%360;place(a);let d=Math.abs(a-A0);if(d>180)d=360-d;const r=late?'red':qual(d/360,c);setTimeout(()=>res(r),220)};
+  const loop=()=>{const u=(now()-t0)/1000/c.D;if(u>=1)return fin(true);place(ang(u));raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  [b.querySelector('.go'),b.querySelector('svg')].forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();fin(false)}))})}
+// ÁFRICA · Potencia (mantener y soltar; carga monótona, sin vaivén)
+async function mgPotencia(el,c){const b=await mgStart(el,'MANTÉN PULSADO Y SUELTA EN EL AMARILLO');
+ b.innerHTML=`<div style="display:flex;gap:14px;align-items:center;justify-content:center"><div class="bar vbar" style="height:180px;width:58px"><div class="gz"></div><div class="dz"></div><div class="fill" style="position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#e8e0d0,#fff);opacity:.85"></div><div class="cur"></div></div><button class="btn go" style="width:150px;height:150px;border-radius:50%;font-size:18px;touch-action:none">MANTÉN</button></div>`;
+ const gz=b.querySelector('.gz'),dz=b.querySelector('.dz'),fill=b.querySelector('.fill'),cur=b.querySelector('.cur');const top=v=>(1-v)*100+'%';
+ gz.style.top=top(c.c+c.gw/2);gz.style.height=c.gw*100+'%';dz.style.top=top(c.c+c.gd/2);dz.style.height=c.gd*100+'%';cur.style.top=top(0);
+ await ready(el);const btn=b.querySelector('.go');let t0=null,done=false,raf,mode=null;
+ const val=()=>easeF[c.ease](Math.min(1,(now()-t0)/1000/c.D));
+ return new Promise(res=>{const fin=late=>{if(done)return;done=true;cancelAnimationFrame(raf);const v=late?1:val();cur.style.top=top(v);fill.style.height=v*100+'%';const r=late?'red':qual(Math.abs(v-c.c),c);setTimeout(()=>res(r),220)};
+  const loop=()=>{const v=val();cur.style.top=top(v);fill.style.height=v*100+'%';if((now()-t0)/1000>=c.D)return fin(true);raf=requestAnimationFrame(loop)};
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();if(done)return;if(t0==null){t0=now();mode='hold';btn.textContent='¡SUELTA!';raf=requestAnimationFrame(loop)}else if(mode=='tap')fin(false)});
+  btn.addEventListener('pointerup',e=>{e.preventDefault();if(t0==null||done)return;if(mode=='hold'&&now()-t0<160){mode='tap';btn.textContent='TOCA PARA SOLTAR';return}if(mode=='hold')fin(false)});
+  btn.addEventListener('pointercancel',()=>{if(mode=='hold'&&!done)fin(false)})})}
+// ASIA · Doble toque (dos barras, ventanas más anchas)
+async function mgDoble(el,c){const b=await mgStart(el,'DOS TOQUES: PARA LAS DOS BARRAS');const r1=await mgBisturi(el,c,{body:b,center:c.c});if(r1=='red'){return 'red'}
+ b.innerHTML='';const c2={...c,dir:-c.dir};const s=el.querySelector('.go-s');if(s){s.textContent='SEGUNDO TOQUE…';s.style.color='#e7c27a'}
+ const r2=await mgBisturi(el,c2,{body:b,center:c.c2});if(r2=='red')return'red';return r1=='gold'&&r2=='gold'?'gold':'green'}
+// OCEANÍA · Convergencia (un anillo que se cierra una vez)
+async function mgConv(el,c){const b=await mgStart(el,'TOCA CUANDO EL ANILLO COINCIDA CON EL AMARILLO');const R0=86;
+ b.innerHTML=`<svg class="orb" viewBox="0 0 200 200" style="touch-action:none"><circle cx="100" cy="100" r="${R0}" fill="#1a1110" stroke="#6b2620" stroke-width="2"/><circle cx="100" cy="100" r="${R0*c.c}" fill="none" stroke="#2f8f58" stroke-width="${R0*c.gw}"/><circle cx="100" cy="100" r="${R0*c.c}" fill="none" stroke="#ffc542" stroke-width="${Math.max(2.5,R0*c.gd)}"/><circle id="ring" cx="100" cy="100" r="${R0}" fill="none" stroke="#fff" stroke-width="3.5" style="filter:drop-shadow(0 0 6px #fff)"/></svg><button class="btn go">¡CHUTA!</button>`;
+ const ring=b.querySelector('#ring');const rad=u=>1-easeF[c.ease](Math.min(1,Math.max(0,u)));
+ await ready(el);const t0=now();let done=false,raf;
+ return new Promise(res=>{const fin=late=>{if(done)return;done=true;cancelAnimationFrame(raf);const v=rad((now()-t0)/1000/c.D);ring.setAttribute('r',Math.max(0,R0*v));const r=late?'red':qual(Math.abs(v-c.c),c);setTimeout(()=>res(r),220)};
+  const loop=()=>{const u=(now()-t0)/1000/c.D;if(u>=1)return fin(true);ring.setAttribute('r',R0*rad(u));raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  [b.querySelector('.go'),b.querySelector('svg')].forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();fin(false)}))})}
+function runMechanic(el,p,dir,gk){const c=withGK(cfg(p),gk);return({EU:mgBisturi,AM:mgOrbita,AF:mgPotencia,AS:mgDoble,OC:mgConv})[c.k](el,c)}
+
+
+/* ---------- estado ---------- */
+const KEY='manita2.v1'+(window.__KEYSFX||'');
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==1)S={v:1,club:'',fichas:0,own:{},col:[],line:{sh:[],gk:null},sellos:{},tandas:0,wins:0,first:true,retos:null,dayT:{},asegW:{},stats:{gold:0,saves:0,goals:0}};
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.cloudSave)cloudSave()};
+const owned=()=>Object.keys(S.own).filter(id=>S.own[id]>0).map(Number);
+const ownP=()=>owned().map(id=>BY[id]).filter(Boolean);
+function addCard(id){const isNew=!S.col.includes(id);S.own[id]=(S.own[id]||0)+1;if(isNew)S.col.push(id);return isNew}
+function autoLine(){const f=ownP().filter(p=>p.pos!='POR'),g=ownP().filter(p=>p.pos=='POR');S.line.sh=S.line.sh.filter(id=>S.own[id]>0&&BY[id].pos!='POR');for(const p of shuffle(f)){if(S.line.sh.length>=5)break;if(!S.line.sh.includes(p.id))S.line.sh.push(p.id)}if(!(S.line.gk&&S.own[S.line.gk]>0))S.line.gk=g[0]?g[0].id:null}
+const lineOk=()=>S.line.sh.length==5&&S.line.gk;
+const today=()=>new Date().toISOString().slice(0,10);
+const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)};
+
+/* ---------- economía (provisional, en revisión) ---------- */
+const ECO={ojeadorX:3,carta:40,tres:110,eleccion:65,asegurado:100,asegDesde:.7,recompra:10,win:50,lose:20,gold:5,save:10,fullTandas:12};
+const RETOS=[{k:'racha',t:'Marca 5 penaltis seguidos',g:5,r:60},{k:'gold',t:'Consigue 3 dorados',g:3,r:40},{k:'saves',t:'Para 3 penaltis',g:3,r:50},{k:'wins',t:'Gana 2 tandas',g:2,r:60},{k:'sellos',t:'Sella 2 países nuevos',g:2,r:60},{k:'tandas',t:'Juega 3 tandas',g:3,r:40}];
+function retosHoy(){const d=today();if(!S.retos||S.retos.d!==d){const R=hrand(+d.replace(/-/g,''));const pool=RETOS.slice();const l=[];while(l.length<3){l.push(pool.splice(Math.floor(R()*pool.length),1)[0])}S.retos={d,l:l.map(x=>({...x,p:0,done:false})),bonus:false,run:0};save()}return S.retos}
+function retoAdd(k,n=1,set=false){const R=retosHoy();let msg=[];R.l.forEach(x=>{if(x.k!==k||x.done)return;x.p=set?Math.max(x.p,n):x.p+n;if(x.p>=x.g){x.p=x.g;x.done=true;S.fichas+=x.r;msg.push(`Reto cumplido: +${x.r} fichas`)}});save();msg.forEach(m=>toast('✓ '+m))}
+
+/* ---------- sonido ---------- */
+const SND=window.MANIM?MANIM.sound:{};let AC=null;
+function ac(){if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}if(AC&&AC.state=='suspended')AC.resume();return AC}
+function whistle(){const c=ac();if(!c||S.mute)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.frequency.value=2900;l.frequency.value=32;lg.gain.value=180;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.12,t+.32);g.gain.linearRampToValueAtTime(0,t+.4);o.connect(g);g.connect(c.destination);o.start(t);l.start(t);o.stop(t+.45);l.stop(t+.45)}
+function kick(){const c=ac();if(!c||S.mute)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.2);const b=c.createBuffer(1,c.sampleRate*.05,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=c.createBufferSource();s.buffer=b;const sg=c.createGain();sg.gain.value=.35;s.connect(sg);sg.connect(c.destination);s.start(t)}
+function post(){const c=ac();if(!c||S.mute)return;const t=c.currentTime;[523,1046,1568].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f*1.02;g.gain.setValueAtTime(.18/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1)})}
+function tick(){const c=ac();if(!c||S.mute)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.frequency.value=180;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.1)}
+if(window.MANIM)MANIM.config({sound:()=>!S.mute});
+
+/* ---------- utilidades de interfaz ---------- */
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="dlg">${html}</div>`;document.body.appendChild(m);return m}
+let NAV='home';
+function topBar(){return`<div class="top"><div><div class="logo">MANITA</div><div class="club">${esc(S.club||'Tu club')}</div></div><button class="chip" id="mute" style="margin-left:auto;background:none">${S.mute?'🔇':'🔊'}</button><div class="chip" style="margin-left:0">🪙 ${nf(S.fichas)}</div></div>`}
+function nav(){const it=[['home','⚽','Inicio'],['squad','👥','Plantilla'],['packs','🎴','Sobres'],['pass','🛂','Pasaporte'],['rob','🤝','Roberto']];return`<div class="nav">${it.map(([k,i,n])=>`<button data-nav="${k}" class="${NAV==k?'on':''}"><b>${i}</b>${n}</button>`).join('')}</div>`}
+function paint(h){app.innerHTML=topBar()+`<div class="wrap">${h}</div>`+nav();app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>({home,squad,packs,pass,rob})[b.dataset.nav]());$('#mute').onclick=()=>{S.mute=!S.mute;save();$('#mute').textContent=S.mute?'🔇':'🔊'};window.scrollTo(0,0)}
+const cardImg=p=>`<img loading="lazy" src="${p.card}" alt="${esc(p.ap)}">`;
+
+/* =========================================================================
+   INICIO
+   ========================================================================= */
+function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosHoy();const nSel=Object.keys(S.sellos).length,nC=Object.keys(CO).length;
+ const dup=owned().reduce((a,id)=>a+Math.max(0,S.own[id]-1),0);
+ let tip;if(S.tandas==0)tip=['analisis','Pulsa JUGAR TANDA. Eliges dónde tiras y clavas la mecánica de tu futbolista. Marca con él y su país se sella en tu pasaporte.'];
+ else if(S.fichas>=ECO.carta)tip=['bienvenida',`Tienes 🪙 ${nf(S.fichas)}. Abre un sobre en «Sobres»: cada futbolista nuevo es un país más por conquistar.`];
+ else if(dup)tip=['alerta',`Tienes ${dup} repetido${dup>1?'s':''}. Roberto te da ${ECO.recompra} fichas por cada uno.`];
+ else if(nSel<3)tip=['analisis','Marca con futbolistas distintos para sellar más países. Cámbialos en «Plantilla».'];
+ else tip=['victoria','Cumple los retos de hoy y gana fichas para el próximo sobre.'];
+ paint(`<div class="card coach"><img src="assets/tito/avatar.webp" alt="Tito Pizarra"><div><div class="k">TITO PIZARRA · LO SIGUIENTE</div><div style="font-size:14px;line-height:1.4;margin-top:3px">${tip[1]}</div></div></div>
+ ${(typeof NET!=='undefined'&&NET.me&&NET.me.code&&!NET.me.left&&!NET.me.done&&Date.now()-(NET.me.at||0)<2*36e5)?`<button class="btn big" id="resume" style="background:linear-gradient(#ffd76a,#e0a92e);color:#231a05">⏯ VOLVER AL PARTIDO · ${esc(NET.me.code)}</button>`:''}
+ <button class="btn big" id="friend">🤝 JUGAR CONTRA UN AMIGO</button>
+ <div class="row"><button class="btn g" id="play">🤖 Contra la máquina</button><button class="btn g" id="qk" disabled title="Próximamente">🌍 Online rápido<br><small style="font-weight:500">próximamente</small></button></div>
+ <div class="legend"><span class="dG">● Amarillo: gol imparable</span><span class="dV">● Verde: lo para si acierta el lado</span><span class="dR">● Rojo: fuera</span></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">PASAPORTE MUNDIAL</div><b>${nSel} / ${nC}</b></div><div class="prog" style="margin-top:8px"><i style="width:${Math.round(nSel/nC*100)}%"></i></div><div class="small muted" style="margin-top:6px">Marca con un futbolista (o para con un portero) y su país queda sellado para siempre.</div></div>
+ <div class="card"><div class="k" style="margin-bottom:6px">RETOS DE HOY</div>${R.l.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;${x.done?'color:#8fe0ae':''}"><span>${x.done?'✓ ':''}${x.t}</span><span class="muted" style="white-space:nowrap">${x.p}/${x.g} · +${x.r}</span></div>`).join('')}
+  <div class="small muted" style="margin-top:4px">${R.bonus?'Bonus de hoy recogido.':'Cumple los tres: Roberto te deja elegir 1 futbolista entre 3.'}</div></div>
+ ${(S.hist&&S.hist.length)?`<div class="card"><div class="k" style="margin-bottom:6px">ÚLTIMAS TANDAS</div>${S.hist.slice(0,5).map(h=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${h.w?'✅':'❌'} ${h.m=='amigo'?'🤝':'🤖'} ${esc(h.r)}</span><span class="muted" style="white-space:nowrap">${h.a}–${h.b}${h.s&&h.s.length?' · 🛂'+h.s.length:''}</span></div>`).join('')}</div>`:''}
+ <div class="row"><button class="btn g" id="tr">🎯 Entrenar</button><button class="btn g" id="gd">❓ Cómo se juega</button></div>
+ <button class="btn g" id="io" style="margin-top:8px">💾 Copia de mi club (pasar a otro móvil o versión)</button>`);
+ $('#play').onclick=()=>{ac();preMatch()};$('#friend').onclick=()=>window.friendMenu&&friendMenu();if($('#resume'))$('#resume').onclick=()=>{ac();roomResume()};$('#tr').onclick=()=>squad('train');$('#gd').onclick=guide;$('#io').onclick=clubIO;
+ if(R.l.every(x=>x.done)&&!R.bonus)setTimeout(choose3,400)}
+function clubIO(){const x=Object.assign({},S);delete x.sec;const code='MANITA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(x))));
+ const m=modal(`<h3>Copia de tu club</h3><p class="small" style="text-align:left">Copia este código y pégalo en MANITA en otro móvil o en la otra versión (Claude o web). Se pasan tu plantilla, fichas, sellos e historial.</p>
+ <textarea id="ex" readonly style="width:100%;height:70px;font-size:11px;border-radius:10px;background:#0f1a13;color:#cfe;border:1px solid #3a4a3e">${code}</textarea><button class="btn" id="cp">📋 Copiar código</button>
+ <div class="k" style="text-align:left;margin:14px 0 6px">CARGAR UN CLUB</div><textarea id="im" placeholder="Pega aquí el código MANITA1:…" style="width:100%;height:70px;font-size:16px;border-radius:10px;background:#0f1a13;color:#fff;border:1px solid #3a4a3e"></textarea><button class="btn g" id="ld">Cargar este club</button><div class="small" id="er" style="color:#ff8a7a;min-height:18px"></div><button class="btn g" id="cx">Cerrar</button>`);
+ m.querySelector('#cx').onclick=()=>m.remove();m.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Código copiado')}catch(e){const t=m.querySelector('#ex');t.focus();t.select();toast('Selecciónalo y cópialo')}};
+ m.querySelector('#ld').onclick=()=>{const er=m.querySelector('#er');let r;try{const v=m.querySelector('#im').value.trim();if(!v.startsWith('MANITA1:'))throw 0;r=JSON.parse(decodeURIComponent(escape(atob(v.slice(8)))));if(!r||r.v!==1||!r.own)throw 0}catch(e){er.textContent='Ese código no es válido.';return}
+  const c=modal(`<h3>¿Cargar «${esc(r.club||'club')}»?</h3><p>Sustituye al club que tienes ahora en este móvil (🪙 ${nf(r.fichas||0)} · ${(r.col||[]).length} futbolistas).</p><button class="btn" id="y">Sí, cargar</button><button class="btn g" id="n" style="margin-top:8px">No</button>`);
+  c.querySelector('#n').onclick=()=>c.remove();c.querySelector('#y').onclick=()=>{r.sec={};S=r;S.first=false;save();if(window.cloudSave)cloudSave(true);c.remove();m.remove();toast('Club cargado');home()}}}
+function guide(){const m=modal(`<h3>Cómo se juega</h3><div style="text-align:left;font-size:14.5px;line-height:1.5">
+ <p><b>1 · Tiras tú.</b> Elige izquierda, centro o derecha y haz la técnica de tu futbolista (una por continente). <span class="dG">Amarillo</span>: gol imparable. <span class="dV">Verde</span>: gol si el portero se tira a otro lado. <span class="dR">Rojo</span>: fuera o al palo.</p>
+ <p><b>2 · Paras tú.</b> Solo eliges a qué lado te tiras. Si aciertas, paras cualquier tiro verde. El continente de tu portero hace más difícil (o más fácil) la técnica del lanzador rival: lo ves antes de la tanda.</p>
+ <p><b>3 · Conquista el mundo.</b> Cada gol sella el país de quien lo marca; cada parada, el de tu portero. Aunque pierdas la tanda.</p>
+ <p><b>4 · Colecciona.</b> Gana fichas, abre sobres, descubre futbolistas y prueba cómo juega cada uno desde su carta.</p></div><button class="btn">Entendido</button>`);m.querySelector('button').onclick=()=>m.remove()}
+
+/* =========================================================================
+   BIENVENIDA: nombre del club → sobre de bienvenida → primera tanda
+   ========================================================================= */
+function welcome(){app.innerHTML=`<div class="wrap" style="padding-top:max(24px,env(safe-area-inset-top));gap:14px"><img src="assets/tito/bienvenida.webp" alt="Tito Pizarra" style="width:100%;border-radius:18px;max-height:42svh;object-fit:cover;object-position:50% 20%">
+ <div style="text-align:center"><div style="font:900 34px Georgia,serif;color:var(--gold2);letter-spacing:.06em">MANITA</div><div style="font:600 17px Georgia,serif;margin-top:4px">Conquista el mundo a base de penaltis.</div></div>
+ <div class="card" style="font-size:14px;line-height:1.5">«Soy Tito Pizarra, tu entrenador. Esto va así: <b>abres sobres</b>, <b>descubres futbolistas</b>, <b>tiras penaltis</b> y cada gol <b>sella un país</b> en tu pasaporte. ¿Cómo se llama tu club?»</div>
+ <input class="name" id="cn" maxlength="24" placeholder="Nombre de tu club" value="${esc(S.club)}"><button class="btn big" id="go">Abrir mi sobre de bienvenida</button></div>`;
+ $('#go').onclick=async()=>{const n=$('#cn').value.trim();if(!n){$('#cn').focus();toast('Ponle nombre a tu club');return}ac();S.club=n;
+  // 8 de campo + 2 porteros, distintos, con las tres mecánicas de tiro representadas
+  const byC={};FIELD.forEach(p=>(byC[cont(p)]=byC[cont(p)]||[]).push(p));let f=[];CORD.forEach(k=>f.push(...shuffle(byC[k]||[]).slice(0,1)));f.push(...shuffle(FIELD.filter(p=>!f.includes(p))).slice(0,8-f.length));
+  const g=shuffle(GKS).slice(0,2);
+  const got=shuffle(f).concat(g);got.forEach(p=>addCard(p.id));S.first=false;autoLine();save();
+  await openAnim(got.map(p=>({p,isNew:true})),{key:'manita',title:'Sobre de bienvenida',sub:'10 futbolistas'});
+  const m=modal(`<img src="assets/tito/analisis.webp" alt="" style="width:100%;border-radius:12px"><h3>¡A la primera tanda!</h3><p style="font-size:14px">Ya tienes once. Te he puesto 5 lanzadores y un portero. Marca con ellos para sellar sus países.</p><button class="btn">Jugar mi primera tanda</button>`);m.querySelector('button').onclick=()=>{m.remove();preMatch()}}}
+
+/* =========================================================================
+   SOBRES (animación con el motor MANIM)
+   ========================================================================= */
+const mp=p=>({stage:{k:p.pos=='POR'?'PORTERO · PARA CON':'LANZADOR · TIRA CON',v:FAM[cfg(p).fam].n.toUpperCase(),d:(p.pos=='POR'?'Portero':'Lanzador')+' · '+FAM[cfg(p).fam].n},ap:p.ap,apodo:p.apodo,pos:p.pos=='POR'?'POR':'LAN',pen:null,paises:paises(p),flags:p.nacs.map(n=>(CO[n]||{}).f||''),card:p.card});
+async function openAnim(items,theme){if(window.MANIM){await MANIM.sobre({items:items.map(i=>({p:mp(i.p),isNew:i.isNew,sell:ECO.recompra})),theme})}}
+function packs(){NAV='packs';const col=S.col.length,N=PL.length,pct=col/N;const aW=S.asegW[weekKey()]||0;const asegOn=pct>=ECO.asegDesde;
+ const P=[{k:'carta',t:'Sobre de 1 carta',d:'1 futbolista al azar entre los '+N+'.',c:ECO.carta},{k:'tres',t:'Sobre de 3 cartas',d:'3 futbolistas al azar. Sale algo más barato.',c:ECO.tres},
+  {k:'eleccion',t:'Elige 1 entre 3',d:'Roberto te enseña 3 futbolistas que no tienes y eliges uno.',c:ECO.eleccion,lock:col<Math.round(N*.4)?`Se abre al tener ${Math.round(N*.4)} futbolistas`:''},
+  {k:'asegurado',t:'Nuevo asegurado',d:'Un futbolista que seguro que no tienes.',c:ECO.asegurado,lock:asegOn?'':`Se abre al tener el ${Math.round(ECO.asegDesde*100)} % de la colección`}];
+ paint(`<div class="card"><div class="k">TU COLECCIÓN</div><div style="display:flex;justify-content:space-between;margin-top:6px"><b>${col} de ${N} futbolistas</b><span class="muted">${Math.round(pct*100)} %</span></div><div class="prog" style="margin-top:8px"><i style="width:${pct*100}%"></i></div><div class="small muted" style="margin-top:6px">Todos tienen la misma probabilidad. Sin rarezas: cada uno juega a su manera.</div></div>
+ ${P.map(x=>`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:58px;height:80px;flex:0 0 58px;border-radius:8px;background:radial-gradient(ellipse at 50% 35%,#8a2433,#4a0f19 62%,#1a0508);box-shadow:inset 0 0 0 2px #c9a24a;display:grid;place-items:center"><img src="assets/mano/base.webp" alt="" style="width:70%"></div><div style="flex:1"><b>${x.t}</b><div class="small muted" style="margin:3px 0 8px">${x.d}</div>${x.lock?`<div class="small" style="color:#cdb98f">🔒 ${x.lock}</div>`:`<button class="btn" data-pk="${x.k}" style="padding:10px" ${S.fichas<x.c?'disabled':''}>Abrir · 🪙 ${x.c}</button>`}</div></div>`).join('')}
+ <div class="small muted" style="text-align:center">¿Repetidos? Roberto te da ${ECO.recompra} fichas por cada uno.</div>
+ <div class="card" style="display:flex;gap:12px;align-items:center;opacity:.85"><img src="assets/manolo/pensando.webp" alt="Roberto" style="width:58px;height:58px;flex:0 0 58px;border-radius:50%;object-fit:cover"><div style="flex:1"><b>OJEADOR · Informe confidencial</b><div class="small muted" style="margin:3px 0">«Observa sus hábitos antes de alinear. El rival nunca sabrá que lo has contratado.» 5 informes · 🪙 ${ECO.carta*ECO.ojeadorX}</div><div class="small" style="color:#cdb98f">🔒 Llegará con las tandas online: necesita partidas reales de otros presidentes. Contra la máquina no hay nada que espiar.</div></div></div>`);
+ app.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>buy(b.dataset.pk))}
+let busy=false;
+async function buy(k){if(busy)return;const cost=ECO[k];if(S.fichas<cost)return;busy=true;try{
+ let got=[];const notOwned=PL.filter(p=>!S.col.includes(p.id));
+ if(k=='carta')got=[pick(PL)];else if(k=='tres')got=[pick(PL),pick(PL),pick(PL)];
+ else if(k=='asegurado'){if(!notOwned.length){toast('¡Ya los tienes todos!');return}got=[pick(notOwned)]}
+ else if(k=='eleccion'){if(notOwned.length<1){toast('¡Ya los tienes todos!');return}const ops=shuffle(notOwned).slice(0,3);const ch=await new Promise(res=>{const m=modal(`<img src="assets/manolo/oferta.webp" alt="Roberto" style="width:100px;border-radius:12px"><h3>Elige uno</h3><p class="small">«Tres que no tiene. Elija bien, que no devuelvo.»</p><div class="grid">${ops.map(p=>`<button class="pc" data-c="${p.id}">${cardImg(p)}${esc(p.ap)}<br><span class="muted">${FAM[cfg(p).fam].n}</span></button>`).join('')}</div>`);m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();res(BY[+b.dataset.c])})});got=[ch]}
+ S.fichas-=cost;const items=got.map(p=>({p,isNew:addCard(p.id)}));save();   // primero se guarda, luego se enseña
+ await openAnim(items,{key:k=='asegurado'?'jornada':k=='eleccion'?'pasaporte':'manita',title:k=='carta'?'Sobre de 1 carta':k=='tres'?'Sobre de 3 cartas':k=='eleccion'?'Elige 1 entre 3':'Nuevo asegurado',sub:items.length+(items.length>1?' futbolistas':' futbolista')});
+ }finally{busy=false}packs()}
+async function choose3(){const R=retosHoy();if(R.bonus)return;const notOwned=PL.filter(p=>!S.col.includes(p.id));if(!notOwned.length){R.bonus=true;save();return}const ops=shuffle(notOwned).slice(0,3);
+ const ch=await new Promise(res=>{const m=modal(`<img src="assets/manolo/trato.webp" alt="Roberto" style="width:100%;border-radius:12px;max-height:180px;object-fit:cover"><h3>¡Retos completados!</h3><p class="small">«Como premio, elija uno. Gratis. No se acostumbre.»</p><div class="grid">${ops.map(p=>`<button class="pc" data-c="${p.id}">${cardImg(p)}${esc(p.ap)}<br><span class="muted">${FAM[cfg(p).fam].n}</span></button>`).join('')}</div>`);m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();res(BY[+b.dataset.c])})});
+ R.bonus=true;const isNew=addCard(ch.id);save();await openAnim([{p:ch,isNew}],{key:'pasaporte',title:'Premio de Roberto',sub:'1 futbolista'});home()}
+
+/* =========================================================================
+   PLANTILLA y CARTA (con «Probar»)
+   ========================================================================= */
+function squad(mode){NAV='squad';autoLine();const L=ownP().sort((a,b)=>(a.pos=='POR')-(b.pos=='POR')||a.ap.localeCompare(b.ap));
+ const slot=(id,i)=>id&&BY[id]?`<button class="pc" data-d="${id}">${cardImg(BY[id])}${esc(BY[id].ap.split(' ').slice(-1)[0])}<span class="fm">${FAM[cfg(BY[id]).fam].ic}</span></button>`:`<div class="slot">Vacío</div>`;
+ paint(`${mode=='train'?'<div class="card coach"><img src="assets/tito/analisis.webp" alt=""><div style="font-size:14px">«Toca un futbolista y pulsa <b>Probar</b>. Aprende cómo juega antes de llevarlo a una tanda.»</div></div>':''}
+ <div class="card"><div class="k" style="margin-bottom:8px">TUS 5 LANZADORES + PORTERO</div><div class="grid" style="grid-template-columns:repeat(6,1fr);gap:6px">${[0,1,2,3,4].map(i=>slot(S.line.sh[i],i)).join('')}${slot(S.line.gk)}</div><div class="small muted" style="margin-top:8px">Toca un futbolista de abajo para verlo, probarlo o alinearlo.</div></div>
+ <div class="k">TU PLANTILLA · ${L.length} FUTBOLISTAS</div>
+ <div class="grid">${L.map(p=>`<button class="pc" data-d="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">${FAM[cfg(p).fam].ic} ${FAM[cfg(p).fam].n}</span>${S.own[p.id]>1?`<span class="bd">×${S.own[p.id]}</span>`:''}</button>`).join('')}</div>`);
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detail(+b.dataset.d))}
+function detail(id){const p=BY[id],c=cfg(p),inL=S.line.sh.includes(id)||S.line.gk==id,isGK=p.pos=='POR';
+ const m=modal(`<img src="${p.card}" alt="${esc(p.ap)}" style="width:min(220px,58vw);border-radius:12px"><h3>${esc(p.ap)}</h3><div style="font:italic 15px Georgia,serif;color:#e2c48a">«${esc(p.apodo)}»</div><div class="small" style="margin:6px 0">${flags(p)} ${esc(paises(p).join(' · '))} · ${POSN[p.pos]}</div>
+ <div class="card" style="text-align:left;margin:10px 0"><div class="k">CÓMO JUEGA · ${FAM[c.fam].ic} ${FAM[c.fam].n.toUpperCase()}</div><div style="font-size:14px;margin:6px 0">${FAM[c.fam].how}.</div>${traits(p).map(t=>`<div class="small" style="color:#e7d3a6">• ${t}</div>`).join('')}</div>
+ ${p.bio?`<div class="small muted" style="text-align:left;line-height:1.45;margin-bottom:10px">${esc(p.bio)}</div>`:''}
+ ${isGK?'':'<button class="btn" id="try">🎯 Probar cómo juega</button>'}
+ <div class="row" style="margin-top:8px">${isGK?(S.line.gk==id?'<button class="btn g" disabled>Es tu portero</button>':'<button class="btn g" id="al">Poner de portero</button>'):(inL?'<button class="btn g" id="qt">Quitar de los 5</button>':'<button class="btn g" id="al">Poner en los 5</button>')}<button class="btn g" id="cl">Cerrar</button></div>`);
+ m.querySelector('#cl').onclick=()=>m.remove();const tb=m.querySelector('#try');if(tb)tb.onclick=()=>{m.remove();train(id)};
+ const al=m.querySelector('#al');if(al)al.onclick=()=>{if(isGK)S.line.gk=id;else{if(S.line.sh.length>=5){m.remove();return swapInto(id)}S.line.sh.push(id)}save();m.remove();squad()};
+ const qt=m.querySelector('#qt');if(qt)qt.onclick=()=>{S.line.sh=S.line.sh.filter(x=>x!=id);save();m.remove();squad()}}
+function swapInto(id){const m=modal(`<h3>¿A quién sustituye?</h3><div class="grid">${S.line.sh.map(x=>`<button class="pc" data-x="${x}">${cardImg(BY[x])}${esc(BY[x].ap)}</button>`).join('')}</div><button class="btn g" id="cl" style="margin-top:10px">Cancelar</button>`);m.querySelector('#cl').onclick=()=>m.remove();m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.line.sh=S.line.sh.map(x=>x==+b.dataset.x?id:x);save();m.remove();squad()})}
+
+/* =========================================================================
+   MECÁNICAS (tiempo real, independientes de los fotogramas)
+   Devuelven una promesa con 'gold' | 'green' | 'red'
+   ========================================================================= */
+const now=()=>performance.now();
+function mgShell(el,hint){el.innerHTML=`<div class="mg"><div class="hint">${hint}</div><div class="mgb"></div></div>`;return el.querySelector('.mgb')}
+// posición del cursor: vaivén con o sin cambios de sentido (patrón fijo y aprendible)
+function cursorPos(t,c){const T=1/c.spd;if(!c.trick){const ph=(t/T)%2;return ph<1?ph:2-ph}
+ const W=[[0,0],[.7,.55],[.4,.8],[1,1.25],[.25,1.8],[0,2.05]],D=2.05*T,tt=(t%D)/T;for(let i=1;i<W.length;i++){if(tt<=W[i][1]){const[a,ta]=[W[i-1][0],W[i-1][1]],[b,tb]=W[i];return a+(b-a)*(tt-ta)/(tb-ta)}}return 0}
+function mgBar(el,c,{vertical=false,hint,btn}={}){return new Promise(res=>{const b=mgShell(el,hint);b.innerHTML=`<div class="bar ${vertical?'vbar':''}"><div class="gz"></div><div class="dz"></div><div class="cur"></div></div><button class="btn go">${btn}</button>`;
+ const bar=b.querySelector('.bar'),gz=b.querySelector('.gz'),dz=b.querySelector('.dz'),cur=b.querySelector('.cur');const pr=vertical?'top':'left',sz=vertical?'height':'width';
+ gz.style[pr]=(c.c-c.gw/2)*100+'%';gz.style[sz]=c.gw*100+'%';dz.style[pr]=(c.c-c.gd/2)*100+'%';dz.style[sz]=c.gd*100+'%';
+ const t0=now();let done=false,raf;const loop=()=>{const x=cursorPos((now()-t0)/1000,c);cur.style[pr]=x*100+'%';if(now()-t0>9000)fin();else raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ function fin(){if(done)return;done=true;cancelAnimationFrame(raf);const x=cursorPos((now()-t0)/1000,c);cur.style[pr]=x*100+'%';const d=Math.abs(x-c.c);const r=d<=c.gd/2?'gold':d<=c.gw/2?'green':'red';setTimeout(()=>res(r),260)}
+ const go=b.querySelector('.go');go.addEventListener('pointerdown',e=>{e.preventDefault();fin()});bar.addEventListener('pointerdown',e=>{e.preventDefault();fin()})})}
+function mgOrbit(el,c){return new Promise(res=>{const b=mgShell(el,'PARA LA AGUJA EN EL DORADO');const a0=Math.random()*360;
+ const arc=(a,w,r)=>{const s=(a-w/2-90)*Math.PI/180,e=(a+w/2-90)*Math.PI/180;return`M ${100+r*Math.cos(s)} ${100+r*Math.sin(s)} A ${r} ${r} 0 ${w>180?1:0} 1 ${100+r*Math.cos(e)} ${100+r*Math.sin(e)}`};
+ b.innerHTML=`<svg class="orb" viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" fill="none" stroke="#6b2620" stroke-width="22"/><path d="${arc(a0,c.ga,78)}" fill="none" stroke="#2f8f58" stroke-width="22"/><path d="${arc(a0,c.da,78)}" fill="none" stroke="#ffc542" stroke-width="22"/><line id="nd" x1="100" y1="100" x2="100" y2="14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="#e7c27a"/></svg><button class="btn go">¡CHUTA!</button>`;
+ const nd=b.querySelector('#nd');const start=Math.random()*360;const t0=now();let done=false,raf;
+ const ang=t=>{const w=c.acc?c.w*(1+.45*Math.sin(t*2*Math.PI/1.7)):c.w;return c.acc?start+c.dir*(c.w*t-c.w*.45*1.7/(2*Math.PI)*(Math.cos(t*2*Math.PI/1.7)-1)):start+c.dir*w*t};
+ const loop=()=>{const a=ang((now()-t0)/1000);nd.setAttribute('transform',`rotate(${a} 100 100)`);if(now()-t0>9000)fin();else raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ function fin(){if(done)return;done=true;cancelAnimationFrame(raf);const a=((ang((now()-t0)/1000)%360)+360)%360;nd.setAttribute('transform',`rotate(${a} 100 100)`);let d=Math.abs(a-a0)%360;if(d>180)d=360-d;const r=d<=c.da/2?'gold':d<=c.ga/2?'green':'red';setTimeout(()=>res(r),260)}
+ b.querySelector('.go').addEventListener('pointerdown',e=>{e.preventDefault();fin()});b.querySelector('svg').addEventListener('pointerdown',e=>{e.preventDefault();fin()})})}
+function mgRosca(el,c,dir){return new Promise(res=>{const b=mgShell(el,'DIBUJA LA CURVA DESDE EL BALÓN');b.innerHTML=`<canvas class="rosca"></canvas><div class="small muted" style="text-align:center;margin-top:8px">Pon el dedo en el balón y sigue la línea hasta la diana, sin soltar.</div>`;
+ const cv=b.querySelector('canvas'),g=cv.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
+ const S0={x:W/2,y:H-26},E={x:W/2+(dir-1)*W*.33,y:28},C={x:(S0.x+E.x)/2+c.bend*W*.42,y:H*.5};const D=Math.hypot(W,H);
+ const bz=t=>({x:(1-t)*(1-t)*S0.x+2*(1-t)*t*C.x+t*t*E.x,y:(1-t)*(1-t)*S0.y+2*(1-t)*t*C.y+t*t*E.y});const REF=[];for(let i=0;i<=40;i++)REF.push(bz(i/40));
+ let pts=[],drawing=false,done=false;const t0=now();
+ function draw(){g.clearRect(0,0,W,H);g.setLineDash([6,8]);g.lineWidth=c.tol*D*.9;g.strokeStyle='rgba(76,196,119,.16)';g.beginPath();REF.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();
+  g.lineWidth=3;g.strokeStyle='rgba(255,226,150,.85)';g.beginPath();REF.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.setLineDash([]);
+  g.fillStyle='#fff';g.beginPath();g.arc(S0.x,S0.y,12,0,7);g.fill();g.strokeStyle='#ffc542';g.lineWidth=3;g.beginPath();g.arc(E.x,E.y,14,0,7);g.stroke();g.beginPath();g.arc(E.x,E.y,5,0,7);g.fillStyle='#ffc542';g.fill();
+  if(pts.length>1){g.strokeStyle='#ffffff';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.shadowColor='#ffd76a';g.shadowBlur=10;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.shadowBlur=0}}
+ draw();const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ cv.addEventListener('pointerdown',e=>{if(done)return;const p=pos(e);if(Math.hypot(p.x-S0.x,p.y-S0.y)>40){toast('Empieza desde el balón');return}cv.setPointerCapture(e.pointerId);drawing=true;pts=[p];draw()});
+ cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e),l=pts[pts.length-1];pts.push({x:l.x*.35+p.x*.65,y:l.y*.35+p.y*.65});draw()});   // suavizado moderado
+ cv.addEventListener('pointerup',()=>{if(!drawing||done)return;drawing=false;done=true;score()});
+ const to=setTimeout(()=>{if(!done){done=true;res('red')}},12000);
+ function score(){clearTimeout(to);if(pts.length<6)return res('red');
+  // remuestreo por longitud de arco
+  const rs=a=>{const L=[0];for(let i=1;i<a.length;i++)L.push(L[i-1]+Math.hypot(a[i].x-a[i-1].x,a[i].y-a[i-1].y));const tot=L[L.length-1],o=[];let j=0;for(let k=0;k<=30;k++){const s=tot*k/30;while(j<L.length-2&&L[j+1]<s)j++;const f=(s-L[j])/((L[j+1]-L[j])||1);o.push({x:a[j].x+(a[j+1].x-a[j].x)*f,y:a[j].y+(a[j+1].y-a[j].y)*f})}return{o,tot}};
+  const U=rs(pts),Rf=rs(REF);const dev=U.o.reduce((s,p)=>s+Math.min(...REF.map(q=>Math.hypot(p.x-q.x,p.y-q.y))),0)/U.o.length/D;const end=Math.hypot(pts[pts.length-1].x-E.x,pts[pts.length-1].y-E.y)/D;const cov=U.tot/Rf.tot;
+  const r=(cov<.7||cov>1.45)?'red':(dev<=c.gt&&end<=c.gt*2)?'gold':(dev<=c.tol&&end<=c.tol*2.2)?'green':'red';setTimeout(()=>res(r),200)}})}
+function mgLectura(el,c,shooterId){return new Promise(res=>{const b=mgShell(el,'PULSA CUANDO APOYE EL PIE');const R=hrand((shooterId||1)*31+5);const n=c.steps,iv=c.win.rh*(.92+R()*.16);
+ b.innerHTML=`<div class="steps">${Array.from({length:n},(_,i)=>`<i style="height:${26+i*4}px"></i>`).join('')}</div><button class="btn go">¡AHORA!</button>`;
+ const st=[...b.querySelectorAll('.steps i')];const t0=now()+600,tp=t0+iv*(n-1);let done=false;const timers=[];
+ st.forEach((s,i)=>timers.push(setTimeout(()=>{s.classList.add(i==n-1?'plant':'on');tick()},t0-now()+iv*i)));
+ const to=setTimeout(()=>fin(true),t0-now()+iv*(n-1)+700);
+ function fin(late){if(done)return;done=true;clearTimeout(to);timers.forEach(clearTimeout);const d=now()-tp;let r;if(late)r='red';else if(d<-60)r='red';else if(Math.abs(d)<=c.win.g)r='gold';else if(d<=c.win.v)r='green';else r='red';
+  b.querySelector('.hint')&&0;setTimeout(()=>res(r),220)}
+ b.querySelector('.go').addEventListener('pointerdown',e=>{e.preventDefault();fin(false)})})}
+
+
+/* =========================================================================
+   ENTRENAMIENTO
+   ========================================================================= */
+function train(id){const p=BY[id],isGK=p.pos=='POR';const ov=document.createElement('div');ov.id='match';document.body.appendChild(ov);let n=0,g=0;
+ const loop=async()=>{ov.innerHTML=`<div class="sb"><button class="btn g" id="x" style="width:auto;padding:8px 12px">✕ Salir</button><div class="tm">Entrenando con ${esc(p.ap)}</div><div class="tm">${g}/${n} dorados</div></div>
+  <div class="panel"><div class="who"><img src="${p.face||p.card}" alt=""><div><b>${esc(p.ap)}</b><div class="muted">${FAM[cfg(p).fam].ic} ${FAM[cfg(p).fam].n} · ${traits(p).join(' · ')}</div></div></div><div id="mg"></div><div class="res" id="rs"></div></div>`;
+  ov.querySelector('#x').onclick=()=>ov.remove();
+  const r=await runMechanic(ov.querySelector('#mg'),p,Math.floor(Math.random()*3));if(!document.body.contains(ov))return;n++;if(r=='gold')g++;
+  ov.querySelector('#rs').innerHTML=r=='gold'?'<span class="dG">¡DORADO!</span>':r=='green'?'<span class="dV">VERDE</span>':'<span class="dR">ROJO</span>';r=='gold'?SND.shimmer&&SND.shimmer():tick();setTimeout(loop,900)};loop()}
+
+/* =========================================================================
+   PARTIDO
+   ========================================================================= */
+const RIVALS=['CD Tormenta','Atlético Pelusa','Real Chancla','Unión Sombra','Deportivo Botijo','Sporting Lunes','Racing Bigote','CF Calcetín'];
+function preMatch(){autoLine();if(!lineOk()){toast('Necesitas 5 lanzadores y un portero');return squad()}
+ const rv={name:pick(RIVALS),sh:shuffle(FIELD.filter(p=>!S.line.sh.includes(p.id))).slice(0,5),gk:pick(GKS.filter(p=>p.id!=S.line.gk))};let changed=false;
+ const draw=()=>{const m=$('#pm')||modal('');m.id='pm';m.querySelector('.dlg').innerHTML=`<div class="k">TANDA RÁPIDA</div><h3>${esc(S.club)} <span class="muted" style="font-size:15px">vs</span> ${esc(rv.name)}</h3>
+  <div class="k" style="text-align:left;margin:10px 0 6px">PORTERO RIVAL</div><div class="who" style="text-align:left"><img src="${rv.gk.face||rv.gk.card}" alt=""><div><b>${esc(rv.gk.ap)}</b><div class="muted">${traits(rv.gk).join(' · ')}</div></div></div>
+  <div class="k" style="text-align:left;margin:12px 0 6px">TUS LANZADORES ${changed?'':'· puedes hacer 1 cambio'}</div><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:6px">${S.line.sh.map(id=>{const v=vsGK(cont(rv.gk),cont(BY[id]));return`<button class="pc" data-s="${id}">${cardImg(BY[id])}<span class="fm">${FAM[cont(BY[id])].ic}</span><span style="font-size:10px;color:${v=='fuerte'?'#ff8a7a':v=='debil'?'#8fe0ae':'#cdb98f'}">${v=='fuerte'?'▼ más difícil':v=='debil'?'▲ más fácil':'= neutro'}</span></button>`}).join('')}</div>
+  <div class="small muted" style="margin:6px 0 12px;text-align:left">Tu portero: ${esc(BY[S.line.gk].ap)} · ${CN[cont(BY[S.line.gk])]} · contra sus lanzadores: ${rv.sh.map(p=>{const v=vsGK(cont(BY[S.line.gk]),cont(p));return v=='fuerte'?'▼':v=='debil'?'▲':'='}).join(' ')}</div><button class="btn big" id="kick">¡A LA TANDA!</button><button class="btn g" id="bk" style="margin-top:8px">Volver</button>`;
+  m.querySelector('#kick').onclick=()=>{m.remove();match(rv)};m.querySelector('#bk').onclick=()=>m.remove();
+  if(!changed)m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const out=+b.dataset.s;const bench=ownP().filter(p=>p.pos!='POR'&&!S.line.sh.includes(p.id));if(!bench.length){toast('No tienes más lanzadores');return}
+   const m2=modal(`<h3>¿Quién entra?</h3><div class="grid">${bench.map(p=>`<button class="pc" data-in="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">${FAM[cfg(p).fam].ic}</span></button>`).join('')}</div><button class="btn g" id="c2" style="margin-top:10px">Cancelar</button>`);m2.querySelector('#c2').onclick=()=>m2.remove();
+   m2.querySelectorAll('[data-in]').forEach(x=>x.onclick=()=>{S.line.sh=S.line.sh.map(y=>y==out?+x.dataset.in:y);changed=true;save();m2.remove();draw()})})};draw()}
+// coordenadas de la imagen del campo (582×364)
+const IMG={w:582,h:364,ball:[330,322],keeper:[332,168],goal:{l:193,r:471,t:71,b:192}};
+const TGT={gold:[[214,92],[332,84],[450,92]],green:[[248,150],[332,138],[416,150]],red:[[176,128],[332,46],[490,128]],save:[[262,150],[332,132],[402,150]]};
+const pc=(x,y)=>({left:x/IMG.w*100+'%',top:y/IMG.h*100+'%'});
+function botShot(shooter,gk){const v=vsGK(cont(gk),cont(shooter));const g=v=='fuerte'?.15:v=='debil'?.25:.2,r=v=='fuerte'?.25:v=='debil'?.15:.2;const x=Math.random();return x<g?'gold':x<1-r?'green':'red'}
+function botKeep(){const r=Math.random();return r<.15?'gold':r<.58?'green':'red'}
+const botDir=()=>{const r=Math.random();return r<.4?0:r<.6?1:2};
+const RANK={red:0,green:1,gold:2};
+// la CPU decide antes de ver tu tiro: tiende a tirarse hacia donde sueles tirar tú (nunca espía tu elección actual)
+function cpuDir(hist){const w=[1,.6,1];hist.slice(-6).forEach(d=>w[d]+=.35);const s=w[0]+w[1]+w[2];let x=Math.random()*s;return x<w[0]?0:x<w[0]+w[1]?1:2}
+function resolve(sd,sq,kd){if(sq=='red')return'fuera';if(sq=='gold')return'gol';return kd===sd?'parada':'gol'}
+const others=(d)=>[0,1,2].filter(x=>x!==d);
+async function match(rv){const ov=document.createElement('div');ov.id='match';document.body.appendChild(ov);
+ const me={sh:S.line.sh.map(id=>BY[id]),gk:BY[S.line.gk],res:[]},op={sh:rv.sh,gk:rv.gk,res:[]};
+ const tally=a=>a.filter(x=>x=='gol').length;const st={gold:0,saves:0,goals:0,newSeals:[],run:retosHoy().run||0};
+ ov.innerHTML=`<div class="sb"><div class="tm">${esc(S.club)}</div><div style="text-align:center"><div class="sc" id="sc">0 – 0</div><div class="dots" id="d1"></div><div class="dots" id="d2"></div></div><div class="tm" style="text-align:right">${esc(rv.name)}</div></div>
+ <div class="scene" id="scene"><div class="world" id="world"><img class="bg" src="assets/campo.webp" alt=""><div class="backname" id="bn"></div>
+  ${[0,1,2].map(i=>`<div class="target" data-t="${i}" style="left:${TGT.green[i][0]/IMG.w*100}%;top:${TGT.green[i][1]/IMG.h*100}%"></div>`).join('')}
+  <div class="ent keeper" id="kp"><img src="assets/keeper.svg" alt=""></div><div class="ent ball" id="bl"><img src="assets/ball.png" alt=""></div></div><div class="boom" id="boom"></div></div>
+ <div class="panel" id="pn"></div>`;
+ const world=ov.querySelector('#world'),scene=ov.querySelector('#scene');const fit=()=>{const H=scene.clientHeight,W=H*IMG.w/IMG.h;world.style.width=W+'px';world.style.left=(scene.clientWidth/2-(IMG.keeper[0]-30)/IMG.w*W)+'px'};fit();
+ const kp=ov.querySelector('#kp'),bl=ov.querySelector('#bl'),pn=ov.querySelector('#pn'),boom=ov.querySelector('#boom');
+ const reset=()=>{Object.assign(kp.style,pc(...IMG.keeper));kp.style.transform='translate(-50%,-50%)';Object.assign(bl.style,pc(...IMG.ball));bl.style.transform='translate(-50%,-50%) scale(1)';boom.className='boom'};reset();
+ const dots=()=>{const row=(a,el)=>{const arr=a.length<=5?a:a.slice(-5);ov.querySelector(el).innerHTML=Array.from({length:5},(_,i)=>`<i class="${arr[i]=='gol'?'g':arr[i]?'f':''}"></i>`).join('')};row(me.res,'#d1');row(op.res,'#d2');ov.querySelector('#sc').textContent=`${tally(me.res)} – ${tally(op.res)}`};dots();
+ const over=()=>{const a=me.res,b=op.res,x=tally(a),y=tally(b);if(a.length<5||b.length<5)return false;return a.length==b.length&&x!=y};
+ async function anim(sd,sq,kd,kq,out){whistle();await wait(450);kick();const tg=out=='fuera'?TGT.red[sd]:out=='parada'?TGT.save[sd]:sq=='gold'?TGT.gold[sd]:TGT.green[sd];
+  const kx=[IMG.keeper[0]-74,IMG.keeper[0],IMG.keeper[0]+74][kd],ky=kd==1?IMG.keeper[1]-14:IMG.keeper[1]+6-(sq=='gold'?34:0),rot=[-68,0,68][kd];
+  const W=world.clientWidth,Hh=world.clientHeight,dx=(tg[0]-IMG.ball[0])/IMG.w*W,dy=(tg[1]-IMG.ball[1])/IMG.h*Hh;
+  bl.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${dx*.55}px),calc(-50% + ${dy*.55-30}px)) scale(.78) rotate(220deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.52) rotate(420deg)`}],{duration:540,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  const kdx=(kx-IMG.keeper[0])/IMG.w*W,kdy=(ky-IMG.keeper[1])/IMG.h*Hh;kp.animate([{transform:'translate(-50%,-50%) rotate(0)'},{transform:`translate(calc(-50% + ${kdx}px),calc(-50% + ${kdy}px)) rotate(${rot}deg)`}],{duration:420,delay:90,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'});
+  await wait(560);
+  if(out=='parada'){bl.animate([{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.52)`},{transform:`translate(calc(-50% + ${dx*.7}px),calc(-50% + ${dy*.2+40}px)) scale(.7)`}],{duration:500,easing:'ease-out',fill:'forwards'});SND.hit&&SND.hit()}
+  else if(out=='fuera'){post()}else{SND.crowdStart&&0;SND.applause&&SND.applause(1.6,sq=='gold'?1.2:.8);scene.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,2px)'},{transform:'translate(0,0)'}],{duration:220})}
+  boom.innerHTML=out=='gol'?(sq=='gold'?'<span style="color:#ffd76a">¡GOLAZO!</span><small>DORADO</small>':'<span style="color:#fff">¡GOL!</span>'):out=='parada'?(kq=='gold'&&sq=='gold'?'<span style="color:#8fd6ff">¡PARADÓN!</span>':'<span style="color:#8fd6ff">¡PARADÓN!</span>'):'<span style="color:#ff8a7a">¡FUERA!</span>';boom.className='boom on';await wait(1300);reset()}
+ const seal=p=>{p.nacs.forEach(n=>{if(!S.sellos[n]){S.sellos[n]={p:p.id,d:today()};st.newSeals.push(n);toast(`🛂 Nuevo sello: ${(CO[n]||{}).f||''} ${(CO[n]||{}).n||n}`)}})};
+ const colorTxt=q=>q=='gold'?'<span class="dG">DORADO</span>':q=='green'?'<span class="dV">VERDE</span>':'<span class="dR">ROJO</span>';
+ const dirPick=(ban,limit)=>new Promise(res=>{let done=false,tmo=null;const go=d=>{if(done||d===ban)return;done=true;clearTimeout(tmo);ov.querySelectorAll('.target').forEach(t=>{t.classList.remove('on');t.onclick=null});scene.onpointerdown=scene.onpointerup=null;res(d)};
+  pn.insertAdjacentHTML('beforeend',`<div class="dirs">${['⬅ Izquierda','⬆ Centro','Derecha ➡'].map((t,k)=>`<button data-d="${k}">${t}</button>`).join('')}</div><div class="small muted" style="text-align:center">También puedes tocar la portería o deslizar el dedo hacia ella.</div>`);
+  ov.querySelectorAll('.target').forEach(t=>{t.classList.add('on');t.onclick=()=>go(+t.dataset.t)});pn.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go(+b.dataset.d));
+  let sx=0,sy=0;scene.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};scene.onpointerup=e=>{if(sy-e.clientY<30)return;const r=world.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*IMG.w,g=IMG.goal,w=(g.r-g.l)/3;go(x<g.l+w?0:x<g.l+2*w?1:2)};
+  if(limit){const cd=document.createElement('div');cd.className='small';cd.style.cssText='text-align:center;color:#e7c27a';pn.appendChild(cd);let left=Math.round(limit/1000);const tick2=()=>{if(done)return;cd.textContent=`Si no eliges en ${left} s, te quedas en el centro`;left--;if(left<0){toast('Sin elegir: centro');go(1)}else tmo=setTimeout(tick2,1000)};tick2()}});
+ let i=0;const myDirs=[];
+ while(!over()){
+  // ---- tiras tú
+  const sh=me.sh[i%5];ov.querySelector('#bn').textContent=sh.ap.split(' ').slice(-1)[0].toUpperCase();
+  pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>Tira ${esc(sh.ap)}</b><div class="muted">${FAM[cfg(sh).fam].ic} ${FAM[cfg(sh).fam].n} · ${traits(sh)[0]}</div></div></div><div class="k" style="text-align:center">1 · ¿DÓNDE TIRAS?</div>`;
+  const sd=await dirPick();pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>${esc(sh.ap)}</b><div class="muted">Tiras a la ${['izquierda','centro','derecha'][sd]}${sd==1?'':''}</div></div></div><div id="mg"></div>`;
+  ov.classList.add('mgon');setTimeout(fit,260);const sq=await runMechanic(pn.querySelector('#mg'),sh,sd,op.gk);ov.classList.remove('mgon');setTimeout(fit,260);const kd=cpuDir(myDirs);myDirs.push(sd);const out=resolve(sd,sq,kd);const kq='green';
+  pn.innerHTML=`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(op.gk.ap)} se tira a la ${['izquierda','centro','derecha'][kd]}</div>`;
+  await anim(sd,sq,kd,kq,out);me.res.push(out);dots();
+  if(sq=='gold'){st.gold++;retoAdd('gold')}
+  if(out=='gol'){st.goals++;seal(sh);st.run++;retoAdd('racha',st.run,true)}else st.run=0;
+  if(over())break;
+  // ---- paras tú
+  const os=op.sh[i%5];ov.querySelector('#bn').textContent=os.ap.split(' ').slice(-1)[0].toUpperCase();
+  pn.innerHTML=`<div class="who"><img src="${os.face||os.card}" alt=""><div><b>Tira ${esc(os.ap)}</b><div class="muted">Paras tú con ${esc(me.gk.ap)} · ${FAM[cfg(me.gk).fam].ic} ${FAM[cfg(me.gk).fam].n}</div></div></div><div class="k" style="text-align:center">¿A QUÉ LADO TE TIRAS?</div>`;
+  const sd2=botDir(),sq2=botShot(os,me.gk);const ban=null;{const v=vsGK(cont(me.gk),cont(os));pn.insertAdjacentHTML('beforeend',`<div class="small" style="text-align:center;color:${v=='fuerte'?'#8fe0ae':v=='debil'?'#ff8a7a':'#cdb98f'}">${v=='fuerte'?'Tu portero le complica la técnica ('+FAM[cont(os)].n+')':v=='debil'?'Ojo: su técnica ('+FAM[cont(os)].n+') le va bien contra tu portero':'Emparejamiento neutro'}</div>`)}
+  const kd2=await dirPick(ban,12000);
+  const out2=resolve(sd2,sq2,kd2);const kq2=out2=='parada'&&sq2=='gold'?'gold':'green';
+  pn.innerHTML=`<div class="res">${kd2===sd2?'¡Acertaste el lado!':'Te tiraste a la '+['izquierda','centro','derecha'][kd2]}</div><div class="small muted" style="text-align:center">${esc(os.ap)} tira a la ${['izquierda','centro','derecha'][sd2]}: ${colorTxt(sq2)}</div>`;
+  await anim(sd2,sq2,kd2,kq2,out2);op.res.push(out2);dots();
+  if(out2=='parada'){st.saves++;seal(me.gk);retoAdd('saves')}
+  i++}
+ // ---- final
+ const win=tally(me.res)>tally(op.res);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;
+ const R=retosHoy();R.run=st.run;S.dayT[today()]=(S.dayT[today()]||0)+1;const full=S.dayT[today()]<=ECO.fullTandas;
+ let pay=(win?ECO.win:ECO.lose)+st.gold*ECO.gold+st.saves*ECO.save;if(!full)pay=Math.round(pay/2);S.fichas+=pay;S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'cpu',r:rv.name+' (máquina)',a:tally(me.res),b:tally(op.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);save();
+ retoAdd('tandas');if(win)retoAdd('wins');if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);
+ try{win?(SND.motif&&SND.motif()):0}catch(e){}
+ ov.innerHTML=`<div class="panel" style="justify-content:center;text-align:center;padding-top:max(24px,env(safe-area-inset-top))"><img src="assets/tito/${win?'victoria':'derrota'}.webp" alt="Tito Pizarra" style="width:100%;max-height:34svh;object-fit:cover;object-position:50% 20%;border-radius:16px">
+  <div style="font:900 34px Georgia,serif;color:${win?'var(--gold2)':'#e7d3c0'}">${win?'¡VICTORIA!':'DERROTA'}</div><div style="font:700 22px Georgia,serif">${tally(me.res)} – ${tally(op.res)}</div>
+  <div style="font-size:14px;margin:4px 0">${win?'«¡Eso es! Así se conquista el mundo.»':'«Se pierde una tanda, no el pasaporte. Otra.»'}</div>
+  ${st.newSeals.length?`<div class="k" style="margin-top:8px">NUEVOS SELLOS</div><div>${st.newSeals.map(n=>`<span class="stamp"><b>${(CO[n]||{}).f||''}</b>${esc((CO[n]||{}).n||n)}</span>`).join('')}</div>`:'<div class="small muted">Sin sellos nuevos: marca con futbolistas de otros países para conquistar más.</div>'}
+  <div class="card" style="margin-top:8px;text-align:left;font-size:14px"><div style="display:flex;justify-content:space-between"><span>${win?'Victoria':'Derrota'}</span><b>+${win?ECO.win:ECO.lose}</b></div><div style="display:flex;justify-content:space-between"><span>Dorados ×${st.gold}</span><b>+${st.gold*ECO.gold}</b></div><div style="display:flex;justify-content:space-between"><span>Paradas ×${st.saves}</span><b>+${st.saves*ECO.save}</b></div>${full?'':'<div class="small muted">A partir de la tanda '+(ECO.fullTandas+1)+' de hoy, las fichas van a la mitad.</div>'}<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Total</span><b style="color:var(--gold2)">🪙 +${pay}</b></div></div>
+  <button class="btn big" id="again">⚽ OTRA TANDA</button><button class="btn g" id="hm">Inicio</button></div>`;
+ ov.querySelector('#again').onclick=()=>{ov.remove();preMatch()};ov.querySelector('#hm').onclick=()=>{ov.remove();home()}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* =========================================================================
+   PASAPORTE
+   ========================================================================= */
+function pass(){NAV='pass';const all=Object.keys(CO).sort((a,b)=>(CO[a].n||a).localeCompare(CO[b].n||b,'es'));const n=Object.keys(S.sellos).length;
+ paint(`<div class="card"><div class="k">PASAPORTE MUNDIAL</div><div style="display:flex;justify-content:space-between;margin-top:6px"><b>${n} de ${all.length} países sellados</b><span class="muted">${Math.round(n/all.length*100)} %</span></div><div class="prog" style="margin-top:8px"><i style="width:${n/all.length*100}%"></i></div><div class="small muted" style="margin-top:6px">Se sella al marcar con un futbolista de ese país o al parar con un portero de ese país. Cuenta aunque pierdas. Es para siempre.</div></div>
+ <div class="flags">${all.map(c=>{const s=S.sellos[c],holders=PL.filter(p=>p.nacs.includes(c)),has=holders.some(p=>S.own[p.id]>0);return`<div class="fl ${s?'ok':''}"><b>${CO[c].f||'🏳️'}</b>${esc(CO[c].n)}<div style="font-size:9.5px;margin-top:3px;color:${s?'#f2c6b8':has?'#e7c27a':'#7d6a55'}">${s?'Sellado':has?'Tienes jugador':'Sin jugador'}</div></div>`}).join('')}</div>`)}
+
+/* =========================================================================
+   ROBERTO: entregar futbolistas por fichas
+   ========================================================================= */
+function rob(){NAV='rob';const dup=owned().filter(id=>S.own[id]>1).map(id=>BY[id]);const nd=dup.reduce((a,p)=>a+S.own[p.id]-1,0);
+ const free=ownP().filter(p=>S.own[p.id]==1&&!S.line.sh.includes(p.id)&&S.line.gk!=p.id);
+ paint(`<div class="card coach"><img src="assets/manolo/avatar.webp" alt="Roberto Cambiazo"><div><div class="k">ROBERTO CAMBIAZO</div><div style="font-size:14px;margin-top:3px">«Le doy ${ECO.recompra} fichas por cada futbolista que me traiga. El sello de su país se lo queda usted. Yo solo me quedo el futbolista. Y la comisión. Y la satisfacción.»</div></div></div>
+ <button class="btn" id="alld" ${nd?'':'disabled'}>Entregar todos los repetidos (${nd}) · 🪙 +${nd*ECO.recompra}</button>
+ ${dup.length?`<div class="k">REPETIDOS</div><div class="grid">${dup.map(p=>`<button class="pc" data-g="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="bd">×${S.own[p.id]}</span></button>`).join('')}</div>`:'<div class="small muted">No tienes repetidos.</div>'}
+ <div class="k">OTROS QUE NO ESTÁN EN TU ONCE</div>${free.length?`<div class="grid">${free.map(p=>`<button class="pc" data-g="${p.id}">${cardImg(p)}${esc(p.ap)}</button>`).join('')}</div>`:'<div class="small muted">Ninguno: los demás están en tu once.</div>'}
+ <div class="small muted" style="text-align:center">Tu colección y tus sellos no se pierden al entregar.</div>`);
+ $('#alld').onclick=()=>{if(!nd)return;dup.forEach(p=>S.own[p.id]=1);S.fichas+=nd*ECO.recompra;save();SND.coins&&SND.coins(6);toast(`+${nd*ECO.recompra} fichas`);rob()};
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const p=BY[+b.dataset.g];if(S.own[p.id]==1&&(S.line.sh.includes(p.id)||S.line.gk==p.id)){toast('Está en tu once');return}
+  const m=modal(`<img src="assets/manolo/oferta.webp" alt="" style="width:110px;border-radius:12px"><h3>¿Entregar a ${esc(p.ap)}?</h3><p>Roberto te da <b>🪙 ${ECO.recompra}</b>.${S.own[p.id]>1?' Es un repetido.':' Sigue en tu colección y su sello no se pierde.'}</p><button class="btn" id="y">Entregar</button><button class="btn g" id="n" style="margin-top:8px">Mejor no</button>`);
+  m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{if(!(S.own[p.id]>0)){m.remove();return rob()}S.own[p.id]--;S.fichas+=ECO.recompra;save();SND.coins&&SND.coins(3);m.remove();rob()}})}
+
+home();
+</script><script src="online.js?v=1"></script></body></html>

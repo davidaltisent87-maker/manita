@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130">
+<defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f36"/><stop offset="1" stop-color="#14161a"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#c9c3b2"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a06d"/><stop offset="1" stop-color="#a8703f"/></linearGradient></defs>
+<ellipse cx="60" cy="126" rx="34" ry="4" fill="#000" opacity=".35"/>
+<!-- piernas -->
+<path d="M44 80 L36 120 L46 121 L54 84 Z" fill="#1c1f24"/><path d="M76 80 L84 120 L74 121 L66 84 Z" fill="#1c1f24"/>
+<rect x="33" y="114" width="14" height="8" rx="3" fill="#e7c27a"/><rect x="73" y="114" width="14" height="8" rx="3" fill="#e7c27a"/>
+<!-- brazos -->
+<path d="M38 40 L14 56 L19 63 L44 50 Z" fill="url(#k)"/><path d="M82 40 L106 56 L101 63 L76 50 Z" fill="url(#k)"/>
+<!-- guantes -->
+<rect x="5" y="52" width="16" height="17" rx="6" fill="url(#g)" transform="rotate(-20 13 60)"/><rect x="99" y="52" width="16" height="17" rx="6" fill="url(#g)" transform="rotate(20 107 60)"/>
+<!-- torso -->
+<path d="M38 36 Q60 30 82 36 L78 84 Q60 88 42 84 Z" fill="url(#k)"/>
+<path d="M41 52 L79 52" stroke="#e7c27a" stroke-width="3"/>
+<path d="M42 84 Q60 88 78 84 L77 92 Q60 96 43 92 Z" fill="#111317"/>
+<!-- cabeza -->
+<rect x="54" y="26" width="12" height="9" rx="3" fill="url(#s)"/><ellipse cx="60" cy="19" rx="11" ry="13" fill="url(#s)"/><path d="M49 15 Q60 2 71 15 Q66 9 60 9 Q54 9 49 15 Z" fill="#2a1a10"/>
+</svg>
