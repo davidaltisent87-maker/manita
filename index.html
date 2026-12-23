@@ -188,7 +188,7 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 .stampfx b{display:block;font-size:30px}.stampfx span{display:block;font:900 18px Georgia,serif}.stampfx small{letter-spacing:.15em;font-size:10px;color:#cdb98f}
 @keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) rotate(-8deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.stampfx{animation:none;opacity:1;transform:translate(-50%,-50%)}}
-.go.cding{filter:saturate(.75)}.go .cdn{display:inline-block;font:900 34px/1 system-ui;margin:-12px 0;letter-spacing:.02em;animation:cdpop .3s ease-out}.go .cdn.pum{color:#0d4a2a}@keyframes cdpop{from{transform:scale(1.7);opacity:0}35%{opacity:1}to{transform:scale(1);opacity:1}}
+.go.cding{filter:saturate(.75)}.go .cdn{display:inline-block;font:900 34px/1 system-ui;margin:-12px 0;letter-spacing:.02em;animation:cdpop .3s ease-out}.go .cdn.pum{color:#0d4a2a}#match .go.popgo,#tmg .go.popgo,.go.popgo{animation:cdpop .3s ease-out}@keyframes cdpop{from{transform:scale(1.7);opacity:0}35%{opacity:1}to{transform:scale(1);opacity:1}}
 #match .arenaStriker.runup{animation:runup .19s ease-in-out infinite alternate}@keyframes runup{from{translate:0 0}to{translate:0 -1.6%}}
 </style><link rel="stylesheet" href="manita-card.css?v=1"></head><body><div id="app"></div>
 <script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manita-stats.js?v=1"></script><script src="manita-card.js?v=1"></script><script src="manim.js?v=8"></script><script src="world.js?v=1"></script><script src="kit.js?v=1"></script>
@@ -288,7 +288,7 @@ async function mgStart(el,hint){const f=MGK&&FAM[MGK];if(f){const sc=document.qu
    Los toques durante la preparación no cuentan. Después, una única pasada. (beat: pausa corta entre los dos toques del Tam-Tam) */
 const BEAT_MS=350;
 function runSteps(){const c=ac();if(!c||S.mute)return;const t0=c.currentTime;[0,.26,.5,.7,.85,.96].forEach((dt,i)=>{const t=t0+dt;const b=c.createBuffer(1,c.sampleRate*.07,c.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,3);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700+i*120;const g=c.createGain();g.gain.value=.22+i*.07;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)})}
-/* Cuenta atrás 3·2·1·¡YA! sobre el minijuego quieto (CD_MS por número), con la carrera del futbolista. */
+/* Cuenta atrás 3·2·1 y el botón vuelve a decir ¡CHUTA! (o MANTÉN en Canguro) sobre el minijuego quieto (CD_MS por número), con la carrera del futbolista. */
 const CD_MS=330;
 function cdBeep(hi){const c=ac();if(!c||S.mute)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=hi?1320:660;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+(hi?.25:.12));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)}
 const ready=async(el,beat)=>{const s=el.querySelector('.go-s');
@@ -298,8 +298,8 @@ const ready=async(el,beat)=>{const s=el.querySelector('.go-s');
   const go=el.querySelector('.go');const orig=go?go.innerHTML:'';if(s)s.style.visibility='hidden';
   const show=(t,cls)=>{if(!go)return;go.innerHTML=`<span class="cdn ${cls||''}">${t}</span>`;go.classList.add('cding')};
   for(const n of ['3','2','1']){show(n);cdBeep(false);await wait(CD_MS)}
-  show('¡YA!','pum');cdBeep(true);setTimeout(()=>{if(!go)return;go.classList.remove('cding');if(go.querySelector('.cdn'))go.innerHTML=orig},260)}
- if(s){s.style.visibility='';s.textContent='¡YA!';s.style.color='#8fe0ae'}};
+  cdBeep(true);if(go){go.classList.remove('cding');go.innerHTML=orig;go.classList.remove('popgo');void go.offsetWidth;go.classList.add('popgo')}}
+ if(s){s.style.visibility='';s.textContent=beat?'¡YA!':'\u00a0';s.style.color='#8fe0ae'}};
 function qual(d,c){return d<=c.gd/2?'gold':d<=c.gw/2?'green':'red'}
 // Registro local de tiros propios en tandas terminadas; no modifica el resultado.
 function recordTechnique(st,p,q,gk){const k=cont(p);st.tech=st.tech||{};const r=st.tech[k]||(st.tech[k]={red:0,green:0,gold:0});r[q]++;(st.sl=st.sl||[]).push([k,q,gk?vsGK(cont(gk),k)[0]:'n'])}
