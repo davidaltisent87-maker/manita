@@ -158,7 +158,7 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 
 .scene.arenaStage{height:auto!important;min-height:0!important;width:min(100%,calc(44svh*4/3));margin:0 auto;aspect-ratio:4/3;flex:none}
 #match.mgon .scene.arenaStage{width:min(100%,calc(30svh*4/3))}
-.arenaStage .backname{position:absolute;left:27%;top:68%;transform:translate(-50%,-50%);z-index:5;font:800 clamp(7px,2.1vw,12px) Georgia,serif;color:#f3e6c4;letter-spacing:.06em;text-shadow:0 1px 2px #000;pointer-events:none;transition:opacity .2s}
+.arenaStage .backname{display:none;position:absolute;left:27%;top:68%;transform:translate(-50%,-50%);z-index:5;font:800 clamp(7px,2.1vw,12px) Georgia,serif;color:#f3e6c4;letter-spacing:.06em;text-shadow:0 1px 2px #000;pointer-events:none;transition:opacity .2s}
 .arenaStage:not([data-phase="aim"]) .backname{opacity:0}
 .arenaTargets .atg.on{border:1px dashed #ffffff40}
 .extIntro{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:flex-end;justify-content:center;transition:opacity .3s}
@@ -630,7 +630,7 @@ function mkArena(ov){const R=ov.querySelector('.arenaStage'),q=c=>R.querySelecto
  const set=(k,v)=>R.style.setProperty(k,(v*100)+'%');const g=AG;set('--goal-left',g.goal.left);set('--goal-right',g.goal.right);set('--goal-top',g.goal.top);set('--goal-floor',g.goal.floor);set('--ball-x',g.ball.x);set('--ball-y',g.ball.y);set('--keeper-h',g.keeper.height);set('--keeper-x',g.keeper.x);set('--keeper-y',g.keeper.floor);set('--keeper-dive-w',g.keeper.height*g.size[1]/g.size[0]*1.85);set('--striker-x',g.striker.x);set('--striker-y',g.striker.floor);set('--striker-h',g.striker.height);set('--banner-x',g.banner.x);set('--banner-y',g.banner.y);set('--banner-w',g.banner.width);
  let P={},K={},run=0;const pre=a=>a.forEach(u=>{if(u){const i=new Image();i.src=u}});pre(Object.values(AGEN));
  const A={scene:R,
-  pair(shooter,keeper){P=ART_P[shooter.id]||{};K=ART_K[keeper.id]||{};pre([P.back,P.celebrate,K.ready,K.diveLeft,K.diveRight,K.catch]);nm.textContent=P.back?'':shooter.ap.split(' ').slice(-1)[0].toUpperCase();A.reset()},
+  pair(shooter,keeper){P=ART_P[shooter.id]||{};K=ART_K[keeper.id]||{};pre([P.back,P.celebrate,K.ready,K.diveLeft,K.diveRight,K.catch]);nm.textContent='';A.reset()},
   banner(t){t=String(t||'').slice(0,24);bn.textContent=t;bn.hidden=!t},
   reset(){run++;R.dataset.phase='aim';rs.hidden=true;rs.textContent='';rs.className='arenaResult';st.src=P.back||AGEN.striker;st.className='arenaStriker';kp.src=K.ready||AGEN.ready;kp.className='arenaKeeper';kp.style.cssText='';sh.style.left='var(--keeper-x)';sh.style.top='var(--keeper-y)';bl.className='arenaBall';bl.style.cssText='';R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed','false'))},
   mark(d){R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===d)))},
@@ -682,7 +682,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   const sd=await dirPick();pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>${esc(sh.ap)}</b><div class="muted">Tiras ${['a la izquierda','al centro','a la derecha'][sd]}${sd==1?'':''}</div></div></div><div id="mg"></div>`;
   ov.classList.add('mgon');setTimeout(fit,260);const sq=await runMechanic(pn.querySelector('#mg'),sh,sd,op.gk);ov.classList.remove('mgon');setTimeout(fit,260);const kd=cpuDir(myDirs);myDirs.push(sd);const out=resolve(sd,sq,kd);const kq='green';
   pn.innerHTML=`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(op.gk.ap)} se tira ${['a la izquierda','al centro','a la derecha'][kd]}</div>`;
-  await anim(sd,sq,kd,kq,out);me.res.push(out);dots();await titoSay(pn,lineShot(sh,out,sq));
+  await anim(sd,sq,kd,kq,out);me.res.push(out);dots();
   if(sq=='gold'){st.gold++;retoAdd('gold')}
   if(out=='gol'){st.goals++;seal(sh);st.run++;retoAdd('racha',st.run,true)}else st.run=0;
   if(over())break;
@@ -693,7 +693,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   const kd2=await dirPick(ban,12000);
   const out2=resolve(sd2,sq2,kd2);const kq2=out2=='parada'&&sq2=='gold'?'gold':'green';
   pn.innerHTML=`<div class="res">${kd2===sd2?'¡Acertaste el lado!':'Te tiraste '+['a la izquierda','al centro','a la derecha'][kd2]}</div><div class="small muted" style="text-align:center">${esc(os.ap)} tira ${['a la izquierda','al centro','a la derecha'][sd2]}: ${colorTxt(sq2)}</div>`;
-  await anim(sd2,sq2,kd2,kq2,out2);op.res.push(out2);dots();await titoSay(pn,lineKeep(me.gk,out2));
+  await anim(sd2,sq2,kd2,kq2,out2);op.res.push(out2);dots();
   if(out2=='parada'){st.saves++;seal(me.gk);retoAdd('saves')}
   i++}
  // ---- final
