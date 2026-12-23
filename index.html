@@ -126,6 +126,9 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 .tito span{font-size:14.5px;line-height:1.35;font-style:italic}
 .mx-rob{display:flex;gap:8px;align-items:center;margin-top:10px;background:#000a;border:1px solid #d9b26a55;border-radius:14px;padding:7px 10px;opacity:0;transform:translateY(6px);transition:.35s;text-align:left}
 .mx-rob.on{opacity:1;transform:none}.mx-rob img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0}.mx-rob span{font:italic 14px/1.35 system-ui;color:#f3e6c4}
+
+.bracket{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.bm{background:#0f1a13;border:1px solid #2a3a2e;border-radius:10px;padding:6px 8px;font-size:13px}.bm div{padding:2px 0}.bm .w{color:var(--gold2);font-weight:800}.bm b{display:block;font-size:11px;color:#cdb98f;margin-top:2px}
 </style></head><body><div id="app"></div>
 <script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=6"></script>
 <script>
@@ -303,6 +306,7 @@ function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosH
  ${(typeof NET!=='undefined'&&NET.me&&NET.me.code&&!NET.me.left&&!NET.me.done&&Date.now()-(NET.me.at||0)<2*36e5)?`<button class="btn big" id="resume" style="background:linear-gradient(#ffd76a,#e0a92e);color:#231a05">⏯ VOLVER AL PARTIDO · ${esc(NET.me.code)}</button>`:''}
  <button class="btn big" id="friend">🤝 JUGAR CONTRA UN AMIGO</button>
  <div class="row"><button class="btn g" id="play">🤖 Contra la máquina</button><button class="btn g" id="qk" disabled title="Próximamente">🌍 Online rápido<br><small style="font-weight:500">próximamente</small></button></div>
+ <div class="row" style="margin-top:8px"><button class="btn g" id="mdemo" style="border-color:#d9b26a">✋ Manita<br><small style="font-weight:500">pronósticos (demo)</small></button><button class="btn g" id="comp" style="border-color:#d9b26a">🏆 Ligas y Copa<br><small style="font-weight:500">próximamente</small></button></div>
  <div class="legend"><span class="dG">● Amarillo: gol imparable</span><span class="dV">● Verde: lo para si acierta el lado</span><span class="dR">● Rojo: fuera</span></div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">PASAPORTE MUNDIAL</div><b>${nSel} / ${nC}</b></div><div class="prog" style="margin-top:8px"><i style="width:${Math.round(nSel/nC*100)}%"></i></div><div class="small muted" style="margin-top:6px">Marca con un futbolista (o para con un portero) y su país queda sellado para siempre.</div></div>
  <div class="card"><div class="k" style="margin-bottom:6px">RETOS DE HOY</div>${R.l.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;${x.done?'color:#8fe0ae':''}"><span>${x.done?'✓ ':''}${x.t}</span><span class="muted" style="white-space:nowrap">${x.p}/${x.g} · +${x.r}</span></div>`).join('')}
@@ -310,7 +314,7 @@ function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosH
  ${(S.hist&&S.hist.length)?`<div class="card"><div class="k" style="margin-bottom:6px">ÚLTIMAS TANDAS</div>${S.hist.slice(0,5).map(h=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${h.w?'✅':'❌'} ${h.m=='amigo'?'🤝':'🤖'} ${esc(h.r)}</span><span class="muted" style="white-space:nowrap">${h.a}–${h.b}${h.s&&h.s.length?' · 🛂'+h.s.length:''}</span></div>`).join('')}</div>`:''}
  <div class="row"><button class="btn g" id="tr">🎯 Entrenar</button><button class="btn g" id="gd">❓ Cómo se juega</button></div>
  <button class="btn g" id="io" style="margin-top:8px">💾 Copia de mi club (pasar a otro móvil o versión)</button>`);
- $('#play').onclick=()=>{ac();preMatch()};$('#friend').onclick=()=>window.friendMenu&&friendMenu();if($('#resume'))$('#resume').onclick=()=>{ac();roomResume()};$('#tr').onclick=()=>squad('train');$('#gd').onclick=guide;$('#io').onclick=clubIO;
+ $('#play').onclick=()=>{ac();preMatch()};$('#friend').onclick=()=>window.friendMenu&&friendMenu();$('#mdemo').onclick=manitaDemo;$('#comp').onclick=compPreview;if($('#resume'))$('#resume').onclick=()=>{ac();roomResume()};$('#tr').onclick=()=>squad('train');$('#gd').onclick=guide;$('#io').onclick=clubIO;
  if(R.l.every(x=>x.done)&&!R.bonus)setTimeout(choose3,400)}
 function clubIO(){const x=Object.assign({},S);delete x.sec;const code='MANITA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(x))));
  const m=modal(`<h3>Copia de tu club</h3><p class="small" style="text-align:left">Copia este código y pégalo en MANITA en otro móvil o en la otra versión (Claude o web). Se pasan tu plantilla, fichas, sellos e historial.</p>
@@ -320,6 +324,61 @@ function clubIO(){const x=Object.assign({},S);delete x.sec;const code='MANITA1:'
  m.querySelector('#ld').onclick=()=>{const er=m.querySelector('#er');let r;try{const v=m.querySelector('#im').value.trim();if(!v.startsWith('MANITA1:'))throw 0;r=JSON.parse(decodeURIComponent(escape(atob(v.slice(8)))));if(!r||r.v!==1||!r.own)throw 0}catch(e){er.textContent='Ese código no es válido.';return}
   const c=modal(`<h3>¿Cargar «${esc(r.club||'club')}»?</h3><p>Sustituye al club que tienes ahora en este móvil (🪙 ${nf(r.fichas||0)} · ${(r.col||[]).length} futbolistas).</p><button class="btn" id="y">Sí, cargar</button><button class="btn g" id="n" style="margin-top:8px">No</button>`);
   c.querySelector('#n').onclick=()=>c.remove();c.querySelector('#y').onclick=()=>{r.sec={};S=r;S.first=false;save();if(window.cloudSave)cloudSave(true);c.remove();m.remove();toast('Club cargado');home()}}}
+/* =========================================================================
+   MANITA · PRONÓSTICOS (DEMO): cómo se ganan puntos y cómo se convierten en fichas
+   Partidos de ejemplo con cuotas de ejemplo; los resultados se simulan. No suma fichas reales.
+   ========================================================================= */
+const MDEMO=[['Boca Juniors','River Plate',2.55,3.10,2.95,'Liga Argentina'],['Flamengo','Palmeiras',2.10,3.30,3.60,'Brasileirão'],['América','Chivas',1.95,3.50,3.90,'Liga MX'],['Benfica','Oporto',2.20,3.40,3.20,'Liga Portugal'],['Galatasaray','Fenerbahçe',2.15,3.60,3.20,'Süper Lig'],['Nacional','Peñarol',2.45,3.10,3.00,'Liga Uruguaya'],['Real Madrid','Manchester City',2.30,3.70,2.90,'Champions League']];
+const MPTS=o=>Math.round(o*10)*10;   // puntos = cuota × 100 (cuanto más difícil, más puntos)
+const MFICHA=10;                     // 10 puntos = 1 ficha
+const DEDOS=['Pulgar','Índice','Corazón','Anular','Meñique'];
+function manitaDemo(){const ms=shuffle(MDEMO).slice(0,5).map(r=>({h:r[0],a:r[1],o:{H:r[2],D:r[3],A:r[4]},lg:r[5]}));const pk=Array(5).fill(null);let res=null;
+ const ov=document.createElement('div');ov.className='lobby';ov.id='mdemo';document.body.appendChild(ov);
+ const draw=()=>{const n=pk.filter(Boolean).length;
+  ov.innerHTML=`<div class="wrap" style="padding-top:max(14px,env(safe-area-inset-top))"><div class="row" style="align-items:center"><button class="btn g" id="x" style="width:auto;padding:8px 12px">✕ Cerrar</button><div class="k" style="margin-left:auto">DEMO · NO SUMA FICHAS REALES</div></div>
+  <div class="card coach"><img src="assets/tito/avatar.webp" alt="Tito Pizarra"><div><div class="k">TITO PIZARRA · ASÍ FUNCIONA MANITA</div><div style="font-size:14px;line-height:1.4;margin-top:3px">Cinco partidos, uno por dedo. Eliges quién gana o si empatan. <b>Cada acierto da puntos</b>: cuanto más difícil, más puntos. Los puntos se cambian por <b>fichas</b> para la tienda de Roberto.</div></div></div>
+  ${ms.map((m,i)=>{const r=res&&res[i];return`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">${DEDOS[i].toUpperCase()} · ${esc(m.lg)}</div>${r?`<b style="color:${r.ok?'#8fe0ae':'#ff8a7a'}">${r.ok?'✅ +'+r.pts:'❌ 0'}</b>`:''}</div>
+   <div style="display:flex;justify-content:space-between;font-weight:800;margin:4px 0 8px"><span>${esc(m.h)}</span>${r?`<span style="font:900 18px Georgia,serif;color:var(--gold2)">${r.hg} – ${r.ag}</span>`:'<span class="muted">vs</span>'}<span style="text-align:right">${esc(m.a)}</span></div>
+   <div class="row" style="gap:6px">${[['H','1 · Local'],['D','X · Empate'],['A','2 · Visitante']].map(([k,t])=>`<button class="btn ${pk[i]==k?'':'g'} mk" data-i="${i}" data-k="${k}" ${res?'disabled':''} style="padding:8px 4px;font-size:13px">${t}<br><b>+${MPTS(m.o[k])}</b></button>`).join('')}</div></div>`}).join('')}
+  ${res?resBox():`<button class="btn big" id="go" ${n<5?'disabled':''}>${n<5?`Elige los 5 dedos (${n}/5)`:'✋ ¡CHÓCALA! Pitar final (simulado)'}</button>`}
+  <div class="small muted" style="text-align:center;margin:8px 0 20px">Partidos y cuotas de ejemplo. Los resultados de esta demo se sortean según las cuotas.</div></div>`;
+  ov.querySelector('#x').onclick=()=>ov.remove();
+  ov.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{pk[+b.dataset.i]=b.dataset.k;tick();draw()});
+  const go=ov.querySelector('#go');if(go)go.onclick=play;const sh=ov.querySelector('#shop');if(sh)sh.onclick=()=>{ov.remove();packs()};const ag=ov.querySelector('#ag');if(ag)ag.onclick=()=>{ov.remove();manitaDemo()}};
+ const score=w=>w=='H'?pick([[1,0],[2,0],[2,1],[3,1]]):w=='A'?pick([[0,1],[0,2],[1,2],[1,3]]):pick([[0,0],[1,1],[2,2]]);
+ const play=async()=>{res=[];whistle();for(let i=0;i<5;i++){const m=ms[i],ih=1/m.o.H,id=1/m.o.D,ia=1/m.o.A,t=ih+id+ia,r=Math.random()*t,w=r<ih?'H':r<ih+id?'D':'A',[hg,ag]=score(w),ok=pk[i]==w;res.push({hg,ag,ok,pts:ok?MPTS(m.o[w]):0});draw();ok?(SND.coins&&SND.coins(2)):tick();await wait(650)}
+  const hits=res.filter(r=>r.ok).length;if(hits==5){SND.motif&&SND.motif()}draw();ov.scrollTo(0,ov.scrollHeight)};
+ const resBox=()=>{const hits=res.filter(r=>r.ok).length,pts=res.reduce((a,r)=>a+r.pts,0),bonus=hits==5?500:0,tot=pts+bonus,f=Math.floor(tot/MFICHA),goles=Math.floor(tot/200);
+  const q=hits==5?'¡¡MANITA!! Presi, eso no es suerte, eso es un don. O un pacto, no pregunto.':hits==4?'Cuatro dedos. Te ha faltado uno, como siempre el más vago.':hits==3?'Tres de cinco. Aprobado raspado, como en la EGB.':hits==0?'Cero de cinco. Ni el pulpo de la tele en su peor día.':'Pocos dedos hoy. Mañana más, que la mano no se rinde.';
+  return`<div class="card" style="text-align:center;border-color:#d9b26a"><div style="font:900 30px Georgia,serif;color:var(--gold2)">${hits} de 5 ${'✋'.repeat(hits?1:0)}</div>
+   <div class="tito" style="text-align:left"><img src="assets/tito/avatar.webp" alt=""><span>${q}</span></div>
+   <div style="text-align:left;font-size:14.5px;margin-top:10px"><div style="display:flex;justify-content:space-between"><span>Puntos por aciertos</span><b>${nf(pts)}</b></div>${bonus?`<div style="display:flex;justify-content:space-between"><span>Bonus ¡MANITA! (5 de 5)</span><b>+${bonus}</b></div>`:''}
+   <div style="display:flex;justify-content:space-between;border-top:1px solid #2a3a2e;margin-top:6px;padding-top:6px"><span>Total</span><b>${nf(tot)} puntos</b></div></div>
+   <div class="k" style="margin:12px 0 6px">CÓMO SE CONVIERTEN</div>
+   <div style="display:flex;align-items:center;justify-content:center;gap:10px;font:800 18px system-ui"><span>${nf(tot)} pts</span><span class="muted">→</span><span style="color:var(--gold2)">🪙 ${nf(f)} fichas</span></div>
+   <div class="small muted" style="margin-top:4px">Cada ${MFICHA} puntos = 1 ficha. Con ${nf(f)} fichas abrirías ${Math.floor(f/ECO.carta)} sobre${Math.floor(f/ECO.carta)==1?'':'s'} de 1 futbolista en la tienda de Roberto.</div>
+   <div class="small muted" style="margin-top:4px">En la liga de Manita, además, cada 200 puntos son 1 gol de tu equipo: hoy habrías marcado <b>${goles}</b>.</div>
+   <div class="small" style="margin-top:8px;color:#e7c27a">Es una demo: estas fichas no se suman a tu saldo.</div>
+   <button class="btn" id="shop" style="margin-top:10px">🎴 Ver la tienda de Roberto</button><button class="btn g" id="ag" style="margin-top:8px">🔁 Otra mano de prueba</button></div>`};
+ draw()}
+/* ---------- COMPETICIONES ONLINE (vista previa: aún no disponibles) ---------- */
+function compPreview(){const ov=document.createElement('div');ov.className='lobby';document.body.appendChild(ov);let tab='liga';
+ const EJ=['Club Lleida','Nayi FC','Atlético Pelusa','Real Chancla','CD Tormenta','Unión Sombra'];
+ const tabla=[[EJ[1],4,12,'+7'],[EJ[0],4,9,'+4'],[EJ[2],4,6,'0'],[EJ[3],4,6,'-2'],[EJ[4],4,3,'-4'],[EJ[5],4,0,'-5']];
+ const draw=()=>{ov.innerHTML=`<div class="wrap" style="padding-top:max(14px,env(safe-area-inset-top))"><div class="row" style="align-items:center"><button class="btn g" id="x" style="width:auto;padding:8px 12px">✕ Cerrar</button><div class="k" style="margin-left:auto">PRÓXIMAMENTE</div></div>
+  <h2 style="font:900 28px Georgia,serif;margin:8px 0 2px;color:var(--gold2)">Competir</h2><div class="small muted">Así serán. Los datos de abajo son de ejemplo: todavía no hay ligas ni copas en marcha.</div>
+  <div class="row" style="margin:10px 0"><button class="btn ${tab=='liga'?'':'g'}" data-t="liga">🏟 Ligas online</button><button class="btn ${tab=='copa'?'':'g'}" data-t="copa">🏆 Copa Manita</button></div>
+  ${tab=='liga'?`<div class="card"><div class="k">LIGA DE AMIGOS · EJEMPLO</div><p class="small" style="margin:6px 0">Crea una liga y pasa el código. Grupos de 6, todos contra todos en 5 jornadas. Cada partido es una tanda de penaltis contra un amigo de verdad. <b>3 puntos por victoria</b>; desempate por diferencia de goles de los 5 penaltis.</p>
+   <table style="width:100%;border-collapse:collapse;font-size:14px"><tr class="muted" style="font-size:12px"><td>#</td><td>Club</td><td style="text-align:center">PJ</td><td style="text-align:center">Pts</td><td style="text-align:right">DG</td></tr>${tabla.map((r,i)=>`<tr style="border-top:1px solid #2a3a2e;${i==0?'color:var(--gold2);font-weight:800':''}"><td>${i+1}</td><td>${esc(r[0])}</td><td style="text-align:center">${r[1]}</td><td style="text-align:center"><b>${r[2]}</b></td><td style="text-align:right">${r[3]}</td></tr>`).join('')}</table>
+   <div class="small muted" style="margin-top:6px">Jornada 5: Club Lleida – Nayi FC · se juega cuando os venga bien a los dos.</div></div>
+   <div class="card"><div class="k">DIVISIONES</div><p class="small" style="margin:6px 0">Cinco divisiones. El campeón de cada grupo sube y gana plaza para la Copa Manita; el último baja. Premios en fichas al acabar la temporada: campeón 250, segundo 150, tercero 100.</p></div>`
+  :`<div class="card"><div class="k">COPA MANITA · CUADRO DE EJEMPLO</div><p class="small" style="margin:6px 0">Torneo eliminatorio de 8 o 16 clubes. Una tanda por eliminatoria: cuartos, semifinales y final. Entrada gratis. Campeón 300 fichas y trofeo en tu vitrina; finalista 150.</p>
+   <div class="bracket">${[[EJ[0],EJ[4],'4–3'],[EJ[2],EJ[5],'5–4'],[EJ[1],EJ[3],'3–1'],['Deportivo Bostezo','Sporting Lazo','2–4']].map(m=>`<div class="bm"><div class="${+m[2][0]>+m[2][2]?'w':''}">${esc(m[0])}</div><div class="${+m[2][2]>+m[2][0]?'w':''}">${esc(m[1])}</div><b>${m[2]}</b></div>`).join('')}
+    <div class="k" style="grid-column:1/-1;margin-top:6px">SEMIFINALES</div><div class="bm"><div>${esc(EJ[0])}</div><div>${esc(EJ[2])}</div><b>por jugar</b></div><div class="bm"><div>${esc(EJ[1])}</div><div>Sporting Lazo</div><b>por jugar</b></div>
+    <div class="k" style="grid-column:1/-1;margin-top:6px">FINAL</div><div class="bm" style="grid-column:1/-1;text-align:center"><div>🏆 ¿Quién levantará la Copa Manita?</div></div></div></div>`}
+  <div class="card coach"><img src="assets/tito/avatar.webp" alt=""><div><div class="k">TITO PIZARRA</div><div style="font-size:14px;margin-top:3px">«Primero probamos bien los partidos contra amigos con código. Cuando funcionen sin un fallo, abrimos ligas y copa. Paciencia, presi, que Roma no se hizo en una tanda.»</div></div></div>
+  <button class="btn" id="fr">🤝 Mientras tanto: jugar contra un amigo</button></div>`;
+  ov.querySelector('#x').onclick=()=>ov.remove();ov.querySelector('#fr').onclick=()=>{ov.remove();window.friendMenu&&friendMenu()};ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()})};draw()}
 function guide(){const m=modal(`<h3>Cómo se juega</h3><div style="text-align:left;font-size:14.5px;line-height:1.5">
  <p><b>1 · Tiras tú.</b> Elige izquierda, centro o derecha y haz la técnica de tu futbolista (una por continente). <span class="dG">Amarillo</span>: gol imparable. <span class="dV">Verde</span>: gol si el portero se tira a otro lado. <span class="dR">Rojo</span>: fuera o al palo.</p>
  <p><b>2 · Paras tú.</b> Solo eliges a qué lado te tiras. Si aciertas, paras cualquier tiro verde. El continente de tu portero hace más difícil (o más fácil) la técnica del lanzador rival: lo ves antes de la tanda.</p>
