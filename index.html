@@ -188,8 +188,8 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 .stampfx b{display:block;font-size:30px}.stampfx span{display:block;font:900 18px Georgia,serif}.stampfx small{letter-spacing:.15em;font-size:10px;color:#cdb98f}
 @keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) rotate(-8deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.stampfx{animation:none;opacity:1;transform:translate(-50%,-50%)}}
-</style></head><body><div id="app"></div>
-<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=7"></script><script src="world.js?v=1"></script><script src="kit.js?v=1"></script>
+</style><link rel="stylesheet" href="manita-card.css?v=1"></head><body><div id="app"></div>
+<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manita-stats.js?v=1"></script><script src="manita-card.js?v=1"></script><script src="manim.js?v=8"></script><script src="world.js?v=1"></script><script src="kit.js?v=1"></script>
 <script>
 'use strict';
 /* =========================================================================
@@ -390,7 +390,19 @@ let NAV='home';
 function topBar(){return`<div class="top"><div><div class="logo">MANITA</div><div class="club">${esc(S.club||'Tu club')}</div></div><button class="chip" id="mute" style="margin-left:auto;background:none">${S.mute?'🔇':'🔊'}</button><div class="chip" style="margin-left:0">🪙 ${nf(S.fichas)}</div></div>`}
 function nav(){const it=[['home','⚽','Inicio'],['squad','👥','Plantilla'],['packs','🎴','Sobres'],['pass','🛂','Pasaporte'],['rob','🤝','Roberto']];return`<div class="nav">${it.map(([k,i,n])=>`<button data-nav="${k}" class="${NAV==k?'on':''}"><b>${i}</b>${n}</button>`).join('')}</div>`}
 function paint(h){app.innerHTML=topBar()+`<div class="wrap">${h}</div>`+nav();app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>({home,squad,packs,pass,rob})[b.dataset.nav]());$('#mute').onclick=()=>{S.mute=!S.mute;save();$('#mute').textContent=S.mute?'🔇':'🔊'};window.scrollTo(0,0)}
-const cardImg=p=>`<img loading="lazy" src="${p.card}" alt="${esc(p.ap)}">`;
+const cardImg=p=>window.MANITA_CARD?MANITA_CARD.render(p):`<img loading="lazy" src="${p.card}" alt="${esc(p.ap)}">`;
+/* Explicación de la media y los tres indicadores en la ficha (datos de manita-stats.js; no cambian la dificultad). */
+function statsInfo(p){const m=window.MANITA_CARD&&MANITA_CARD.get(p.id);if(!m)return'';const fx=(v,d=0)=>Number(v).toLocaleString('es-ES',{maximumFractionDigits:d});
+ const row=(k,v,t)=>`<div style="display:flex;gap:8px;align-items:baseline;margin-top:5px"><b style="min-width:44px;color:var(--gold2)">${k} ${v}</b><span class="small">${t}</span></div>`;
+ if(m.rol=='portero')return`<div class="card" style="text-align:left;margin:10px 0"><div class="k">MEDIA ${m.media} · QUÉ SIGNIFICA</div>
+  ${row('PAR',fx(m.paradonPct,1)+' %','Paradón: probabilidad de parar un tiro <b>dorado</b> si aciertas el lado. <b style="color:#cdb98f">Propuesto · próximamente</b>: todavía no está activo, ahora un dorado siempre es gol.')}
+  ${row('FRE',CF[Object.keys(CN).find(k=>CN[k]==m.frena)]||'','Frena a los lanzadores de <b>'+esc(m.frena)+'</b>: con él, a ellos la línea les va mucho más rápida.')}
+  ${row('SUF',CF[Object.keys(CN).find(k=>CN[k]==m.sufre)]||'','Sufre con los lanzadores de <b>'+esc(m.sufre)+'</b>: con él, a ellos les resulta más fácil.')}</div>`;
+ const a=m.atributos;return`<div class="card" style="text-align:left;margin:10px 0"><div class="k">MEDIA ${m.media} · QUÉ SIGNIFICA</div>
+  ${row('PRE',a.PRE,'Precisión: lo ancha que es su zona válida (verde).')}
+  ${row('TEM',a.TEM,'Temple: lo grande que es su zona dorada.')}
+  ${row('CON',a.CON,'Control: el tiempo que tarda el recorrido. Más lento, más control.')}
+  <div class="small muted" style="margin-top:7px">Valores base: zona válida ${fx(m.ventanaValidaMs)} ms · dorada ${fx(m.ventanaDoradaMs)} ms · recorrido ${fx(m.duracionSeg,2)} s${m.tecnica=='Tam-Tam'?' (por toque)':''}. Cambian según el portero rival (▼ ▲) y un poco en cada intento. Son notas para comparar, no porcentajes de gol.</div></div>`}
 
 /* =========================================================================
    INICIO
@@ -542,7 +554,7 @@ function welcome(){app.innerHTML=`<div class="wrap" style="padding-top:max(24px,
 /* =========================================================================
    SOBRES (animación con el motor MANIM)
    ========================================================================= */
-const mp=p=>({stage:{k:p.pos=='POR'?'PORTERO · PARA CON':'LANZADOR · TIRA CON',v:FAM[cfg(p).fam].n.toUpperCase(),d:(p.pos=='POR'?'Portero':'Lanzador')+' · '+FAM[cfg(p).fam].n},ap:p.ap,apodo:p.apodo,pos:p.pos=='POR'?'POR':'LAN',pen:null,paises:paises(p),flags:p.nacs.map(n=>(CO[n]||{}).f||''),card:p.card});
+const mp=p=>({id:p.id,stage:{k:p.pos=='POR'?'PORTERO · PARA CON':'LANZADOR · TIRA CON',v:FAM[cfg(p).fam].n.toUpperCase(),d:(p.pos=='POR'?'Portero':'Lanzador')+' · '+FAM[cfg(p).fam].n},ap:p.ap,apodo:p.apodo,pos:p.pos=='POR'?'POR':'LAN',pen:null,paises:paises(p),flags:p.nacs.map(n=>(CO[n]||{}).f||''),card:p.card});
 const ROB_REP=[p=>`¿Otra vez ${p.apodo}? Guárdelo: con tres repetidos le hago un intercambio.`,p=>`${p.ap} repetido… Tranquilo, conozco a alguien interesado. Yo.`,p=>`Dos ${p.apodo}. Uno para jugar y otro para cambiármelo, ¿eh?`];
 const robQuote=(p,isNew)=>isNew?((window.M2L||{})[p.id]||{}).r||`${p.ap}, ${p.apodo}. Un fichaje de los que me hacen ganar dinero… digo, a ti.`:pick(ROB_REP)(p);
 async function openAnim(items,theme){if(window.MANIM){await MANIM.sobre({items:items.map(i=>({p:mp(i.p),isNew:i.isNew,sell:ECO.recompra,quote:robQuote(i.p,i.isNew)})),theme})}}
@@ -580,9 +592,9 @@ function squad(mode){NAV='squad';autoLine();const L=ownP().sort((a,b)=>(a.pos=='
  <div class="grid">${L.map(p=>`<button class="pc" data-d="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">${FAM[cfg(p).fam].ic} ${FAM[cfg(p).fam].n}</span>${S.own[p.id]>1?`<span class="bd">×${S.own[p.id]}</span>`:''}</button>`).join('')}</div>`);
  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detail(+b.dataset.d))}
 function detail(id){const p=BY[id],c=cfg(p),inL=S.line.sh.includes(id)||S.line.gk==id,isGK=p.pos=='POR';
- const m=modal(`<img src="${p.card}" alt="${esc(p.ap)}" style="width:min(220px,58vw);border-radius:12px"><h3>${esc(p.ap)}</h3><div style="font:italic 15px Georgia,serif;color:#e2c48a">«${esc(p.apodo)}»</div><div class="small" style="margin:6px 0">${flags(p)} ${esc(paises(p).join(' · '))} · ${POSN[p.pos]}</div>
+ const m=modal(`<div style="width:min(220px,58vw);margin:0 auto">${cardImg(p)}</div><h3>${esc(p.ap)}</h3><div style="font:italic 15px Georgia,serif;color:#e2c48a">«${esc(p.apodo)}»</div><div class="small" style="margin:6px 0">${flags(p)} ${esc(paises(p).join(' · '))} · ${POSN[p.pos]}</div>
  <div class="card" style="text-align:left;margin:10px 0"><div class="k">CÓMO JUEGA · ${FAM[c.fam].ic} ${FAM[c.fam].n.toUpperCase()}</div><div style="font-size:14px;margin:6px 0">${FAM[c.fam].how}.</div>${traits(p).map(t=>`<div class="small" style="color:#e7d3a6">• ${t}</div>`).join('')}</div>
- ${p.bio?`<div class="small muted" style="text-align:left;line-height:1.45;margin-bottom:10px">${esc(p.bio)}</div>`:''}
+ ${statsInfo(p)}${p.bio?`<div class="small muted" style="text-align:left;line-height:1.45;margin-bottom:10px">${esc(p.bio)}</div>`:''}
  ${isGK?'':'<button class="btn" id="try">🎯 Probar cómo juega</button>'}
  <div class="row" style="margin-top:8px">${isGK?(S.line.gk==id?'<button class="btn g" disabled>Es tu portero</button>':'<button class="btn g" id="al">Poner de portero</button>'):(inL?'<button class="btn g" id="qt">Cambiar orden</button>':'<button class="btn g" id="al">Poner en los 5</button>')}<button class="btn g" id="cl">Cerrar</button></div>`);
  m.querySelector('#cl').onclick=()=>m.remove();const tb=m.querySelector('#try');if(tb)tb.onclick=()=>{m.remove();train(id)};

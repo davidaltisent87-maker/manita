@@ -266,7 +266,7 @@ const sub=(html,on=true,top=false)=>{const s=root.querySelector('.mx-sub');if(ht
 const preload=srcs=>Promise.all(srcs.filter(Boolean).map(s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=s;if(i.complete)r()})));
 const A=s=>CFG.base+s;
 
-function cardBlock(L,p,{back=false}={}){const w=el(L,'mx-cardw');w.innerHTML=`<div class="mx-glow"></div><div class="mx-card" style="transform:rotateY(${back?180:70}deg) translateZ(-220px)"><div class="f"><img src="${A(p.card)}" alt="${esc(p.ap)}"></div><div class="b"><img src="${A('assets/mano/base.webp')}" alt=""></div></div>`;return w}
+function cardBlock(L,p,{back=false}={}){const w=el(L,'mx-cardw');w.innerHTML=`<div class="mx-glow"></div><div class="mx-card" style="transform:rotateY(${back?180:70}deg) translateZ(-220px)"><div class="f">${window.MANITA_CARD?MANITA_CARD.render(p,{src:A(p.card)}):`<img src="${A(p.card)}" alt="${esc(p.ap)}">`}</div><div class="b"><img src="${A('assets/mano/base.webp')}" alt=""></div></div>`;return w}
 function infoBlock(L,p){const nat=(p.paises||[]).join(' · ');return el(L,'mx-info',`<div class="n">${esc(p.ap)}</div><div class="a">«${esc(p.apodo||'')}»</div><div class="d">${p.stage?esc(p.stage.d):(POSN[p.pos]||p.pos)} · ${esc(nat)}${p.pen?` · ${p.pen} % penaltis`:''}</div>`)}
 async function showCard(w,info,variant){const c=w.querySelector('.mx-card'),g=w.querySelector('.mx-glow');const from=variant==1?'rotateY(-70deg) translateX(-30%)':variant==2?'rotateX(55deg) translateY(30%)':'rotateY(70deg) translateZ(-220px)';
  c.style.transition='none';c.style.transform=from;c.style.filter='blur(6px) brightness(2)';void c.offsetWidth;c.style.transition='';c.style.opacity=1;c.style.transform='none';c.style.filter='none';g.style.opacity=1;SND.reveal();
@@ -344,7 +344,7 @@ async function sobre({items,theme}){if(running)return;running=true;SND.unlock();
  }
  // resumen
  L.innerHTML='';root.querySelector('.mx-skip').style.display='none';
- const grid=el(L,'mx-grid',items.map(it=>`<div class="c"><img src="${A(it.p.card)}" alt="${esc(it.p.ap)}">${it.isNew?'<i>NUEVO</i>':'<i class="rep">REPETIDO</i>'}${esc(it.p.ap)}</div>`).join(''));
+ const grid=el(L,'mx-grid',items.map(it=>`<div class="c">${window.MANITA_CARD?MANITA_CARD.render(it.p,{src:A(it.p.card)}):`<img src="${A(it.p.card)}" alt="${esc(it.p.ap)}">`}${it.isNew?'<i>NUEVO</i>':'<i class="rep">REPETIDO</i>'}${esc(it.p.ap)}</div>`).join(''));
  const ctl=el(L,'mx-ctl',`<div style="text-align:center;font:700 12px system-ui;letter-spacing:.18em;color:#d9b26a;margin-bottom:10px">${items.filter(i=>i.isNew).length} NUEVOS · ${items.filter(i=>!i.isNew).length} REPETIDOS</div><button class="mx-btn">Continuar</button>`);
  requestAnimationFrame(()=>{grid.classList.add('on');ctl.classList.add('on')});SND.album();
  await new Promise(r=>ctl.querySelector('button').onclick=r);await unmount()}

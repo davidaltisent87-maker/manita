@@ -1,0 +1,12 @@
+/* Compatible con las cartas existentes 2:3; no se modifica el archivo WebP. */
+.mc-rated{display:block;position:relative;width:100%;aspect-ratio:2/3;container-type:inline-size;isolation:isolate;overflow:hidden;border-radius:3%;box-sizing:border-box;font-family:Georgia,serif;}
+.mc-rated>img{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;margin:0!important;border-radius:0!important;}
+/* Ajuste Claude: la media va en una placa bajo la cabecera para no tapar «PORTERO/LANZADOR» del cromo original. */
+.mc-rating{position:absolute;top:10.2%;right:5.5%;z-index:1;line-height:1;font-size:9cqw;font-weight:900;color:#f8df98;text-shadow:0 2px 3px #20130a;letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:radial-gradient(circle at 50% 35%,rgba(70,38,24,.96),rgba(26,15,12,.96));border:max(1px,.45cqw) solid #dcb967;border-radius:50%;width:17cqw;height:17cqw;display:flex;align-items:center;justify-content:center;box-shadow:0 1cqw 2.5cqw rgba(0,0,0,.55);box-sizing:border-box;padding-right:.6cqw}
+.mc-attrs{position:absolute;z-index:1;left:4%;right:4%;top:65.9%;height:7.3%;display:flex;align-items:center;justify-content:space-around;gap:1%;border-block:1px solid #dcb967;background:linear-gradient(90deg,rgba(26,15,12,.94),rgba(67,35,23,.91),rgba(26,15,12,.94));color:#f7e1ae;text-align:center;padding:0 1.6%;box-sizing:border-box;}
+.mc-stat{flex:1;display:flex;align-items:center;justify-content:center;gap:3%;white-space:nowrap;line-height:1;}
+.mc-stat+.mc-stat{border-left:1px solid rgba(220,185,103,.6);}
+.mc-stat small{font-size:3.4cqw;font-weight:bold;font-family:system-ui,sans-serif;letter-spacing:.02em;}
+.mc-stat b{font-size:5.15cqw;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;}
+/* Fallback para navegadores sin unidades de contenedor */
+@supports not (font-size: 1cqw){.mc-rating{font-size:1.75em}.mc-stat small{font-size:.55em}.mc-stat b{font-size:.85em}}
