@@ -43,7 +43,7 @@ function hbStop(){clearInterval(NET.hb)}
 const oppAlive=()=>NET.opp&&Date.now()-NET.lastRx<20000;
 function wire(conn){if(NET.conn&&NET.conn!==conn){try{NET.conn.close()}catch(e){}}NET.conn=conn;
  conn.on('open',()=>{send();NET.view&&NET.view()});
- conn.on('data',m=>{if(!m||m.t!=='doc'||!m.d)return;const d=m.d;
+ conn.on('data',m=>{if(!NET.me||NET.conn!==conn||!m||m.t!=='doc'||!m.d)return;const d=m.d;if(d.code!==NET.me.code||typeof d.uid!=='string'||d.role===NET.me.role)return;
   if(NET.me.role=='h'){if(NET.me.opp&&d.uid!==NET.me.opp)return;if(!NET.me.opp){if(d.role!=='g'||d.code!==NET.me.code)return;NET.me.opp=d.uid;netSave()}}
   else if(d.role!=='h'||d.code!==NET.me.code)return;
   NET.lastRx=Date.now();NET.opp=d;onOpp()});
@@ -56,8 +56,11 @@ function newPeer(id){return new Promise((res,rej)=>{let p;try{p=id?new Peer(id,{
  p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})})}
 async function hostOpen(code,tries=1){for(let k=0;k<tries;k++){try{const p=await newPeer(PFX+code);NET.peer&&NET.peer!==p&&NET.peer.destroy();NET.peer=p;p.on('connection',c=>{c.on('open',()=>{});wire(c)});return true}catch(e){if(e!=='unavailable-id'||k==tries-1)throw e;await wait(4000)}}}
 async function guestConnect(){if(!NET.peer||NET.peer.destroyed){NET.peer=await newPeer()}
- return new Promise((res,rej)=>{const c=NET.peer.connect(PFX+NET.me.code,{reliable:true});const to=setTimeout(()=>{rej('nohost')},12000);c.on('open',()=>clearTimeout(to));wire(c);
-  const chk=()=>{if(NET.opp&&NET.opp.code==NET.me.code){clearTimeout(to);res()}else setTimeout(chk,200)};chk()})}
+ const session=NET.me;return new Promise((res,rej)=>{const c=NET.peer.connect(PFX+session.code,{reliable:true});let stopped=false,iv,to;
+ const finish=(err)=>{if(stopped)return;stopped=true;clearTimeout(to);clearInterval(iv);if(err){try{c.close()}catch(e){}rej(err)}else res()};
+ const chk=()=>{if(NET.me!==session)return finish('cancel');if(c.open&&NET.opp&&NET.opp.code===session.code&&Date.now()-NET.lastRx<12000)finish()};
+ // Un canal abierto no basta: aún tenemos que recibir el documento del anfitrión.
+ to=setTimeout(()=>finish('nohost'),12000);iv=setInterval(chk,200);wire(c);chk()})}
 function watchOpp(){}function hostListen(){}
 function netStopWatch(){NET.waiters=[];NET.view=null;NET.opp=null;clearTimeout(NET.retry)}
 const homeRole=()=>{const h=NET.me.role=='h'?NET.me:NET.opp;const p=h?h.pref:'r';if(p=='h'||p=='g')return p;let x=0;for(const ch of NET.me.code)x+=ch.charCodeAt(0);return x%2?'h':'g'};
@@ -65,7 +68,14 @@ const iAmHome=()=>homeRole()==NET.me.role;
 function onOpp(){const o=NET.opp;if(!o)return;
  if(o.msg&&o.msg.t>NET.seenMsg){NET.seenMsg=o.msg.t;if(!S.hideMsg&&MSGS[o.msg.k])bubble(MSGS[o.msg.k])}
  NET.waiters.slice().forEach(f=>f());NET.view&&NET.view()}
-function waitOpp(pred){return new Promise(res=>{const chk=()=>{const o=NET.opp;if(o&&o.code==NET.me.code&&pred(o)){NET.waiters=NET.waiters.filter(f=>f!==chk);res(o);return true}return false};if(!chk())NET.waiters.push(chk)})}
+function waitOpp(pred){return new Promise(res=>{const chk=()=>{const o=NET.opp;if(o&&NET.me&&o.code==NET.me.code&&pred(o)){NET.waiters=NET.waiters.filter(f=>f!==chk);res(o);return true}return false};if(!chk())NET.waiters.push(chk)})}
+// Espera acotada para cada penalti. No se inventan victoria ni recompensa por un corte.
+function waitShot(pred,limit=90000){const session=NET.me;return new Promise(resolve=>{
+ let timer;const check=()=>{const o=NET.opp;if(NET.me!==session||!session||session.left)return finish('cancel');
+ if(o&&o.code===session.code&&o.n===session.n){if(pred(o))return finish('ok');if(o.left)return finish('left')}};
+ const finish=status=>{clearTimeout(timer);NET.waiters=NET.waiters.filter(f=>f!==check);resolve(status)};
+ NET.waiters.push(check);timer=setTimeout(()=>finish('timeout'),limit);check()
+})}
 
 /* ---------- salas ---------- */
 async function roomCreate(pref){let code,ok=false;netStopWatch();
@@ -95,7 +105,7 @@ function friendMenu(){ac();
  m.querySelector('#jn').onclick=async()=>{const er=m.querySelector('#er');er.textContent='Buscando sala…';try{await roomJoin(m.querySelector('#cj').value);m.remove();lobby()}catch(e){er.textContent=typeof e=='string'?e:'No se pudo conectar. Prueba otra vez.';console.warn(e)}}}
 
 async function roomResume(){const me=NET.me;if(!me||!me.code)return;hbStart();toast('Reconectando…');
- try{if(me.role=='h'){await hostOpen(me.code,15)}else{await guestConnect()}}catch(e){toast('No se pudo reconectar todavía. Prueba otra vez en unos segundos.');return}
+ try{if(me.role=='h'){if(!NET.peer||NET.peer.destroyed||NET.peer.id!==PFX+me.code)await hostOpen(me.code,15);else if(NET.peer.disconnected)NET.peer.reconnect()}else if(!NET.conn||!NET.conn.open){await guestConnect()}}catch(e){toast('No se pudo reconectar todavía. Prueba otra vez en unos segundos.');return}
  if(me.role=='h'&&me.opp)await Promise.race([waitOpp(()=>true),wait(30000)]);
  if(me.lr&&NET.opp&&NET.opp.lr&&!me.done)return(me.cr&&NET.opp.cr)?onlineMatch(true):changePhase();lobby()}
 
@@ -141,7 +151,7 @@ async function startIfReady(){if(started||$('#match'))return;const o=NET.opp,me=
  started=true;$('#lobby')&&$('#lobby').remove();await changePhase();started=false}
 /* ---------- ventana de cambios: 1 cambio cada uno, a la vez y en secreto ---------- */
 function finalLine(d){const L={sh:d.lr.sh.slice(),gk:d.lr.gk};const ch=d.cr&&d.cr.ch;if(ch){if(ch.o==L.gk)L.gk=ch.i;else L.sh=L.sh.map(x=>x==ch.o?ch.i:x)}return L}
-function validChange(L,ch){if(ch==null)return true;if(!ch||!BY[ch.o]||!BY[ch.i])return false;const inL=[...L.sh,L.gk];if(!inL.includes(ch.o)||inL.includes(ch.i))return false;return ch.o==L.gk?BY[ch.i].pos=='POR':BY[ch.i].pos!='POR'}
+function validChange(L,ch){if(ch==null)return true;if(!ch||!Number.isInteger(ch.o)||!Number.isInteger(ch.i)||!BY[ch.o]||!BY[ch.i])return false;const inL=[...L.sh,L.gk];if(!inL.includes(ch.o)||inL.includes(ch.i))return false;return ch.o==L.gk?BY[ch.i].pos=='POR':BY[ch.i].pos!='POR'}
 async function changePhase(){const me=NET.me,n=me.n,K='C'+me.code+n;$('#chg')&&$('#chg').remove();
  const ov=document.createElement('div');ov.id='chg';ov.className='lobby';document.body.appendChild(ov);
  const myL={sh:me.lr.sh.slice(),gk:me.lr.gk},o=NET.opp,opL={sh:o.lr.sh.slice(),gk:o.lr.gk};let ch=null,sent=!!me.cc;
@@ -174,7 +184,7 @@ async function changePhase(){const me=NET.me,n=me.n,K='C'+me.code+n;$('#chg')&&$
  await onlineMatch(false)}
 function pickFrom(pool,isG,cb,oG){const m=modal(`<h3>${isG?'¿Qué portero entra?':'¿Quién entra?'}</h3><div class="grid">${pool.map(p=>`<button class="pc" data-in="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">${isG?'🧤':FAM[cont(p)].ic}</span>${!isG&&oG?`<span style="font-size:10px">${ARW(vsGK(cont(oG),cont(p)))}</span>`:''}</button>`).join('')}</div><button class="btn g" id="n" style="margin-top:8px">Cancelar</button>`);
  m.querySelector('#n').onclick=()=>m.remove();m.querySelectorAll('[data-in]').forEach(x=>x.onclick=()=>{m.remove();cb(+x.dataset.in)})}
-function validLine(L){return L&&Array.isArray(L.sh)&&L.sh.length==5&&new Set(L.sh).size==5&&L.sh.every(id=>BY[id]&&BY[id].pos!='POR')&&BY[L.gk]&&BY[L.gk].pos=='POR'}
+function validLine(L){return L&&Array.isArray(L.sh)&&L.sh.length==5&&new Set(L.sh).size==5&&L.sh.every(id=>Number.isInteger(id)&&BY[id]&&BY[id].pos!='POR')&&Number.isInteger(L.gk)&&BY[L.gk]&&BY[L.gk].pos=='POR'}
 
 /* ---------- burbuja de mensajes del rival ---------- */
 function bubble(t){const b=document.createElement('div');b.className='bubble';b.textContent='Rival: «'+t+'»';document.body.appendChild(b);setTimeout(()=>b.remove(),3200)}
@@ -232,22 +242,29 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
     const kd=await dirPick(15000,'te quedas');mine={d:kd,s:mkSalt()}}
    S.sec=S.sec||{};S.sec[K]=mine;save();await cloudSave(true);NET.me.c[i]=await sha(i+'|'+mine.d+'|'+(mine.q||'')+'|'+mine.s);await netSave()}
   let iv=null;if(!(NET.opp.c&&NET.opp.c[i]))iv=waitBox(iShoot?'Tu tiro está sellado. El portero rival está decidiendo…':'Tu lado está sellado. El rival está lanzando…');
-  await waitOpp(o=>o.n===n&&o.c&&!!o.c[i]);
-  if(!NET.me.r[i]){NET.me.r[i]=mine;await netSave()}
-  await waitOpp(o=>o.n===n&&o.r&&!!o.r[i]);clearInterval(iv);
+  let status=await waitShot(o=>o.c&&!!o.c[i]);
+  if(status==='ok'){if(!NET.me.r[i]){NET.me.r[i]=mine;await netSave()}
+    status=await waitShot(o=>o.r&&!!o.r[i])}
+  clearInterval(iv);
+  if(status!=='ok'){aborted=status;break}
   const R=NET.opp.r[i];const okH=await sha(i+'|'+R.d+'|'+(R.q||'')+'|'+R.s)===NET.opp.c[i];const okV=[0,1,2].includes(R.d)&&(iShoot||['gold','green','red'].includes(R.q));
   if(!okH||!okV){modal(`<h3>Jugada no válida</h3><p>La decisión revelada por el rival no coincide con la que selló. Partido anulado.</p><button class="btn" onclick="this.closest('.modal').remove()">Vale</button>`);aborted=true;break}
   const sd=iShoot?mine.d:R.d,sq=iShoot?mine.q:R.q,kd=iShoot?R.d:mine.d,out=resolve(sd,sq,kd);
   if(!replay){pn.innerHTML=iShoot?`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(oppGK.ap)} se tira ${['a la izquierda','al centro','a la derecha'][kd]}</div>`:`<div class="res">${kd===sd?'¡Acertaste el lado!':'Te tiraste '+['a la izquierda','al centro','a la derecha'][kd]}</div><div class="small muted" style="text-align:center">${esc(shP.ap)} tira ${['a la izquierda','al centro','a la derecha'][sd]}: ${colorTxt(sq)}</div>`;await anim(sd,sq,kd,out,iShoot)}
-  if(iShoot){A.res.push(out);st.shots++;if(sq=='gold'){st.gold++;if(!replay)retoAdd('gold')}if(out=='gol'){st.goals++;seal(shP)}}
+  if(iShoot){A.res.push(out);st.shots++;recordTechnique(st,shP,sq);if(sq=='gold'){st.gold++;if(!replay)retoAdd('gold')}if(out=='gol'){st.goals++;seal(shP)}}
   else{B.res.push(out);if(out=='parada'){st.saves++;seal(myGK);if(!replay)retoAdd('saves')}}
   dots();
   if(!replay&&NET.opp.left&&!over()){aborted='left';break}}
  crowd(false);if(window.drums)drums(false);
- if(aborted===true){$('#match')&&ov.remove();return roomLeave()}
+ if(aborted===true||aborted==='cancel'||aborted==='left'||aborted==='timeout'){
+  ov.remove();NET.view=null;save();
+  if(aborted==='timeout'){toast('Conexión interrumpida. Puedes volver al partido desde Inicio.');home();return}
+  if(aborted==='left')toast('El rival salió antes de terminar. Sin premio de tanda.');
+  return roomLeave()
+ }
  // ---- final (recompensa una sola vez por partido)
  const key=me.code+':'+n,win=aborted=='left'?true:tally(A.res)>tally(B.res);S.done=S.done||{};let pay=0;
- if(!S.done[key]){S.done[key]=Date.now();S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;
+ if(!S.done[key]){S.done[key]=Date.now();S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;saveTechniques(st);
   S.dayT[today()]=(S.dayT[today()]||0)+1;const full=S.dayT[today()]<=ECO.fullTandas;pay=(win?ECO.win:ECO.lose)+st.gold*ECO.gold+st.saves*ECO.save;if(!full)pay=Math.round(pay/2);S.fichas+=pay;
   S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'amigo',r:NET.opp.club||'Rival',a:tally(A.res),b:tally(B.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);
   const ks=Object.keys(S.done);if(ks.length>60)ks.sort((a,b)=>S.done[a]-S.done[b]).slice(0,ks.length-60).forEach(k=>delete S.done[k]);

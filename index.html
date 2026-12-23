@@ -208,6 +208,22 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 /* ---------- configuración de cada futbolista (determinista: siempre igual para el mismo jugador) ---------- */
 function hrand(seed){let s=(seed*2654435761)>>>0;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 const CFG={};
+// Calibración inicial: no es una probabilidad impuesta. Se gana por precisión real.
+// Tam-Tam requiere dos dorados, por eso cada golpe conserva algo más de margen (ajustado a .68 tras modelar error humano: con .80 los buenos jugadores sacaban bastantes más dorados que en las demás técnicas).
+const GOLD_SCALE={orb:.65,conv:.65,doble:.68,bist:.65,pot:.65};
+const TIMING_JITTER=.08;
+const TARGET_JITTER=.055;
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+function attemptCfg(p,gk,rng=Math.random){
+ const c=withGK(cfg(p),gk),j=()=>2*rng()-1;
+ const a={...c,D:c.D*(1+TIMING_JITTER*j())};
+ // El objetivo se muestra antes de arrancar: nunca se mueve durante el intento.
+ const center=x=>clamp(x+TARGET_JITTER*j(),a.gw/2+.025,1-a.gw/2-.025);
+ if(a.m=='orb')a.a0=(a.a0+j()*.12+1)%1;
+ else if(a.m=='pot')a.c=clamp(a.c+TARGET_JITTER*j(),a.gw/2+.025,.975-a.gw/2);
+ else {a.c=center(a.c);if(a.m=='doble')a.c2=center(a.c2)}
+ return a;
+}
 /* ---------- CINCO TÉCNICAS (una por continente) ----------
    Europa Bisturí · América Órbita · África Potencia · Asia Doble toque · Oceanía Convergencia.
    Reglas iguales dentro de cada familia; la calidad individual (orden de su antiguo % de penalti) da más margen.
@@ -235,14 +251,21 @@ function cfg(p){if(CFG[p.id])return CFG[p.id];const R=hrand(p.id+7);const k=cont
  if(c.m=='pot')Object.assign(c,{D:1.55-.3*t+R()*.15,gw:.15+.08*t,gd:.035+.03*t,c:.66+R()*.18,ease:R()<.5?'lineal':'acelera'});
  if(c.m=='doble')Object.assign(c,{D:1.45-.25*t+R()*.12,gw:.22+.09*t,gd:.07+.045*t,c:.38+R()*.24,c2:.4+R()*.2,dir:R()<.5?1:-1,ease:'lineal'});
  if(c.m=='conv')Object.assign(c,{D:1.8-.35*t+R()*.15,gw:.13+.08*t,gd:.032+.028*t,c:.36+R()*.22,ease:R()<.5?'lineal':'frena'});
+ c.gd*=GOLD_SCALE[c.m];
  return CFG[p.id]=c}
 // emparejamiento portero ↔ técnica: fuerte contra las dos siguientes del ciclo, débil contra las dos anteriores
 function vsGK(gkC,shC){const i=CORD.indexOf(gkC),j=CORD.indexOf(shC),d=(j-i+5)%5;return d==1?'fuerte':d==4?'debil':'neutro'}   // cada portero frena al siguiente del ciclo y sufre con el anterior
 function withGK(c,gk){if(!gk||!c.gw)return c;const r=vsGK(cont(gk),c.k);const m=r=='fuerte'?[.88,.85]:r=='debil'?[1.12,1.15]:[1,1];return{...c,gw:c.gw*m[0],gd:Math.min(c.gw*m[0]*.6,c.gd*m[1]),vs:r}}
 const fmtS=x=>x.toFixed(1).replace('.',',')+' s';
-function zones(c){const y=c.gd,g=Math.max(0,c.gw-c.gd),r=1-c.gw;return{r:Math.round(r*100),g:Math.round(g*100),y:100-Math.round(r*100)-Math.round(g*100),wv:Math.round(c.gw*c.D*1000),wd:Math.round(c.gd*c.D*1000)}}
+function zoneMs(c,zone){
+ const w=c[zone];if(c.m=='orb'||c.m=='doble')return Math.round(w*c.D*1000);
+ const center=c.m=='conv'?1-c.c:c.m=='bist'&&c.dir<0?1-c.c:c.c;
+ const f=easeF[c.ease||'lineal'],inverse=x=>{let l=0,h=1;for(let i=0;i<30;i++){const m=(l+h)/2;if(f(m)<x)l=m;else h=m}return(l+h)/2};
+ return Math.round((inverse(center+w/2)-inverse(center-w/2))*c.D*1000)
+}
+function zones(c){const y=c.gd,g=Math.max(0,c.gw-c.gd),r=1-c.gw;return{r:Math.round(r*100),g:Math.round(g*100),y:100-Math.round(r*100)-Math.round(g*100),wv:zoneMs(c,'gw'),wd:zoneMs(c,'gd')}}
 function traits(p){const c=cfg(p);if(p.pos=='POR'){const i=CORD.indexOf(c.k);const nx=CORD[(i+1)%5],pv=CORD[(i+4)%5];return[`Portero de ${CF[c.k]} ${CN[c.k]}`,`Frena a ${CF[nx]} ${CN[nx]} (${FAM[nx].n})`,`Sufre con ${CF[pv]} ${CN[pv]} (${FAM[pv].n})`,'Contra los demás continentes, neutro']}
- const z=zones(c),t=[`${FAM[c.k].n} (${CN[c.k]}) · recorrido ${fmtS(c.D)}`,`Zonas: rojo ${z.r} % · verde ${z.g} % · amarillo ${z.y} %`,`Ventana válida ${z.wv} ms · dorada ${z.wd} ms`];
+ const z=zones(c),t=[`${FAM[c.k].n} (${CN[c.k]}) · recorrido ${fmtS(c.D)}`,`Zonas: rojo ${z.r} % · verde ${z.g} % · dorado ${z.y} %`,`Ventana base válida ≈ ${z.wv} ms · dorada ≈ ${z.wd} ms${c.m=='doble'?' por toque':''}`];
  const v=c.m=='bist'||c.m=='doble'?(c.dir>0?'de izquierda a derecha':'de derecha a izquierda'):c.m=='orb'?(c.dir>0?'en sentido horario':'en sentido antihorario'):'';
  t.push([v,c.ease&&c.ease!='lineal'?(c.ease=='acelera'?'acelera':'frena al final'):'ritmo regular'].filter(Boolean).join(' · '));return t}
 const easeF={lineal:x=>x,acelera:x=>x*x*(.4)+x*.6,frena:x=>1-(1-x)*(1-x)*.4-(1-x)*.6};
@@ -252,6 +275,10 @@ async function mgStart(el,hint){const f=MGK&&FAM[MGK];if(f){const sc=document.qu
  el.innerHTML=`<div class="mg sk-${MGK||''}"><div class="hint">${f?f.ic+' ':''}${hint}</div><div class="mgb"></div><div class="go-s" style="text-align:center;font:800 13px system-ui;letter-spacing:.2em;color:#e7c27a;margin-top:8px">LISTO…</div></div>`;return el.querySelector('.mgb')}
 const ready=async el=>{await wait(750);const s=el.querySelector('.go-s');if(s){s.textContent='¡YA!';s.style.color='#8fe0ae'}};
 function qual(d,c){return d<=c.gd/2?'gold':d<=c.gw/2?'green':'red'}
+// Registro local de tiros propios en tandas terminadas; no modifica el resultado.
+function recordTechnique(st,p,q){const k=cont(p);st.tech=st.tech||{};const r=st.tech[k]||(st.tech[k]={red:0,green:0,gold:0});r[q]++}
+function saveTechniques(st){S.tech=S.tech||{};for(const k of CORD){if(!st.tech?.[k])continue;const r=S.tech[k]||(S.tech[k]={red:0,green:0,gold:0});for(const q of ['red','green','gold'])r[q]=(r[q]||0)+st.tech[k][q]}}
+
 function oneTap(el,ondown){return new Promise(res=>{const h=e=>{e.preventDefault();el.removeEventListener('pointerdown',h);res(ondown())};el.addEventListener('pointerdown',h)})}
 // EUROPA · Bisturí (y cada barra del Doble toque)
 async function mgBisturi(el,c,{hint='CORTA CUANDO EL DESTELLO PASE POR EL DORADO',center,body}={}){const b=body||await mgStart(el,hint);const cc=center??c.c;
@@ -276,20 +303,21 @@ async function mgPotencia(el,c){const b=await mgStart(el,'MANTÉN PARA COGER IMP
  b.innerHTML=`<div style="display:flex;gap:14px;align-items:center;justify-content:center"><div class="kgw"><img class="kg" src="assets/tec/canguro_barra.webp" alt=""><div class="bar vbar" style="height:100%;width:100%"><div class="gz"></div><div class="dz"></div><div class="fill" style="position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#e8e0d0,#fff);opacity:.85"></div><div class="cur"></div></div></div><button class="btn go" style="width:150px;height:150px;border-radius:50%;font-size:18px;touch-action:none">MANTÉN</button></div>`;
  const gz=b.querySelector('.gz'),dz=b.querySelector('.dz'),fill=b.querySelector('.fill'),cur=b.querySelector('.cur');const top=v=>(1-v)*100+'%';
  gz.style.top=top(c.c+c.gw/2);gz.style.height=c.gw*100+'%';dz.style.top=top(c.c+c.gd/2);dz.style.height=c.gd*100+'%';cur.style.top=top(0);
- await ready(el);const btn=b.querySelector('.go');let t0=null,done=false,raf,mode=null;
+ await ready(el);const btn=b.querySelector('.go');let t0=null,done=false,raf,mode=null,idle;
  const val=()=>easeF[c.ease](Math.min(1,(now()-t0)/1000/c.D));
- return new Promise(res=>{const fin=late=>{if(done)return;done=true;cancelAnimationFrame(raf);const v=late?1:val();cur.style.top=top(v);fill.style.height=v*100+'%';const r=late?'red':qual(Math.abs(v-c.c),c);tecSnd(r,'boing');setTimeout(()=>res(r),220)};
+ return new Promise(res=>{const fin=late=>{if(done)return;done=true;clearTimeout(idle);cancelAnimationFrame(raf);const v=late?1:val();cur.style.top=top(v);fill.style.height=v*100+'%';const r=late?'red':qual(Math.abs(v-c.c),c);tecSnd(r,'boing');setTimeout(()=>res(r),220)};
   const loop=()=>{const v=val();cur.style.top=top(v);fill.style.height=v*100+'%';if((now()-t0)/1000>=c.D)return fin(true);raf=requestAnimationFrame(loop)};
-  btn.addEventListener('pointerdown',e=>{e.preventDefault();if(done)return;if(t0==null){t0=now();mode='hold';btn.textContent='¡SUELTA!';raf=requestAnimationFrame(loop)}else if(mode=='tap')fin(false)});
+  idle=setTimeout(()=>fin(true),8000);
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();if(done)return;if(t0==null){clearTimeout(idle);t0=now();mode='hold';btn.textContent='¡SUELTA!';raf=requestAnimationFrame(loop)}else if(mode=='tap')fin(false)});
   btn.addEventListener('pointerup',e=>{e.preventDefault();if(t0==null||done)return;if(mode=='hold'&&now()-t0<160){mode='tap';btn.textContent='TOCA PARA SOLTAR';return}if(mode=='hold')fin(false)});
-  btn.addEventListener('pointercancel',()=>{if(mode=='hold'&&!done)fin(false)})})}
+  btn.addEventListener('pointercancel',()=>{if(!done)fin(true)})})}
 // ASIA · Doble toque (dos barras, ventanas más anchas)
 async function mgDoble(el,c){const b=await mgStart(el,'DOS GOLPES DE TAMBOR: PARA LAS DOS BARRAS');const drums=`<div class="drums"><img src="assets/tec/tamtam_parche.webp" alt="" class="on"><img src="assets/tec/tamtam_parche.webp" alt=""></div>`;b.innerHTML=drums;const r1=await mgBisturi(el,c,{body:b,center:c.c});if(r1=='red'){return 'red'}
  b.innerHTML=drums;b.querySelectorAll('.drums img')[0].className='done';b.querySelectorAll('.drums img')[1].className='on';const c2={...c,dir:-c.dir};const s=el.querySelector('.go-s');if(s){s.textContent='SEGUNDO TOQUE…';s.style.color='#e7c27a'}
  const r2=await mgBisturi(el,c2,{body:b,center:c.c2});if(r2=='red')return'red';return r1=='gold'&&r2=='gold'?'gold':'green'}
 // OCEANÍA · Convergencia (un anillo que se cierra una vez)
 async function mgConv(el,c){const b=await mgStart(el,'TOCA CUANDO EL LAZO CAIGA SOBRE EL ARO DORADO');const R0=86;
- b.innerHTML=`<svg class="orb" viewBox="0 0 200 200" style="touch-action:none"><circle cx="100" cy="100" r="${R0}" fill="#1a1110" stroke="#6b2620" stroke-width="2"/><circle cx="100" cy="100" r="${R0*c.c}" fill="none" stroke="#2f8f58" stroke-width="${R0*c.gw}"/><circle cx="100" cy="100" r="${R0*c.c}" fill="none" stroke="#ffc542" stroke-width="${Math.max(2.5,R0*c.gd)}"/><image id="ring" href="assets/tec/lazo_aro.webp" x="0" y="0" width="200" height="200" style="filter:drop-shadow(0 0 4px #fff8)"/></svg><button class="btn go">¡CHUTA!</button>`;
+ b.innerHTML=`<svg class="orb" viewBox="0 0 200 200" style="touch-action:none"><circle cx="100" cy="100" r="${R0}" fill="#1a1110" stroke="#6b2620" stroke-width="2"/><circle cx="100" cy="100" r="${R0*c.c}" fill="none" stroke="#2f8f58" stroke-width="${R0*c.gw}"/><circle cx="100" cy="100" r="${R0*c.c}" fill="none" stroke="#ffc542" stroke-width="${R0*c.gd}"/><image id="ring" href="assets/tec/lazo_aro.webp" x="0" y="0" width="200" height="200" style="filter:drop-shadow(0 0 4px #fff8)"/></svg><button class="btn go">¡CHUTA!</button>`;
  const ring=b.querySelector('#ring');const rad=u=>1-easeF[c.ease](Math.min(1,Math.max(0,u)));const setR=r=>{const H=Math.max(.5,r/.8875);ring.setAttribute('x',100-H);ring.setAttribute('y',100-H);ring.setAttribute('width',2*H);ring.setAttribute('height',2*H)};setR(R0);
  await ready(el);const t0=now();let done=false,raf;
  return new Promise(res=>{const fin=late=>{if(done)return;done=true;cancelAnimationFrame(raf);const v=rad((now()-t0)/1000/c.D);setR(Math.max(0,R0*v));const r=late?'red':qual(Math.abs(v-c.c),c);tecSnd(r,'whip');setTimeout(()=>res(r),220)};
@@ -304,7 +332,7 @@ function tecSnd(r,kind){try{const c=ac();if(!c||S.mute)return;const t=c.currentT
  else if(kind=='whip'){noise(.25,800,4000,3,.4)}
  else{noise(.04,3000,2500,4,.5);tone('square',900,600,.05,.06)}
  if(r=='gold'&&SND.shimmer)setTimeout(()=>SND.shimmer(),120)}catch(e){}}
-function runMechanic(el,p,dir,gk){const c=withGK(cfg(p),gk);MGK=c.k;const r=({bist:mgBisturi,orb:mgOrbita,pot:mgPotencia,doble:mgDoble,conv:mgConv})[c.m](el,c);MGK=null;return r}
+function runMechanic(el,p,dir,gk){const c=attemptCfg(p,gk);MGK=c.k;const r=({bist:mgBisturi,orb:mgOrbita,pot:mgPotencia,doble:mgDoble,conv:mgConv})[c.m](el,c);MGK=null;return r}
 
 
 /* ---------- estado ---------- */
@@ -359,7 +387,7 @@ function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosH
  <button class="btn big" id="friend">🤝 JUGAR CONTRA UN AMIGO</button>
  <div class="row"><button class="btn g" id="play">🤖 Contra la máquina</button><button class="btn g" id="qk" disabled title="Próximamente">🌍 Online rápido<br><small style="font-weight:500">próximamente</small></button></div>
  <div class="row" style="margin-top:8px"><button class="btn g" id="mdemo" style="border-color:#d9b26a">✋ Manita<br><small style="font-weight:500">pronósticos (demo)</small></button><button class="btn g" id="comp" style="border-color:#d9b26a">🏆 Ligas y Copa<br><small style="font-weight:500">próximamente</small></button></div>
- <div class="legend"><span class="dG">● Amarillo: gol imparable</span><span class="dV">● Verde: lo para si acierta el lado</span><span class="dR">● Rojo: fuera</span></div>
+ <div class="legend"><span class="dG">● Dorado: gol imparable</span><span class="dV">● Verde: lo para si acierta el lado</span><span class="dR">● Rojo: fuera</span></div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">PASAPORTE MUNDIAL</div><b>${nSel} / ${nC}</b></div><div class="prog" style="margin-top:8px"><i style="width:${Math.round(nSel/nC*100)}%"></i></div><div class="small muted" style="margin-top:6px">Marca con un futbolista (o para con un portero) y su país queda sellado para siempre.</div></div>
  <div class="card"><div class="k" style="margin-bottom:6px">RETOS DE HOY</div>${R.l.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;${x.done?'color:#8fe0ae':''}"><span>${x.done?'✓ ':''}${x.t}</span><span class="muted" style="white-space:nowrap">${x.p}/${x.g} · +${x.r}</span></div>`).join('')}
   <div class="small muted" style="margin-top:4px">${R.bonus?'Bonus de hoy recogido.':'Cumple los tres: Roberto te deja elegir 1 futbolista entre 3.'}</div></div>
@@ -440,7 +468,7 @@ function guide(){const ov=document.createElement('div');ov.className='lobby';doc
   <p class="small muted">Si no eliges a tiempo, vas al centro. No hay azar escondido: lo que ves en la carta es lo que cuenta.</p></div>
  <div class="card"><div class="k">2 · LAS CINCO TÉCNICAS (UNA POR CONTINENTE)</div>
   ${CORD.map(k=>`<p>${CF[k]} <b>${FAM[k].ic} ${FAM[k].n}</b> · ${CN[k]}<br><span class="small">${FAM[k].how}.</span></p>`).join('')}
-  <p class="small muted">Todos los de un continente juegan la misma técnica; los mejores tienen más margen (zonas y milisegundos en su carta). Puedes probar a cualquiera desde su carta con «Probar».</p></div>
+  <p class="small muted">Todos los de un continente juegan la misma técnica; los mejores tienen más margen. La carta muestra una referencia base: el objetivo y la duración (±8 %) varían ligeramente en cada tiro y se muestran antes de empezar. El dorado es excepcional, no aleatorio. Puedes probar a cualquiera desde su carta con «Probar».</p></div>
  <div class="card"><div class="k">3 · PORTEROS: FAVORABLE Y DESFAVORABLE</div>
   <p>Cada portero <b>frena</b> una técnica y <b>sufre</b> con otra, según su continente. Con las otras tres es neutro.</p>
   <table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr class="muted" style="font-size:12px"><td>Portero de…</td><td>Frena (▼ al rival)</td><td>Sufre con (▲ al rival)</td></tr>${CORD.map(row).join('')}</table>
@@ -459,7 +487,7 @@ function guide(){const ov=document.createElement('div');ov.className='lobby';doc
   <li><b>Final:</b> marcador, goles, dorados, paradas, fichas y sellos nuevos. Podéis pedir revancha.</li></ol>
   <p class="small muted">Contra la máquina es igual: la máquina también puede hacer su cambio a la vez que tú, sin ver el tuyo.</p></div>
  <div class="card"><div class="k">6 · JUEGO LIMPIO EN PARTIDOS ONLINE</div>
-  <p class="small">Cada decisión (alineación, cambio, lado y color del tiro) se sella en tu móvil antes de ver la del rival y luego se comprueba. Nadie puede ver tu elección antes de tiempo ni cambiarla después. Si alguien hace trampas, el partido se anula. Si se corta la conexión, puedes volver al partido donde lo dejaste.</p></div>
+  <p class="small">Cada decisión (alineación, cambio, lado y color del tiro) se sella en tu móvil antes de ver la del rival y luego se comprueba. Nadie puede ver tu elección antes de tiempo ni cambiarla después. Si una jugada no coincide con su sello, el partido se anula. La precisión se calcula en cada móvil: esta versión entre amigos no puede certificarla contra clientes manipulados. Si se corta la conexión, puedes intentar volver al partido.</p></div>
  <div class="card"><div class="k">7 · CONQUISTA EL MUNDO</div>
   <p class="small">Cada gol sella en tu pasaporte el país del lanzador; cada parada, el de tu portero. Aunque pierdas la tanda. Los sellos son para siempre. Ganas fichas por jugar (más si ganas), y con ellas abres sobres en la tienda de Roberto.</p></div>
  <button class="btn big" id="ok" style="margin-bottom:24px">Entendido</button></div>`;
@@ -472,11 +500,11 @@ function welcome(){app.innerHTML=`<div class="wrap" style="padding-top:max(24px,
  <div class="card" style="font-size:14px;line-height:1.5">«Soy Tito Pizarra, tu entrenador. Esto va así: <b>abres sobres</b>, <b>descubres futbolistas</b>, <b>tiras penaltis</b> y cada gol <b>sella un país</b> en tu pasaporte. ¿Cómo se llama tu club?»</div>
  <input class="name" id="cn" maxlength="24" placeholder="Nombre de tu club" value="${esc(S.club)}"><button class="btn big" id="go">Abrir mi sobre de bienvenida</button></div>`;
  $('#go').onclick=async()=>{const n=$('#cn').value.trim();if(!n){$('#cn').focus();toast('Ponle nombre a tu club');return}ac();S.club=n;
-  // 8 de campo + 2 porteros, distintos, con las tres mecánicas de tiro representadas
+  // 8 de campo + 2 porteros, distintos, con las cinco mecánicas de tiro representadas
   const byC={};FIELD.forEach(p=>(byC[cont(p)]=byC[cont(p)]||[]).push(p));let f=[];CORD.forEach(k=>f.push(...shuffle(byC[k]||[]).slice(0,1)));f.push(...shuffle(FIELD.filter(p=>!f.includes(p))).slice(0,8-f.length));
   const g=shuffle(GKS).slice(0,2);
-  const got=shuffle(f).concat(g);got.forEach(p=>addCard(p.id));S.first=false;autoLine();save();
-  await openAnim(got.map(p=>({p,isNew:true})),{key:'manita',title:'Sobre de bienvenida',sub:'10 futbolistas'});
+  const got=shuffle(f).concat(g);got.forEach(p=>addCard(p.id));S.first=false;S.line.sh=f.slice(0,5).map(p=>p.id);S.line.gk=g[0]?.id||null;autoLine();save();
+  home();await openAnim(got.map(p=>({p,isNew:true})),{key:'manita',title:'Sobre de bienvenida',sub:'10 futbolistas'});
   const m=modal(`<img src="assets/tito/analisis.webp" alt="" style="width:100%;border-radius:12px"><h3>¡A la primera tanda!</h3><p style="font-size:14px">Ya tienes once. Te he puesto 5 lanzadores y un portero. Marca con ellos para sellar sus países.</p><button class="btn">Jugar mi primera tanda</button>`);m.querySelector('button').onclick=()=>{m.remove();preMatch()}}}
 
 /* =========================================================================
@@ -504,8 +532,8 @@ async function buy(k){if(busy)return;const cost=ECO[k];if(S.fichas<cost)return;b
  S.fichas-=cost;const items=got.map(p=>({p,isNew:addCard(p.id)}));save();   // primero se guarda, luego se enseña
  await openAnim(items,{key:k=='asegurado'?'jornada':k=='eleccion'?'pasaporte':'manita',title:k=='carta'?'Sobre de 1 carta':k=='tres'?'Sobre de 3 cartas':k=='eleccion'?'Elige 1 entre 3':'Nuevo asegurado',sub:items.length+(items.length>1?' futbolistas':' futbolista')});
  }finally{busy=false}packs()}
-async function choose3(){const R=retosHoy();if(R.bonus)return;const notOwned=PL.filter(p=>!S.col.includes(p.id));if(!notOwned.length){R.bonus=true;save();return}const ops=shuffle(notOwned).slice(0,3);
- const ch=await new Promise(res=>{const m=modal(`<img src="assets/manolo/trato.webp" alt="Roberto" style="width:100%;border-radius:12px;max-height:180px;object-fit:cover"><h3>¡Retos completados!</h3><p class="small">«Como premio, elija uno. Gratis. No se acostumbre.»</p><div class="grid">${ops.map(p=>`<button class="pc" data-c="${p.id}">${cardImg(p)}${esc(p.ap)}<br><span class="muted">${FAM[cfg(p).fam].n}</span></button>`).join('')}</div>`);m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();res(BY[+b.dataset.c])})});
+async function choose3(){const R=retosHoy();if(R.bonus||$('.modal.daily-bonus'))return;const notOwned=PL.filter(p=>!S.col.includes(p.id));if(!notOwned.length){R.bonus=true;save();return}const ops=shuffle(notOwned).slice(0,3);
+ const ch=await new Promise(res=>{const m=modal(`<img src="assets/manolo/trato.webp" alt="Roberto" style="width:100%;border-radius:12px;max-height:180px;object-fit:cover"><h3>¡Retos completados!</h3><p class="small">«Como premio, elija uno. Gratis. No se acostumbre.»</p><div class="grid">${ops.map(p=>`<button class="pc" data-c="${p.id}">${cardImg(p)}${esc(p.ap)}<br><span class="muted">${FAM[cfg(p).fam].n}</span></button>`).join('')}</div>`);m.classList.add('daily-bonus');m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();res(BY[+b.dataset.c])})});
  R.bonus=true;const isNew=addCard(ch.id);save();await openAnim([{p:ch,isNew}],{key:'pasaporte',title:'Premio de Roberto',sub:'1 futbolista'});home()}
 
 /* =========================================================================
@@ -514,7 +542,7 @@ async function choose3(){const R=retosHoy();if(R.bonus)return;const notOwned=PL.
 function squad(mode){NAV='squad';autoLine();const L=ownP().sort((a,b)=>(a.pos=='POR')-(b.pos=='POR')||a.ap.localeCompare(b.ap));
  const slot=(id,i)=>id&&BY[id]?`<button class="pc" data-d="${id}">${cardImg(BY[id])}${esc(BY[id].ap.split(' ').slice(-1)[0])}<span class="fm">${FAM[cfg(BY[id]).fam].ic}</span></button>`:`<div class="slot">Vacío</div>`;
  paint(`${mode=='train'?'<div class="card coach"><img src="assets/tito/analisis.webp" alt=""><div style="font-size:14px">«Toca un futbolista y pulsa <b>Probar</b>. Aprende cómo juega antes de llevarlo a una tanda.»</div></div>':''}
- <div class="card"><div class="k" style="margin-bottom:8px">TUS 5 LANZADORES + PORTERO</div><div class="grid" style="grid-template-columns:repeat(6,1fr);gap:6px">${[0,1,2,3,4].map(i=>slot(S.line.sh[i],i)).join('')}${slot(S.line.gk)}</div><div class="small muted" style="margin-top:8px">Toca un futbolista de abajo para verlo, probarlo o alinearlo.</div></div>
+ <div class="card"><div class="k" style="margin-bottom:8px">TUS 5 LANZADORES + PORTERO</div><div class="grid" style="grid-template-columns:repeat(6,1fr);gap:6px">${[0,1,2,3,4].map(i=>slot(S.line.sh[i],i)).join('')}${slot(S.line.gk)}</div><div class="small muted" style="margin-top:8px">Toca un futbolista para verlo, probarlo o alinearlo. En los cinco, puedes elegir su orden de lanzamiento.</div></div>
  <div class="k">TU PLANTILLA · ${L.length} FUTBOLISTAS</div>
  <div class="grid">${L.map(p=>`<button class="pc" data-d="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">${FAM[cfg(p).fam].ic} ${FAM[cfg(p).fam].n}</span>${S.own[p.id]>1?`<span class="bd">×${S.own[p.id]}</span>`:''}</button>`).join('')}</div>`);
  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detail(+b.dataset.d))}
@@ -523,10 +551,10 @@ function detail(id){const p=BY[id],c=cfg(p),inL=S.line.sh.includes(id)||S.line.g
  <div class="card" style="text-align:left;margin:10px 0"><div class="k">CÓMO JUEGA · ${FAM[c.fam].ic} ${FAM[c.fam].n.toUpperCase()}</div><div style="font-size:14px;margin:6px 0">${FAM[c.fam].how}.</div>${traits(p).map(t=>`<div class="small" style="color:#e7d3a6">• ${t}</div>`).join('')}</div>
  ${p.bio?`<div class="small muted" style="text-align:left;line-height:1.45;margin-bottom:10px">${esc(p.bio)}</div>`:''}
  ${isGK?'':'<button class="btn" id="try">🎯 Probar cómo juega</button>'}
- <div class="row" style="margin-top:8px">${isGK?(S.line.gk==id?'<button class="btn g" disabled>Es tu portero</button>':'<button class="btn g" id="al">Poner de portero</button>'):(inL?'<button class="btn g" id="qt">Quitar de los 5</button>':'<button class="btn g" id="al">Poner en los 5</button>')}<button class="btn g" id="cl">Cerrar</button></div>`);
+ <div class="row" style="margin-top:8px">${isGK?(S.line.gk==id?'<button class="btn g" disabled>Es tu portero</button>':'<button class="btn g" id="al">Poner de portero</button>'):(inL?'<button class="btn g" id="qt">Cambiar orden</button>':'<button class="btn g" id="al">Poner en los 5</button>')}<button class="btn g" id="cl">Cerrar</button></div>`);
  m.querySelector('#cl').onclick=()=>m.remove();const tb=m.querySelector('#try');if(tb)tb.onclick=()=>{m.remove();train(id)};
  const al=m.querySelector('#al');if(al)al.onclick=()=>{if(isGK)S.line.gk=id;else{if(S.line.sh.length>=5){m.remove();return swapInto(id)}S.line.sh.push(id)}save();m.remove();squad()};
- const qt=m.querySelector('#qt');if(qt)qt.onclick=()=>{S.line.sh=S.line.sh.filter(x=>x!=id);save();m.remove();squad()}}
+ const qt=m.querySelector('#qt');if(qt)qt.onclick=()=>{m.remove();const x=modal(`<h3>¿En qué posición tira ${esc(p.ap)}?</h3><div class="grid" style="grid-template-columns:1fr">${S.line.sh.map((q,i)=>`<button class="btn g" data-order="${i}">${i+1} · ${esc(BY[q].ap)}</button>`).join('')}</div><button class="btn g" id="cx" style="margin-top:8px">Cancelar</button>`);x.querySelector('#cx').onclick=()=>x.remove();x.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{const from=S.line.sh.indexOf(id),to=+b.dataset.order;if(from>=0){S.line.sh.splice(from,1);S.line.sh.splice(to,0,id);save()}x.remove();squad()})}}
 function swapInto(id){const m=modal(`<h3>¿A quién sustituye?</h3><div class="grid">${S.line.sh.map(x=>`<button class="pc" data-x="${x}">${cardImg(BY[x])}${esc(BY[x].ap)}</button>`).join('')}</div><button class="btn g" id="cl" style="margin-top:10px">Cancelar</button>`);m.querySelector('#cl').onclick=()=>m.remove();m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.line.sh=S.line.sh.map(x=>x==+b.dataset.x?id:x);save();m.remove();squad()})}
 
 /* =========================================================================
@@ -585,7 +613,7 @@ function mgLectura(el,c,shooterId){return new Promise(res=>{const b=mgShell(el,'
    ENTRENAMIENTO
    ========================================================================= */
 function train(id){const p=BY[id],isGK=p.pos=='POR';const ov=document.createElement('div');ov.id='match';document.body.appendChild(ov);let n=0,g=0;
- const loop=async()=>{ov.innerHTML=`<div class="sb"><button class="btn g" id="x" style="width:auto;padding:8px 12px">✕ Salir</button><div class="tm">Entrenando con ${esc(p.ap)}</div><div class="tm">${g}/${n} dorados</div></div>
+ const loop=async()=>{if(!document.body.contains(ov))return;ov.innerHTML=`<div class="sb"><button class="btn g" id="x" style="width:auto;padding:8px 12px">✕ Salir</button><div class="tm">Entrenando con ${esc(p.ap)}</div><div class="tm">${g}/${n} dorados</div></div>
   <div class="panel"><div class="who"><img src="${p.face||p.card}" alt=""><div><b>${esc(p.ap)}</b><div class="muted">${FAM[cfg(p).fam].ic} ${FAM[cfg(p).fam].n} · ${traits(p).join(' · ')}</div></div></div><div id="mg"></div><div class="res" id="rs"></div></div>`;
   ov.querySelector('#x').onclick=()=>ov.remove();
   const r=await runMechanic(ov.querySelector('#mg'),p,Math.floor(Math.random()*3));if(!document.body.contains(ov))return;n++;if(r=='gold')g++;
@@ -621,7 +649,7 @@ function preMatch(){autoLine();if(!lineOk()){toast('Necesitas 5 lanzadores y un 
 const IMG={w:582,h:364,ball:[330,322],keeper:[332,168],goal:{l:193,r:471,t:71,b:192}};
 const TGT={gold:[[214,92],[332,84],[450,92]],green:[[248,150],[332,138],[416,150]],red:[[176,128],[332,46],[490,128]],save:[[262,150],[332,132],[402,150]]};
 const pc=(x,y)=>({left:x/IMG.w*100+'%',top:y/IMG.h*100+'%'});
-function botShot(shooter,gk){const v=vsGK(cont(gk),cont(shooter));const g=v=='fuerte'?.15:v=='debil'?.25:.2,r=v=='fuerte'?.25:v=='debil'?.15:.2;const x=Math.random();return x<g?'gold':x<1-r?'green':'red'}
+function botShot(shooter,gk){const v=vsGK(cont(gk),cont(shooter));const g=v=='fuerte'?.05:v=='debil'?.11:.08,r=v=='fuerte'?.25:v=='debil'?.15:.2;const x=Math.random();return x<g?'gold':x<1-r?'green':'red'}
 function botKeep(){const r=Math.random();return r<.15?'gold':r<.58?'green':'red'}
 const botDir=()=>{const r=Math.random();return r<.4?0:r<.6?1:2};
 const RANK={red:0,green:1,gold:2};
@@ -701,7 +729,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   const sd=await dirPick();pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>${esc(sh.ap)}</b><div class="muted">Tiras ${['a la izquierda','al centro','a la derecha'][sd]}${sd==1?'':''}</div></div></div><div id="mg"></div>`;
   ov.classList.add('mgon');setTimeout(fit,260);const sq=await runMechanic(pn.querySelector('#mg'),sh,sd,op.gk);ov.classList.remove('mgon');setTimeout(fit,260);const kd=cpuDir(myDirs);myDirs.push(sd);const out=resolve(sd,sq,kd);const kq='green';
   pn.innerHTML=`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(op.gk.ap)} se tira ${['a la izquierda','al centro','a la derecha'][kd]}</div>`;
-  await anim(sd,sq,kd,kq,out);me.res.push(out);dots();
+  await anim(sd,sq,kd,kq,out);me.res.push(out);dots();recordTechnique(st,sh,sq);
   if(sq=='gold'){st.gold++;retoAdd('gold')}
   if(out=='gol'){st.goals++;seal(sh);st.run++;retoAdd('racha',st.run,true)}else st.run=0;
   if(over())break;
@@ -716,7 +744,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   if(out2=='parada'){st.saves++;seal(me.gk);retoAdd('saves')}
   i++}
  // ---- final
- if(window.drums)drums(false);const win=tally(me.res)>tally(op.res);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;
+ if(window.drums)drums(false);const win=tally(me.res)>tally(op.res);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;saveTechniques(st);
  const R=retosHoy();R.run=st.run;S.dayT[today()]=(S.dayT[today()]||0)+1;const full=S.dayT[today()]<=ECO.fullTandas;
  let pay=(win?ECO.win:ECO.lose)+st.gold*ECO.gold+st.saves*ECO.save;if(!full)pay=Math.round(pay/2);S.fichas+=pay;S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'cpu',r:rv.name+' (máquina)',a:tally(me.res),b:tally(op.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);save();
  retoAdd('tandas');if(win)retoAdd('wins');if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);
@@ -753,4 +781,4 @@ function rob(){NAV='rob';const dup=owned().filter(id=>S.own[id]>1).map(id=>BY[id
   m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{if(!(S.own[p.id]>0)){m.remove();return rob()}S.own[p.id]--;S.fichas+=ECO.recompra;save();SND.coins&&SND.coins(3);m.remove();rob()}})}
 
 home();
-</script><script src="club.js?v=1"></script><script src="online.js?v=2"></script></body></html>
+</script><script src="club.js?v=2"></script><script src="online.js?v=3"></script></body></html>
