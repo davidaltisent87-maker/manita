@@ -18,7 +18,7 @@ const cleanBanner=t=>{t=String(t||'').replace(/[<>"'`]/g,'').replace(/\s+/g,' ')
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const mkSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const clone=o=>JSON.parse(JSON.stringify(o));
-const fresh=(code,role)=>({code,role,opp:null,n:0,club:S.club||'Mi club',banner:(S.std&&S.std.banner)||'',seals:Object.keys(S.sellos).length,est:(S.std&&S.std.estadio)||'',at:Date.now(),pref:'r',lc:null,lr:null,cc:null,cr:null,c:{},r:{},msg:null,rv:0,left:0,done:0});
+const fresh=(code,role)=>({code,role,opp:null,n:0,club:S.club||'Mi club',banner:(S.std&&S.std.banner)||'',seals:Object.keys(S.sellos).length,est:(S.std&&S.std.estadio)||'',kit:(({c1,c2,c3,sh,pat,goal})=>({c1,c2,c3,sh,pat,goal}))(S.std||{}),at:Date.now(),pref:'r',lc:null,lr:null,cc:null,cr:null,c:{},r:{},msg:null,rv:0,left:0,done:0});
 
 /* ---------- conexión directa entre móviles (PeerJS, sin cuentas) ----------
    El servicio público de PeerJS solo presenta a los dos móviles; las jugadas
@@ -198,7 +198,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
  ${arenaHTML().slice(0,-6)}
   <button class="msgb" id="mb" aria-label="Mensajes">💬</button><div class="msgs" id="ms" hidden>${MSGS.map((t,k)=>`<button data-m="${k}">${t}</button>`).join('')}<button data-m="x">${S.hideMsg?'Mostrar los del rival':'Ocultar los del rival'}</button></div></div>
  <div class="panel" id="pn"></div>`;
- const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};AR.banner(hostBanner&&!(S.hideBan&&!home)?hostBanner:('¡Vamos '+((home?S.club:o0.club)||'equipo')+'!'));
+ const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};const okK=window.kitOf&&true,KMY=okK?kitOf(S.std,!home,home?null:o0.kit):null,KOP=okK?kitOf(o0.kit,home,home?S.std:null):null;AR.stadium(home?(S.std||{}).goal:(o0.kit||{}).goal);AR.banner(hostBanner&&!(S.hideBan&&!home)?hostBanner:('¡Vamos '+((home?S.club:o0.club)||'equipo')+'!'));
  const pn=ov.querySelector('#pn');
  const ms=ov.querySelector('#ms');ov.querySelector('#mb').onclick=()=>{ms.hidden=!ms.hidden};
  ms.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ms.hidden=true;if(b.dataset.m=='x'){S.hideMsg=!S.hideMsg;save();b.textContent=S.hideMsg?'Mostrar los del rival':'Ocultar los del rival';return}if(Date.now()-NET.lastMsg<3000)return toast('Espera un momento');NET.lastMsg=Date.now();NET.me.msg={t:Date.now(),k:+b.dataset.m};netSave();toast('Enviado: «'+MSGS[+b.dataset.m]+'»')});
@@ -219,7 +219,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
  for(let i=0;!over()&&!aborted;i++){
   const iShoot=(i%2==0)==home,t=Math.floor(i/2),shP=iShoot?mySh[t%5]:oppSh[t%5],K='s'+me.code+n+'_'+i;
   if(replay&&!(NET.me.r[i]&&NET.opp.r&&NET.opp.r[i]))replay=false;
-  AR.pair(shP,iShoot?oppGK:myGK);
+  AR.pair(shP,iShoot?oppGK:myGK,iShoot?KMY:KOP);
   let mine=NET.me.c[i]?(S.sec||{})[K]:null;
   if(NET.me.c[i]&&!mine){modal(`<h3>No se puede continuar</h3><p>Este móvil no tiene guardada tu jugada secreta de este penalti. Partido anulado sin resultado.</p><button class="btn" onclick="this.closest('.modal').remove()">Vale</button>`);aborted=true;break}
   if(!NET.me.c[i]){

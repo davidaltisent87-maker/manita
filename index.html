@@ -178,8 +178,11 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 .tag{font-size:11px;padding:3px 8px;border-radius:20px;background:#2a3a2e}.tag.seal{background:#e0b252;color:#2a1d05}.tag.disc{background:#3cc9b5;color:#052a25}
 .chip2{width:auto!important;padding:7px 10px!important;font-size:13px!important;flex:none}.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips2 .btn{width:auto;padding:7px 10px;font-size:13px}
 .unk{width:44px;height:58px;border-radius:8px;background:#2a3a2e;display:grid;place-items:center;font:900 22px Georgia;color:#7d8a80;flex:none}
+
+.arenaStriker.kick{transform:translate(-55.6%,-100%)}
+.arenaKeeper.kcele{animation:diveIn .25s ease-out both}
 </style></head><body><div id="app"></div>
-<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=7"></script><script src="world.js?v=1"></script>
+<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=7"></script><script src="world.js?v=1"></script><script src="kit.js?v=1"></script>
 <script>
 'use strict';
 /* =========================================================================
@@ -632,17 +635,21 @@ const others=(d)=>[0,1,2].filter(x=>x!==d);
    Arte por ID estable: si un futbolista no tiene pose propia se usa la genérica, nunca la cara de otro.
    ========================================================================= */
 const AGEN={stadium:'assets/arena/stadium.webp',exterior:'assets/arena/exterior.webp',ready:'assets/arena/keeper_ready.webp',diveLeft:'assets/arena/keeper_dive_left.webp',diveRight:'assets/arena/keeper_dive_right.webp',catch:'assets/arena/keeper_catch.webp',striker:'assets/arena/striker.webp',ball:'assets/arena/ball.webp'};
-const ART_P={7203:{back:'assets/arena/tobias_back.webp',celebrate:'assets/arena/tobias_celebrate.webp'}};               // Tobias Kramer
-const ART_K={7103:{ready:'assets/arena/ardit_ready.webp',diveLeft:'assets/arena/ardit_dive_left.webp',diveRight:'assets/arena/ardit_dive_right.webp',catch:'assets/arena/ardit_ready.webp'}};  // Ardit Hoxha
+const ART_P={7203:{back:'assets/arena/tobias_back.webp',kick:'assets/arena/tobias_kick.webp',celebrate:'assets/arena/tobias_celebrate.webp',kb:'tobias_back',kk:'tobias_kick',kc:'tobias_celebrate'}};               // Tobias Kramer
+const ART_K={7103:{ready:'assets/arena/ardit_ready.webp',diveLeft:'assets/arena/ardit_dive_left.webp',diveRight:'assets/arena/ardit_dive_right.webp',catch:'assets/arena/ardit_catch.webp',celebrate:'assets/arena/ardit_celebrate.webp'}};  // Ardit Hoxha
 const AG={goal:{left:.16,right:.84,top:.307,floor:.604},ball:{x:.5,y:.858},keeper:{x:.5,floor:.603,height:.227},striker:{x:.27,floor:1.01,height:.48},banner:{x:.5,y:.25,width:.53},size:[1400,1050]};
 function arenaHTML(){return`<div class="scene arenaStage" id="scene" data-phase="aim"><img class="arenaBackground" src="${AGEN.stadium}" alt=""><div class="arenaBanner" hidden></div><div class="arenaShadow"></div><img class="arenaKeeper" src="${AGEN.ready}" alt=""><img class="arenaStriker" src="${AGEN.striker}" alt=""><div class="backname" id="bn"></div><img class="arenaBall" src="${AGEN.ball}" alt=""><div class="arenaTargets">${['Izquierda','Centro','Derecha'].map((t,i)=>`<button class="atg" data-t="${i}" aria-label="${t}"></button>`).join('')}</div><div class="arenaResult" hidden></div></div>`}
 function mkArena(ov){const R=ov.querySelector('.arenaStage'),q=c=>R.querySelector(c);const kp=q('.arenaKeeper'),st=q('.arenaStriker'),bl=q('.arenaBall'),sh=q('.arenaShadow'),rs=q('.arenaResult'),bn=q('.arenaBanner'),nm=q('#bn');
  const set=(k,v)=>R.style.setProperty(k,(v*100)+'%');const g=AG;set('--goal-left',g.goal.left);set('--goal-right',g.goal.right);set('--goal-top',g.goal.top);set('--goal-floor',g.goal.floor);set('--ball-x',g.ball.x);set('--ball-y',g.ball.y);set('--keeper-h',g.keeper.height);set('--keeper-x',g.keeper.x);set('--keeper-y',g.keeper.floor);set('--keeper-dive-w',g.keeper.height*g.size[1]/g.size[0]*1.85);set('--striker-x',g.striker.x);set('--striker-y',g.striker.floor);set('--striker-h',g.striker.height);set('--banner-x',g.banner.x);set('--banner-y',g.banner.y);set('--banner-w',g.banner.width);
- let P={},K={},run=0;const pre=a=>a.forEach(u=>{if(u){const i=new Image();i.src=u}});pre(Object.values(AGEN));
+ let P={},K={},KU={},run=0;const pre=a=>a.forEach(u=>{if(u){const i=new Image();i.src=u}});pre(Object.values(AGEN));
  const A={scene:R,
-  pair(shooter,keeper){P=ART_P[shooter.id]||{};K=ART_K[keeper.id]||{};pre([P.back,P.celebrate,K.ready,K.diveLeft,K.diveRight,K.catch]);nm.textContent='';A.reset()},
+  pair(shooter,keeper,kit){P=ART_P[shooter.id]||{};K=ART_K[keeper.id]||{};KU={};pre([P.back,P.kick,P.celebrate,K.ready,K.diveLeft,K.diveRight,K.catch,K.celebrate]);nm.textContent='';A.reset();
+   if(kit&&window.kitURL){const my=run,nmS=shooter.ap.split(' ').slice(-1)[0],num=dorsalOf(shooter);
+    kitURL(P.kb||'striker',kit,nmS,num).then(u=>{if(u){KU.back=u;if(run===my&&R.dataset.phase=='aim')st.src=u}});
+    if(P.kk)kitURL(P.kk,kit,nmS,num).then(u=>{if(u)KU.kick=u});if(P.kc)kitURL(P.kc,kit,nmS,num).then(u=>{if(u)KU.celebrate=u})}},
+  async stadium(goal){if(!goal||!window.kitURL||/^#e9e5d7$/i.test(goal))return;const u=await kitURL('stadium',{goal});if(u)R.querySelector('.arenaBackground').src=u},
   banner(t){t=String(t||'').slice(0,24);bn.textContent=t;bn.hidden=!t},
-  reset(){run++;R.dataset.phase='aim';rs.hidden=true;rs.textContent='';rs.className='arenaResult';st.src=P.back||AGEN.striker;st.className='arenaStriker';kp.src=K.ready||AGEN.ready;kp.className='arenaKeeper';kp.style.cssText='';sh.style.left='var(--keeper-x)';sh.style.top='var(--keeper-y)';bl.className='arenaBall';bl.style.cssText='';R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed','false'))},
+  reset(){run++;R.dataset.phase='aim';rs.hidden=true;rs.textContent='';rs.className='arenaResult';st.src=KU.back||P.back||AGEN.striker;st.className='arenaStriker';kp.src=K.ready||AGEN.ready;kp.className='arenaKeeper';kp.style.cssText='';sh.style.left='var(--keeper-x)';sh.style.top='var(--keeper-y)';bl.className='arenaBall';bl.style.cssText='';R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed','false'))},
   mark(d){R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===d)))},
   pickX(cx){const r=R.querySelector('.arenaTargets').getBoundingClientRect();const x=(cx-r.left)/r.width;return x<1/3?0:x<2/3?1:2},
   async play(sd,sq,kd,out){const side=['left','center','right'][sd],keeper=['left','center','right'][kd],result={gol:'goal',parada:'save',fuera:'miss'}[out];const id=++run;
@@ -652,12 +659,14 @@ function mkArena(ov){const R=ov.querySelector('.arenaStage'),q=c=>R.querySelecto
    if(result=='save'){x=keeper=='center'?g.keeper.x:(keeper=='left'?L+GW*.16:Rr-GW*.16);y=keeper=='center'?F-g.keeper.height*.72:F-GH*.38}
    if(result=='goal'&&keeper==side){y=T+GH*.08;x=side=='center'?(L+Rr)/2:side=='left'?L+GW*.06:Rr-GW*.06}
    if(result=='miss'){x=side=='left'?Math.max(.025,L-.085):side=='right'?Math.min(.975,Rr+.085):.62;y=side=='center'?T-.07:T+GH*.12}
+   if(P.kick){st.src=KU.kick||P.kick;st.classList.add('kick');await wait(180);if(id!==run)return}
    R.dataset.phase='flight';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(id!==run)return;
    if(keeper=='center'){kp.src=K.catch||AGEN.catch;kp.classList.add('centerSave')}
    else{kp.src=keeper=='left'?(K.diveLeft||AGEN.diveLeft):(K.diveRight||AGEN.diveRight);kp.classList.add('dive');kp.style.left=(diveX*100)+'%';kp.style.top=((F-GH*.31)*100)+'%';sh.style.left=diveX*100+'%'}
    bl.style.left=(x*100)+'%';bl.style.top=(y*100)+'%';bl.style.height='2.5%';bl.classList.toggle('stop',result=='save');
    await wait(520);if(id!==run)return;R.dataset.phase='result';
-   if(result=='goal'&&P.celebrate){st.src=P.celebrate;st.classList.add('celebrate')}
+   if(result=='goal'&&P.celebrate){st.classList.remove('kick');st.src=KU.celebrate||P.celebrate;st.classList.add('celebrate')}
+   if(result=='save'&&K.celebrate){setTimeout(()=>{if(id!==run)return;kp.className='arenaKeeper kcele';kp.style.cssText='';kp.src=K.celebrate},420)}
    rs.textContent=result=='goal'?(sq=='gold'?'¡GOL PERFECTO!':'¡GOL!'):result=='save'?'¡PARADA!':'¡FUERA!';rs.className='arenaResult '+result;rs.hidden=false}};
  return A}
 function exteriorIntro(home,away,est){return new Promise(res=>{if(S.seenExt&&Math.random()<.5)return res();const d=document.createElement('div');d.className='extIntro';d.innerHTML=`<img src="${AGEN.exterior}" alt=""><div><div class="k">${est?esc(home).toUpperCase()+' JUEGA EN':'ESTADIO DE'}</div><b></b><span></span><small>Toca para saltar</small></div>`;d.querySelector('b').textContent=est||home;d.querySelector('span').textContent='recibe a '+away;document.body.appendChild(d);let done=false;const end=()=>{if(done)return;done=true;d.classList.add('out');setTimeout(()=>{d.remove();res()},300)};d.onclick=end;setTimeout(end,1600);S.seenExt=1})}
@@ -671,7 +680,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
  ov.innerHTML=`<div class="sb"><div class="tm">${esc(S.club)}</div><div style="text-align:center"><div class="sc" id="sc">0 – 0</div><div class="dots" id="d1"></div><div class="dots" id="d2"></div></div><div class="tm" style="text-align:right">${esc(rv.name)}</div></div>
  ${arenaHTML()}
  <div class="panel" id="pn"></div>`;
- const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};const pn=ov.querySelector('#pn');AR.banner((S.std&&S.std.banner)||('¡Vamos '+(S.club||'equipo')+'!'));
+ const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};const pn=ov.querySelector('#pn');AR.banner((S.std&&S.std.banner)||('¡Vamos '+(S.club||'equipo')+'!'));const KMY=window.kitOf?kitOf(S.std,false):null,KRV=window.kitOf?kitOf(rv.kit||(rv.kit=pick(kitPresets)),true,S.std||{}):null;AR.stadium((S.std||{}).goal);
  const dots=()=>{const row=(a,el)=>{const arr=a.length<=5?a:a.slice(-5);ov.querySelector(el).innerHTML=Array.from({length:5},(_,i)=>`<i class="${arr[i]=='gol'?'g':arr[i]?'f':''}"></i>`).join('')};row(me.res,'#d1');row(op.res,'#d2');ov.querySelector('#sc').textContent=`${tally(me.res)} – ${tally(op.res)}`};dots();
  const over=()=>{const a=me.res,b=op.res,x=tally(a),y=tally(b);if(a.length<5||b.length<5)return false;return a.length==b.length&&x!=y};
  async function anim(sd,sq,kd,kq,out){whistle();await wait(450);kick();await AR.play(sd,sq,kd,out);
@@ -687,7 +696,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
  await exteriorIntro(S.club||'Tu club',rv.name,(S.std||{}).estadio);if(window.drums)drums((S.std||{}).amb=='tambores');let i=0;const myDirs=[];
  while(!over()){
   // ---- tiras tú
-  const sh=me.sh[i%5];AR.pair(sh,op.gk);
+  const sh=me.sh[i%5];AR.pair(sh,op.gk,KMY);
   pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>Tira ${esc(sh.ap)}</b><div class="muted">${FAM[cfg(sh).fam].ic} ${traits(sh)[0]}</div></div></div><div class="k" style="text-align:center">1 · ¿DÓNDE TIRAS?</div>`;
   const sd=await dirPick();pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>${esc(sh.ap)}</b><div class="muted">Tiras ${['a la izquierda','al centro','a la derecha'][sd]}${sd==1?'':''}</div></div></div><div id="mg"></div>`;
   ov.classList.add('mgon');setTimeout(fit,260);const sq=await runMechanic(pn.querySelector('#mg'),sh,sd,op.gk);ov.classList.remove('mgon');setTimeout(fit,260);const kd=cpuDir(myDirs);myDirs.push(sd);const out=resolve(sd,sq,kd);const kq='green';
@@ -697,7 +706,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   if(out=='gol'){st.goals++;seal(sh);st.run++;retoAdd('racha',st.run,true)}else st.run=0;
   if(over())break;
   // ---- paras tú
-  const os=op.sh[i%5];AR.pair(os,me.gk);
+  const os=op.sh[i%5];AR.pair(os,me.gk,KRV);
   pn.innerHTML=`<div class="who"><img src="${os.face||os.card}" alt=""><div><b>Tira ${esc(os.ap)}</b><div class="muted">Paras tú con ${esc(me.gk.ap)} · ${FAM[cfg(me.gk).fam].ic} ${FAM[cfg(me.gk).fam].n}</div></div></div><div class="k" style="text-align:center">¿A QUÉ LADO TE TIRAS?</div>`;
   const sd2=botDir(),sq2=botShot(os,me.gk);const ban=null;{const v=vsGK(cont(me.gk),cont(os));pn.insertAdjacentHTML('beforeend',`<div class="small" style="text-align:center;color:${v=='fuerte'?'#8fe0ae':v=='debil'?'#ff8a7a':'#cdb98f'}">${v=='fuerte'?'Tu portero le complica la técnica ('+FAM[cont(os)].n+')':v=='debil'?'Ojo: su técnica ('+FAM[cont(os)].n+') le va bien contra tu portero':'Emparejamiento neutro'}</div>`)}
   const kd2=await dirPick(ban,12000);
