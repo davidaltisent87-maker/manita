@@ -7,7 +7,7 @@
    Esta versión no tiene servidor: los rivales y el emparejamiento son SIMULADOS y no se mueve ningún cromo.
    ============================================================ */
 (function(){
-const CD={max:3,novato:15,dif:6,offerH:48,playH:24,maxOpen:3,demoMatch:[20,70]};   // demoMatch: segundos hasta encontrar rival (simulado)
+const CD={max:3,novato:15,dif:6,maxOpen:3,inviteS:60,reconS:60,demoMatch:[15,45],hour:[21*60+30,23*60]};   // demoMatch: segundos hasta encontrar rival conectado (simulado)
 const med=p=>{const m=window.MANITA_CARD&&MANITA_CARD.get(p.id);return m?m.media:75};
 const sealedP=p=>p.nacs.some(n=>S.sellos[n]);
 const flagP=p=>p.nacs.map(n=>(CO[n]||{}).f||'').join('');
@@ -24,47 +24,55 @@ function why(p){if(p.pos=='POR')return'Los porteros no se juegan';if(favs().incl
 const canStake=p=>!why(p);
 const stakes=()=>myShooters().filter(canStake).sort((a,b)=>med(a)-med(b));
 function wk(){S.cdWeek=S.cdWeek&&S.cdWeek.k==weekKey()?S.cdWeek:{k:weekKey(),n:0};return S.cdWeek}
+function hourState(){const d=new Date(),m=d.getHours()*60+d.getMinutes();const [a,b]=CD.hour;if(m>=a&&m<b)return{live:true,txt:'EN DIRECTO hasta las 23:00'};return{live:false,txt:m<a?'hoy a las 21:30':'mañana a las 21:30'}}
+const avail=()=>!!S.cdAvail;
 const left=ms=>{const m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'};
 
 /* ---------- emparejamiento simulado ---------- */
 function findRival(o){const me=BY[o.mine];const need=FIELD.filter(p=>!sealedP(p)&&!S.col.includes(p.id)&&(o.fil=='all'||cont(p)==o.fil));if(!need.length)return null;
  const their=need.slice().sort((a,b)=>Math.abs(med(a)-med(me))-Math.abs(med(b)-med(me))).slice(0,6);return{name:pick(RIVALS),their:pick(their).id}}
 function notify(t,b){toast('⚔️ '+t);try{if(window.Notification&&Notification.permission=='granted'&&document.hidden)new Notification('MANITA · '+t,{body:b,icon:'assets/tito/avatar.webp'})}catch(e){}}
+let INV=null;
 function tickOffers(){const now=Date.now();let ch=false;
- offers().forEach(o=>{
-  if(o.st=='open'&&now>=o.exp){o.st='exp';o.end=now;ch=true;notify('Tu oferta ha caducado',`${BY[o.mine].ap} sigue en tu club.`)}
-  else if(o.st=='open'&&now>=o.mAt){const r=findRival(o);if(r){o.st='match';o.rv=r;o.pExp=now+CD.playH*36e5;ch=true;notify('¡Cromoduelo encontrado!',`${r.name} se juega a ${BY[r.their].ap} ${flagP(BY[r.their])}. Tienes ${CD.playH} h para jugarlo.`)}else o.mAt=now+60e3}
-  else if(o.st=='match'&&now>=o.pExp){o.st='exp';o.end=now;ch=true}});
- S.cdOff=offers().filter(o=>!(o.st=='exp'||o.st=='done')||now-(o.end||o.exp)<3*864e5).slice(-12);
+ // una oferta deja de existir si el cromo ya no se puede jugar (protegido, vendido, etc.)
+ offers().forEach(o=>{if(o.st=='open'){const p=BY[o.mine];const w=p&&(S.own[p.id]>0)&&(()=>{const f=favs().includes(p.id);const many=S.own[p.id]>1;return!f&&(many||sealedP(p))&&(many||myShooters().length>5)})();if(!w){o.st='gone';o.end=now;ch=true}}});
+ if(avail()&&!INV&&!$('#match')&&!$('#lobby')&&!$('#chg')&&!$('.modal')&&!$('.mx-root')){const o=offers().find(x=>x.st=='open'&&now>=(x.mAt||0));
+  if(o){const r=findRival(o);if(r){o.mAt=now+(CD.demoMatch[0]+Math.random()*(CD.demoMatch[1]-CD.demoMatch[0]))*1000;invite(o,r)}else o.mAt=now+60e3}}
+ S.cdOff=offers().filter(o=>o.st=='open'||now-(o.end||0)<3*864e5).slice(-12);
  if(ch){save();badge();if($('#cdpage'))page()}}
-function badge(){const n=offers().filter(o=>o.st=='match').length,op=offers().filter(o=>o.st=='open').length;const b=$('#cduel');if(!b)return;
- let x=b.querySelector('.cdbadge');if(n){if(!x){x=document.createElement('span');x.className='cdbadge';b.appendChild(x)}x.textContent=n+(n==1?' duelo listo':' duelos listos')}else if(x)x.remove();
- const st=$('#cdst');if(st)st.textContent=n?'¡Tienes rival! Juega antes de que caduque':op?`${op} oferta${op>1?'s':''} abierta${op>1?'s':''} · buscando rival…`:'Juégate un cromo y gana un país que te falta'}
-
+function invite(o,r){INV=o;const th=BY[r.their],me=BY[o.mine];notify('¡Rival conectado!',`${r.name} se juega a ${th.ap} ${flagP(th)}. Tienes ${CD.inviteS} s para aceptar.`);
+ const m=modal(`<div class="k" style="color:#8fe0ae">⚔️ RIVAL CONECTADO · EN DIRECTO</div><h3>${esc(r.name)} quiere jugar ya</h3>
+  <div class="row" style="gap:10px;margin:8px 0;align-items:center"><div style="flex:1;text-align:center"><div class="small" style="color:#ff9e8f;font-weight:800">TE JUEGAS</div><div style="width:min(110px,30vw);margin:4px auto">${cardImg(me)}</div></div><div style="font:900 22px system-ui;color:var(--gold2)">VS</div><div style="flex:1;text-align:center"><div class="small" style="color:#8fe0ae;font-weight:800">PUEDES GANAR</div><div style="width:min(110px,30vw);margin:4px auto">${cardImg(th)}</div><div class="small">${flagP(th)} <b>país nuevo</b></div></div></div>
+  <div class="cdbar"><i id="cdt"></i></div><div class="small muted" id="cds" style="margin-top:4px">${CD.inviteS} s para aceptar · si no, no pasa nada</div>
+  <button class="btn big" id="acc" style="margin-top:10px">⚔️ ACEPTAR Y JUGAR</button><button class="btn g" id="no" style="margin-top:8px">Ahora no</button>`);
+ const t0=Date.now();const iv=setInterval(()=>{const r2=CD.inviteS-(Date.now()-t0)/1000;const b=m.querySelector('#cdt'),c=m.querySelector('#cds');if(!document.body.contains(m)){clearInterval(iv);INV=null;return}if(b)b.style.width=Math.max(0,r2/CD.inviteS*100)+'%';if(c)c.textContent=Math.ceil(Math.max(0,r2))+' s para aceptar · si no, no pasa nada';if(r2<=0){clearInterval(iv);m.remove();INV=null;toast('Invitación caducada. Tu oferta sigue en el tablón.')}},250);
+ m.querySelector('#no').onclick=()=>{clearInterval(iv);m.remove();INV=null;toast('Sin problema. Tu oferta sigue en el tablón.')};
+ m.querySelector('#acc').onclick=()=>{clearInterval(iv);m.remove();INV=null;o.rv=r;play(o)}}
+function badge(){const op=offers().filter(o=>o.st=='open').length;const b=$('#cduel');if(!b)return;const H=hourState();
+ let x=b.querySelector('.cdbadge');if(H.live){if(!x){x=document.createElement('span');x.className='cdbadge';b.appendChild(x)}x.textContent='🔴 LA HORA';}else if(x)x.remove();
+ const st=$('#cdst');if(st)st.textContent=op?(avail()?`${op} oferta${op>1?'s':''} en el tablón · buscando rival conectado…`:`${op} oferta${op>1?'s':''} en el tablón · activa «Estoy disponible»`):'Como las canicas de toda la vida, pero a penaltis'}
 /* ---------- pantalla ---------- */
 const step=(n,ic,t,d)=>`<div style="display:flex;gap:12px;align-items:flex-start;margin-top:10px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:var(--gold2);color:#2a160d;font:900 17px system-ui;display:flex;align-items:center;justify-content:center">${n}</div><div><b style="font-size:16px">${ic} ${t}</b><div class="small" style="margin-top:2px;line-height:1.4">${d}</div></div></div>`;
 const mini=(p,tag)=>`<button class="pc" data-cd="${p.id}">${cardImg(p)}${tag||''}<span style="font-size:11px">${esc(p.ap)}</span></button>`;
 const thumb=(p,w)=>`<div style="width:${w||74}px;flex:0 0 ${w||74}px">${cardImg(p)}</div>`;
 
-function offerCard(o){const me=BY[o.mine],now=Date.now();
- if(o.st=='open')return`<div class="card cdo" style="background:#1c1210;display:flex;gap:10px;align-items:center">${thumb(me)}<div style="flex:1"><b>${esc(me.ap)}</b> en la mesa<div class="small" style="margin-top:2px">Buscas: ${FILN(o.fil)}</div><div class="small muted" style="margin-top:4px"><span class="cdspin"></span> Buscando rival compatible… · caduca en ${left(o.exp-now)}</div><button class="btn g" data-cancel="${o.id}" style="margin-top:6px;padding:6px;font-size:12px">Retirar oferta</button></div></div>`;
- if(o.st=='match'){const th=BY[o.rv.their];return`<div class="card cdo" style="background:#22140f;border-color:#8fe0ae"><div style="display:flex;justify-content:space-between"><b style="color:#8fe0ae">¡RIVAL ENCONTRADO!</b><span class="small muted">juega en ${left(o.pExp-now)}</span></div>
-  <div class="row" style="gap:8px;margin-top:8px;align-items:center"><div style="flex:1;text-align:center"><div class="small" style="color:#ff9e8f;font-weight:800">TE JUEGAS</div><div style="width:80px;margin:4px auto">${cardImg(me)}</div><div class="small">a ${esc(o.rv.name)} le falta ${flagP(me)}</div></div><div style="font:900 20px system-ui;color:var(--gold2)">VS</div>
-  <div style="flex:1;text-align:center"><div class="small" style="color:#8fe0ae;font-weight:800">PUEDES GANAR</div><div style="width:80px;margin:4px auto">${cardImg(th)}</div><div class="small">${flagP(th)} <b>país nuevo</b></div></div></div>
-  <button class="btn big" data-play="${o.id}" style="margin-top:8px">⚔️ JUGAR CONTRA ${esc(o.rv.name.toUpperCase())}</button></div>`}
+function offerCard(o){const me=BY[o.mine];
+ if(o.st=='open')return`<div class="card cdo" style="background:#1c1210;display:flex;gap:10px;align-items:center">${thumb(me)}<div style="flex:1"><b>${esc(me.ap)}</b> en la mesa<div class="small" style="margin-top:2px">Buscas: ${FILN(o.fil)}</div><div class="small muted" style="margin-top:4px">${avail()?'<span class="cdspin"></span> Buscando rival conectado…':'⏸ En el tablón. Activa «Estoy disponible» para jugar.'}</div><button class="btn g" data-cancel="${o.id}" style="margin-top:6px;padding:6px;font-size:12px">Retirar oferta</button></div></div>`;
  const won=o.st=='done'&&o.win,p=o.rv?BY[won?o.rv.their:o.mine]:me;
- return`<div class="card cdo" style="opacity:.75;display:flex;gap:10px;align-items:center">${thumb(p,52)}<div class="small">${o.st=='exp'?`⌛ Caducada · ${esc(me.ap)} sigue en tu club`:won?`🏆 Ganaste a ${esc(o.rv.name)} · fichaje de ${esc(p.ap)} (prueba)`:`💔 Perdiste contra ${esc(o.rv.name)} · el sello de ${flagP(me)} se queda`}</div></div>`}
+ return`<div class="card cdo" style="opacity:.75;display:flex;gap:10px;align-items:center">${thumb(p,52)}<div class="small">${o.st=='gone'?`Oferta retirada: ${esc(me.ap)} ya no se puede jugar`:won?`🏆 Ganaste a ${esc(o.rv.name)} · fichaje de ${esc(p.ap)} (prueba)`:`💔 Perdiste contra ${esc(o.rv.name)} · el sello de ${flagP(me)} se queda`}</div></div>`}
 
 function page(){NAV='compNav';const W=wk(),mine=stakes(),all=myShooters(),L=offers();if(!SEL||!mine.find(p=>p.id==SEL))SEL=mine[0]?mine[0].id:null;
- const act=L.filter(o=>o.st=='open'||o.st=='match'),old=L.filter(o=>o.st=='exp'||o.st=='done').slice(-4).reverse(),nOpen=act.length;
+ const act=L.filter(o=>o.st=='open'),old=L.filter(o=>o.st=='gone'||o.st=='done').slice(-4).reverse(),nOpen=act.length,H=hourState();
  paint(`<div id="cdpage"></div><div class="card" style="text-align:center;border-color:#d9b26a"><div style="font:900 30px Georgia,serif;color:var(--gold2);letter-spacing:.04em">⚔️ CROMODUELO</div><div style="font:italic 700 18px Georgia,serif;margin-top:2px">Como las canicas de toda la vida, pero a penaltis.</div>
   <div class="small" style="margin-top:8px;line-height:1.5;text-align:left;background:#22140f;border-radius:10px;padding:8px 10px">🔵 ¿Te acuerdas de las <b>canicas</b>, los <b>tazos</b> o los <b>cromos</b> del patio? Te jugabas uno tuyo y, si ganabas, te quedabas uno del otro. <b>Esto es lo mismo</b>: te juegas un cromo, chutas mejor que tu rival y <b>te quedas con el suyo</b>. Y siempre es de un país que te falta.</div>
   <div class="small" style="margin-top:8px;background:#3a2414;border-radius:8px;padding:6px 8px;color:#f0d9a8"><b>VERSIÓN DE PRUEBA</b> · los rivales son simulados y todavía <b>no se gana ni se pierde ningún cromo</b>.</div></div>
- ${act.length?`<div class="k" style="margin:14px 2px 6px">TUS CROMODUELOS</div>${act.map(offerCard).join('')}`:''}
+ <div class="card cdhour ${H.live?'on':''}"><div class="small" style="letter-spacing:.18em;font-weight:800;color:${H.live?'#ff8a7a':'#cdb98f'}">${H.live?'🔴 ':''}TODOS LOS DÍAS · 21:30–23:00</div><div style="font:900 21px Georgia,serif;color:var(--gold2);margin-top:2px">LA HORA DEL CROMODUELO</div><div class="small" style="margin-top:4px;line-height:1.45">Los rivales están llegando. Los cromos están sobre la mesa.<br><b>Gana. Ficha. Conquista.</b></div><div class="small muted" style="margin-top:4px">${H.live?'Es ahora: es cuando más rivales hay conectados.':'Próxima: '+H.txt+'. Es cuando más rivales hay conectados.'}</div></div>
+ <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>${avail()?'🟢 Estás disponible':'⚪ No disponible'}</b><div class="small muted" style="margin-top:2px">${avail()?'Te buscamos rival en directo mientras usas MANITA. Te avisamos y tienes '+CD.inviteS+' s para aceptar.':'Actívalo cuando te apetezca jugar. Nadie te penaliza por no estar.'}</div></div><button class="btn ${avail()?'g':''}" id="av" style="width:auto;padding:10px 14px">${avail()?'Pausar':'Estoy disponible'}</button></div>
+ ${act.length?`<div class="k" style="margin:14px 2px 6px">TUS OFERTAS EN EL TABLÓN</div>${act.map(offerCard).join('')}`:''}
  <div class="card"><div class="k">CÓMO FUNCIONA</div>
-  ${step(1,'🃏','Pones un cromo en la mesa','Un <b>repetido</b> o uno de un país que <b>ya tienes sellado</b>. Tu oferta dura '+CD.offerH+' h.')}
-  ${step(2,'🔔','Te avisamos cuando haya rival','Alguien a quien <b>le falta tu cromo</b> y que se juega <b>uno que te falta a ti</b>.')}
-  ${step(3,'⚽','Jugáis una tanda','Con tus 5 lanzadores y tu portero. <b>Los cromos de la mesa no tiran</b>: tus mejores lanzadores son tu arma.')}
+  ${step(1,'🃏','Pones un cromo en la mesa','Un <b>repetido</b> o uno de un país que <b>ya tienes sellado</b>. Se queda en el tablón hasta que lo retires.')}
+  ${step(2,'🔔','Te avisamos cuando haya rival conectado','Alguien a quien <b>le falta tu cromo</b> y que se juega <b>uno que te falta a ti</b>. Aceptas y jugáis <b>en directo</b>, en ese momento.')}
+  ${step(3,'⚽','Jugáis una tanda en directo','Con tus 5 lanzadores y tu portero. <b>Los cromos de la mesa no tiran</b>: son el premio. Si se te corta la conexión, tienes '+CD.reconS+' s para volver.')}
   ${step(4,'🏆','El que gana se queda el cromo del otro','Si pierdes, el cromo se va, pero <b>el sello del país se queda para siempre</b>.')}
   <div class="small" style="margin-top:12px;background:#1b2a20;border-radius:10px;padding:8px 10px;line-height:1.45">🎯 <b>A tiro fijo.</b> En el intercambio de Roberto te puede salir otro repetido. Aquí el cromo que puedes ganar <b>siempre es de un país que te falta</b>.</div></div>
  <div class="card"><div class="k">ABRIR UNA OFERTA · ¿QUÉ CROMO PONES EN LA MESA?</div>
@@ -72,7 +80,7 @@ function page(){NAV='compNav';const W=wk(),mine=stakes(),all=myShooters(),L=offe
    :'<div class="small" style="margin-top:8px"><b>Todavía no tienes ninguno.</b> Consigue repetidos en la Tienda o marca goles para sellar países.</div>'}
   <div class="small" style="margin-top:10px">¿Qué país quieres ganar?</div>
   <div class="row chips" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[['all','🌐 Cualquiera nuevo'],...CORD.map(k=>[k,CF[k]+' '+CN[k]])].map(([k,t])=>`<button class="btn ${FIL==k?'':'g'}" data-fil="${k}" style="width:auto;padding:7px 11px;font-size:13px">${t}</button>`).join('')}</div>
-  <button class="btn big" id="open" style="margin-top:10px" ${SEL&&nOpen<CD.maxOpen?'':'disabled'}>🃏 ABRIR OFERTA (${CD.offerH} h)</button>
+  <button class="btn big" id="open" style="margin-top:10px" ${SEL&&nOpen<CD.maxOpen?'':'disabled'}>🃏 PONER EN EL TABLÓN</button>
   <div class="small muted" style="margin-top:6px">${nOpen>=CD.maxOpen?`Máximo ${CD.maxOpen} ofertas a la vez. `:''}Fichajes esta semana: ${W.n} de ${CD.max}. ${S.col.length<CD.novato?`En la versión final se desbloquea con ${CD.novato} cromos (tienes ${S.col.length}).`:''}</div>
   ${window.Notification&&Notification.permission=='default'?'<button class="btn g" id="ntf" style="margin-top:8px;font-size:13px">🔔 Avisarme cuando encuentre rival</button>':''}
   <button class="btn g" id="prot" style="margin-top:8px;font-size:13px">${PROT?'▲ Ocultar':'🔒 Proteger cromos favoritos'}</button>
@@ -84,10 +92,10 @@ function page(){NAV='compNav';const W=wk(),mine=stakes(),all=myShooters(),L=offe
  document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const id=+b.dataset.pr;const f=favs(),i=f.indexOf(id);if(i>=0)f.splice(i,1);else f.push(id);save();page()});
  document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{const o=offers().find(x=>x.id==b.dataset.cancel);if(o){S.cdOff=offers().filter(x=>x!==o);save();toast('Oferta retirada');page()}});
  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>pre(offers().find(x=>x.id==b.dataset.play)));
- $('#prot').onclick=()=>{PROT=!PROT;page()};
+ $('#prot').onclick=()=>{PROT=!PROT;page()};$('#av').onclick=()=>{S.cdAvail=!S.cdAvail;save();if(S.cdAvail)offers().forEach(o=>{if(o.st=='open')o.mAt=Date.now()+(CD.demoMatch[0]+Math.random()*(CD.demoMatch[1]-CD.demoMatch[0]))*1000});save();page()};
  const nb=$('#ntf');if(nb)nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}page()};
- $('#open').onclick=()=>{if(!SEL)return;const now=Date.now(),[a,b]=CD.demoMatch;offers().push({id:'o'+now,mine:SEL,fil:FIL,t:now,exp:now+CD.offerH*36e5,mAt:now+(a+Math.random()*(b-a))*1000,st:'open'});save();
-  const m=modal(`<div class="k">OFERTA ABIERTA</div><div style="width:110px;margin:8px auto">${cardImg(BY[SEL])}</div><h3>${esc(BY[SEL].ap)} está en la mesa</h3><p class="small">Buscando a alguien a quien le falte ${flagP(BY[SEL])} y que se juegue ${FILN(FIL)}. <b>Te avisaremos</b> en cuanto haya rival. La oferta caduca en ${CD.offerH} h.</p><p class="small muted">Versión de prueba: el rival aparecerá en menos de un minuto.</p><button class="btn" id="ok">Entendido</button>`);
+ $('#open').onclick=()=>{if(!SEL)return;const now=Date.now(),[a,b]=CD.demoMatch;offers().push({id:'o'+now,mine:SEL,fil:FIL,t:now,mAt:now+(a+Math.random()*(b-a))*1000,st:'open'});save();
+  const m=modal(`<div class="k">OFERTA ABIERTA</div><div style="width:110px;margin:8px auto">${cardImg(BY[SEL])}</div><h3>${esc(BY[SEL].ap)} está en la mesa</h3><p class="small">Buscamos a alguien a quien le falte ${flagP(BY[SEL])} y que se juegue ${FILN(FIL)}. Se queda en el tablón hasta que lo retires. ${avail()?'<b>Estás disponible:</b> te avisaremos en cuanto haya un rival conectado.':'Pulsa <b>«Estoy disponible»</b> cuando quieras jugar.'}</p><p class="small muted">Versión de prueba: el rival aparecerá en menos de un minuto si estás disponible.</p><button class="btn" id="ok">Entendido</button>`);
   m.querySelector('#ok').onclick=()=>{m.remove();page()}};
  badge()}
 
@@ -122,6 +130,7 @@ const _home=home;window.home=home=function(){_home();badge()};
 window.cromoduelo=page;page.result=result;page.tick=tickOffers;
 if(!TMR)TMR=setInterval(()=>{try{tickOffers()}catch(e){}},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{tickOffers()}catch(e){}});
 const st=document.createElement('style');st.textContent=`.cdlock{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:3;background:#b3402a;color:#fff;font:800 9px system-ui;border-radius:99px;padding:2px 6px;white-space:nowrap}
+.cdbar{height:6px;background:#3a2414;border-radius:9px;overflow:hidden;margin-top:6px}.cdbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2f8f58,#ffc542);transition:width .25s linear}.cdhour{text-align:center;background:linear-gradient(180deg,#2a1410,#1a0f0c)}.cdhour.on{border-color:#ff8a7a;box-shadow:0 0 18px rgba(255,90,70,.25)}
 .cdspin{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid #e7c27a;border-right-color:transparent;animation:cdsp 1s linear infinite;vertical-align:-1px}@keyframes cdsp{to{transform:rotate(360deg)}}
 .cdres .cdcard{animation:cdin .7s cubic-bezier(.2,1.4,.4,1)}.cdres.l .cdcard{filter:grayscale(.6);animation:cdout 1.2s ease forwards}
 @keyframes cdin{from{transform:scale(.3) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}@keyframes cdout{0%{transform:none}60%{transform:translateX(0) rotate(0)}100%{transform:translateX(18%) rotate(6deg);opacity:.55}}`;document.head.appendChild(st);
