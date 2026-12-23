@@ -1,0 +1,64 @@
+# MANITA — Documento de diseño
+
+**Un gol, un país. Conquista el mundo a penaltis.**
+Última actualización: 23-12-2026 (acordado por David, ChatGPT y Claude).
+
+## 1. Núcleo del juego
+1. Abres sobres y consigues futbolistas (uno por país; 198 en la colección original).
+2. Juegas tandas de penaltis: cada gol de un futbolista sella su país en el pasaporte (cada parada, el de tu portero). Los sellos son para siempre.
+3. Te juegas repetidos o cromos de países ya sellados en el **Cromoduelo** y ganas los futbolistas que te faltan.
+4. Completas el pasaporte mundial y desbloqueas la historia de cada futbolista.
+
+Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Entrenamiento** (tanda contra la máquina y entrenar a un futbolista). Ligas, copas, KO y Élite quedan aplazadas.
+
+## 2. Lanzamiento
+- Eliges dirección. Cuenta atrás 3·2·1 dentro del botón y aparece «¡CHUTA!» («MANTÉN» en Canguro). Se oyen los pasos de la carrera. Una única pasada del minijuego.
+- Cinco técnicas por continente: Ruleta (Europa), Lazo (América), Tam-Tam (África), Katana (Asia), Canguro (Oceanía).
+- Resultado: rojo = fuera; dorado = gol; verde = parada solo si el portero elige el mismo lado.
+- Ciclo de porteros 1+1. Desfavorable: la línea va un 60 % más rápida y la zona verde se reduce a menos de la mitad. Favorable: un 10 % más lenta y zonas un 15–20 % mayores.
+- Medias y atributos (PRE, TEM, CON en lanzadores; PAR, FRE, SUF en porteros) son notas comparativas: no añaden dificultad. El paradón (PAR) está propuesto, no activo.
+
+## 3. Cromoduelo (en directo)
+- «Como las canicas de toda la vida, pero a penaltis.»
+- Pones un cromo en la mesa: un repetido o uno de un país ya sellado. Nunca porteros, protegidos 🔒, el único ejemplar de un país sin sellar, ni si te deja con menos de 5 lanzadores.
+- Tablón permanente: la oferta sigue hasta que la retiras o el cromo deja de poder jugarse.
+- Emparejamiento: a él le falta tu cromo y a ti el suyo. Siempre ganas un país nuevo («a tiro fijo»).
+- «Estoy disponible» voluntario. Búsqueda en segundo plano. Invitación de 60 s. Sin penalización por no estar o por rechazar.
+- **Los cromos de la mesa no tiran**: son el premio. Se compite con los 5 lanzadores y el portero.
+- El ganador se queda el cromo del otro. El perdedor nunca pierde el sello.
+- Margen de reconexión de 60 s antes de dar el duelo por perdido.
+- La Hora del Cromoduelo: todos los días, de 21:30 a 23:00. Sin doble de fichas por ahora.
+- Límite inicial: 3 fichajes por semana.
+- **Transferencias reales desactivadas hasta tener servidor** (identidad, inventario, resultados, desconexiones, antitrampas y duelos pactados).
+
+## 4. Economía (calibrada para 198 futbolistas)
+- Jugador habitual: álbum completo en unas 10–11 semanas. Ocasional: unos 6 meses. Intensivo: unas 6 semanas.
+- +60 fichas con la primera tanda del día. Contra la máquina, fichas completas en 3 tandas al día y luego el 15 %. Contra amigos, +30 %.
+- Sobre básico 130 fichas, país nuevo garantizado 300. Retos diarios un 20 % menos generosos.
+
+## 5. Historias
+- Cada futbolista tendrá su historia: unas 250–300 palabras con título, frase gancho visible antes de sellar, 3 partes cortas con subtítulo y una frase final.
+- Se desbloquea para siempre al sellar su país. Sigue desbloqueada aunque el cromo se pierda en un Cromoduelo.
+- Proceso: ChatGPT escribe en tandas de 10, Claude revisa la coherencia con la bio, el apodo y las frases existentes, y David da el visto bueno.
+- Ya hay avisos en la app (ficha, pasaporte, reglamento y final de tanda). No hay ninguna historia escrita todavía.
+
+## 6. Monetización
+- No se venden sobres con dinero real (riesgo de pagar para ganar y riesgo legal, al poder disputarse los cromos).
+- Futuro: cromos dorados u holográficos con las mismas estadísticas, pase de temporada cosmético, anuncios voluntarios fuera de las tandas, club sin anuncios, patrocinadores locales y merchandising.
+- Prioridad: que 100 personas jueguen cada semana antes de monetizar.
+
+## 7. Plan de expansión futura (NO implementar todavía)
+- **Álbum único y permanente** que crece. Nunca se borra nada de un usuario.
+- **Generaciones:** cada cromo lleva su año («Generación 2027»). Unos 12–15 futbolistas nuevos cada trimestre, sobre un 25 % de renovación al año. Las generaciones antiguas siguen disponibles.
+- **Sellos por generación:** un nuevo futbolista de un país ya sellado da un segundo sello con su año (Vaticano 2027, Vaticano 2028…).
+- **Museo con dos progresos:** países conquistados (198/198), un logro permanente que nunca se anula, y futbolistas descubiertos (p. ej., 223/250).
+- **Sin subir las medias** de las generaciones nuevas.
+- **Completar el álbum:** trofeo de conquistador, fecha grabada, escudo conmemorativo y celebración. Más adelante, competiciones especiales para quien ya lo ha completado.
+- Lema reservado para la segunda generación: «El mundo se conquista. Las leyendas permanecen.»
+
+## 8. Prioridades actuales
+1. Los 198 futbolistas originales.
+2. Pulir los cinco minijuegos.
+3. Servidor.
+4. Cromoduelo en directo real.
+5. Biografías.
