@@ -18,7 +18,7 @@ const cleanBanner=t=>{t=String(t||'').replace(/[<>"'`]/g,'').replace(/\s+/g,' ')
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const mkSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const clone=o=>JSON.parse(JSON.stringify(o));
-const fresh=(code,role)=>({code,role,opp:null,n:0,club:S.club||'Mi club',banner:(S.std&&S.std.banner)||'',seals:Object.keys(S.sellos).length,at:Date.now(),pref:'r',lc:null,lr:null,c:{},r:{},msg:null,rv:0,left:0,done:0});
+const fresh=(code,role)=>({code,role,opp:null,n:0,club:S.club||'Mi club',banner:(S.std&&S.std.banner)||'',seals:Object.keys(S.sellos).length,at:Date.now(),pref:'r',lc:null,lr:null,cc:null,cr:null,c:{},r:{},msg:null,rv:0,left:0,done:0});
 
 /* ---------- conexión directa entre móviles (PeerJS, sin cuentas) ----------
    El servicio público de PeerJS solo presenta a los dos móviles; las jugadas
@@ -97,7 +97,7 @@ function friendMenu(){ac();
 async function roomResume(){const me=NET.me;if(!me||!me.code)return;hbStart();toast('Reconectando…');
  try{if(me.role=='h'){await hostOpen(me.code,15)}else{await guestConnect()}}catch(e){toast('No se pudo reconectar todavía. Prueba otra vez en unos segundos.');return}
  if(me.role=='h'&&me.opp)await Promise.race([waitOpp(()=>true),wait(30000)]);
- if(me.lr&&NET.opp&&NET.opp.lr&&!me.done)return onlineMatch(true);lobby()}
+ if(me.lr&&NET.opp&&NET.opp.lr&&!me.done)return(me.cr&&NET.opp.cr)?onlineMatch(true):changePhase();lobby()}
 
 /* ---------- sala de espera / alineación ---------- */
 function lobby(){$('#lobby')&&$('#lobby').remove();hbStart();const ov=document.createElement('div');ov.id='lobby';ov.className='lobby';document.body.appendChild(ov);
@@ -138,7 +138,42 @@ let started=false;
 async function startIfReady(){if(started||$('#match'))return;const o=NET.opp,me=NET.me;if(!o||!o.lr||!me.lr||o.n!==me.n)return;
  const ok=await sha('L|'+me.code+'|'+o.n+'|'+JSON.stringify([o.lr.sh,o.lr.gk])+'|'+o.lr.s)===o.lc&&validLine(o.lr);
  if(!ok){modal(`<h3>Alineación no válida</h3><p>La convocatoria del rival no coincide con la que confirmó. Partido anulado.</p><button class="btn" onclick="this.closest('.modal').remove()">Vale</button>`);return roomLeave()}
- started=true;$('#lobby')&&$('#lobby').remove();await onlineMatch(false);started=false}
+ started=true;$('#lobby')&&$('#lobby').remove();await changePhase();started=false}
+/* ---------- ventana de cambios: 1 cambio cada uno, a la vez y en secreto ---------- */
+function finalLine(d){const L={sh:d.lr.sh.slice(),gk:d.lr.gk};const ch=d.cr&&d.cr.ch;if(ch){if(ch.o==L.gk)L.gk=ch.i;else L.sh=L.sh.map(x=>x==ch.o?ch.i:x)}return L}
+function validChange(L,ch){if(ch==null)return true;if(!ch||!BY[ch.o]||!BY[ch.i])return false;const inL=[...L.sh,L.gk];if(!inL.includes(ch.o)||inL.includes(ch.i))return false;return ch.o==L.gk?BY[ch.i].pos=='POR':BY[ch.i].pos!='POR'}
+async function changePhase(){const me=NET.me,n=me.n,K='C'+me.code+n;$('#chg')&&$('#chg').remove();
+ const ov=document.createElement('div');ov.id='chg';ov.className='lobby';document.body.appendChild(ov);
+ const myL={sh:me.lr.sh.slice(),gk:me.lr.gk},o=NET.opp,opL={sh:o.lr.sh.slice(),gk:o.lr.gk};let ch=null,sent=!!me.cc;
+ const fin=async()=>{if(sent)return;sent=true;clearInterval(tm);const sec={ch,s:mkSalt()};S.sec=S.sec||{};S.sec[K]=sec;save();await cloudSave(true);me.cc=await sha('C|'+me.code+'|'+n+'|'+JSON.stringify(sec.ch)+'|'+sec.s);await netSave();draw()};
+ const draw=()=>{if(!document.body.contains(ov))return;const L=ch?(ch.o==myL.gk?{sh:myL.sh,gk:ch.i}:{sh:myL.sh.map(x=>x==ch.o?ch.i:x),gk:myL.gk}):myL;const oG=BY[opL.gk],mG=BY[L.gk];
+  ov.innerHTML=`<div class="wrap" style="padding-top:max(14px,env(safe-area-inset-top))"><div class="k">VENTANA DE CAMBIOS</div><h3 style="margin:4px 0">Ya veis las dos alineaciones</h3>
+  <div class="small" style="background:#1b2a20;border-radius:10px;padding:8px 10px">📋 Cada uno puede hacer <b>1 cambio</b> (un lanzador o el portero) a la vez y en secreto. El rival no verá el tuyo hasta que los dos confirméis.</div>
+  <div class="card"><div class="k">SU PORTERO</div><div class="who"><img src="${oG.face||oG.card}" alt=""><div><b>${esc(oG.ap)}</b><div class="muted small">${gkLine(oG)}</div></div></div>
+   <div class="k" style="margin-top:8px">SUS LANZADORES CONTRA TU PORTERO</div><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:5px">${opL.sh.map(id=>`<div class="pc">${cardImg(BY[id])}<span class="fm">${FAM[cont(BY[id])].ic}</span><span style="font-size:10px">${ARW(vsGK(cont(mG),cont(BY[id])))}</span></div>`).join('')}</div></div>
+  <div class="card"><div class="k">TUS LANZADORES CONTRA SU PORTERO ${sent?'· 🔒':ch?'· cambio elegido ✓':'· toca uno para cambiarlo'}</div><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:5px">${L.sh.map(id=>`<button class="pc" data-s="${id}" ${sent||ch?'disabled':''}>${cardImg(BY[id])}<span class="fm">${FAM[cont(BY[id])].ic}</span><span style="font-size:10px">${ARW(vsGK(cont(oG),cont(BY[id])))}</span></button>`).join('')}</div>
+   <div class="who" style="margin-top:8px"><img src="${mG.face||mG.card}" alt=""><div><b>Tu portero: ${esc(mG.ap)}</b><div class="muted small">${gkLine(mG)}</div></div></div>
+   ${sent||ch?'':'<button class="btn g" id="cg" style="margin-top:8px">🧤 Cambiar el portero</button>'}</div>
+  ${sent?`<button class="btn big" disabled><span class="spin"></span> ${NET.opp&&NET.opp.cc?'Destapando cambios…':'Esperando el cambio del rival…'}</button>`:`<button class="btn big" id="ok">${ch?'✅ CONFIRMAR CAMBIO':'✅ SIN CAMBIOS, A JUGAR'}</button>${ch?'<button class="btn g" id="un" style="margin-top:8px">Deshacer cambio</button>':''}`}
+  <div class="timer" id="tmr"><i></i><span></span></div></div>`;
+  const ok=ov.querySelector('#ok');if(ok)ok.onclick=fin;const un=ov.querySelector('#un');if(un)un.onclick=()=>{ch=null;draw()};
+  const cg=ov.querySelector('#cg');if(cg)cg.onclick=()=>{const pool=ownP().filter(p=>p.pos=='POR'&&p.id!=myL.gk);if(!pool.length)return toast('No tienes más porteros');pickFrom(pool,true,id=>{ch={o:myL.gk,i:id};draw()})};
+  ov.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const out=+b.dataset.s;const pool=ownP().filter(p=>p.pos!='POR'&&!myL.sh.includes(p.id));if(!pool.length)return toast('No tienes más lanzadores');pickFrom(pool,false,id=>{ch={o:out,i:id};draw()},oG)});
+  tk()};
+ const end=performance.now()+25000;const tk=()=>{const t=ov.querySelector('#tmr');if(!t)return;const left=Math.max(0,Math.ceil((end-performance.now())/1000));t.style.display=sent?'none':'';t.querySelector('i').style.width=Math.max(0,(end-performance.now())/250)+'%';t.querySelector('span').textContent=`${left} s · si no confirmas, se juega con lo elegido`;if(left<=0&&!sent)fin()};
+ const tm=setInterval(tk,250);NET.view=draw;draw();
+ if(!me.cc)await new Promise(r=>{const w=setInterval(()=>{if(me.cc){clearInterval(w);r()}},200)});
+ await waitOpp(x=>x.n===n&&!!x.cc);
+ if(!me.cr){const sec=(S.sec||{})[K];if(!sec){ov.remove();modal(`<h3>No se puede continuar</h3><p>Este móvil no tiene guardado tu cambio secreto. Partido anulado.</p><button class="btn" onclick="this.closest('.modal').remove()">Vale</button>`);return roomLeave()}me.cr=sec;await netSave()}
+ await waitOpp(x=>x.n===n&&!!x.cr);const R=NET.opp.cr;
+ const okH=await sha('C|'+me.code+'|'+n+'|'+JSON.stringify(R.ch)+'|'+R.s)===NET.opp.cc&&validChange({sh:NET.opp.lr.sh,gk:NET.opp.lr.gk},R.ch);
+ clearInterval(tm);ov.remove();
+ if(!okH){modal(`<h3>Cambio no válido</h3><p>El cambio revelado por el rival no coincide con el que selló. Partido anulado.</p><button class="btn" onclick="this.closest('.modal').remove()">Vale</button>`);return roomLeave()}
+ if(R.ch){const m=modal(`<div class="k">EL RIVAL HA HECHO UN CAMBIO</div><h3>Sale ${esc(BY[R.ch.o].ap)} · entra ${esc(BY[R.ch.i].ap)}</h3><p class="small">${BY[R.ch.i].pos=='POR'?gkLine(BY[R.ch.i]):FAM[cont(BY[R.ch.i])].ic+' '+FAM[cont(BY[R.ch.i])].n+' de '+CN[cont(BY[R.ch.i])]}</p><button class="btn" id="go">A jugar</button>`);await new Promise(r=>m.querySelector('#go').onclick=()=>{m.remove();r()})}
+ else toast('El rival no ha hecho cambios');
+ await onlineMatch(false)}
+function pickFrom(pool,isG,cb,oG){const m=modal(`<h3>${isG?'¿Qué portero entra?':'¿Quién entra?'}</h3><div class="grid">${pool.map(p=>`<button class="pc" data-in="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">${isG?'🧤':FAM[cont(p)].ic}</span>${!isG&&oG?`<span style="font-size:10px">${ARW(vsGK(cont(oG),cont(p)))}</span>`:''}</button>`).join('')}</div><button class="btn g" id="n" style="margin-top:8px">Cancelar</button>`);
+ m.querySelector('#n').onclick=()=>m.remove();m.querySelectorAll('[data-in]').forEach(x=>x.onclick=()=>{m.remove();cb(+x.dataset.in)})}
 function validLine(L){return L&&Array.isArray(L.sh)&&L.sh.length==5&&new Set(L.sh).size==5&&L.sh.every(id=>BY[id]&&BY[id].pos!='POR')&&BY[L.gk]&&BY[L.gk].pos=='POR'}
 
 /* ---------- burbuja de mensajes del rival ---------- */
@@ -155,7 +190,7 @@ function boo(){const c=ac();if(!c||S.mute)return;const t=c.currentTime;for(let k
 
 /* ---------- partido online ---------- */
 async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
- const oppSh=o0.lr.sh.map(id=>BY[id]),oppGK=BY[o0.lr.gk],mySh=me.lr.sh.map(id=>BY[id]),myGK=BY[me.lr.gk];
+ const FO=finalLine(o0),FM=finalLine(me);const oppSh=FO.sh.map(id=>BY[id]),oppGK=BY[FO.gk],mySh=FM.sh.map(id=>BY[id]),myGK=BY[FM.gk];
  const home=iAmHome(),hostBanner=cleanBanner((home?me:o0).banner);
  const ov=document.createElement('div');ov.id='match';document.body.appendChild(ov);
  const A={res:[]},B={res:[]};const tally=a=>a.filter(x=>x=='gol').length;const st={gold:0,saves:0,goals:0,shots:0,newSeals:[]};
@@ -200,7 +235,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
   if(!NET.me.c[i]){
    if(iShoot){if(!home)boo();
     pn.innerHTML=`<div class="who"><img src="${shP.face||shP.card}" alt=""><div><b>Tira ${esc(shP.ap)}</b><div class="muted">${FAM[cfg(shP).fam].ic} ${FAM[cfg(shP).fam].n} · contra ${esc(oppGK.ap)} (${{fuerte:'▼ te complica',debil:'▲ te favorece',neutro:'= neutro'}[vsGK(cont(oppGK),cont(shP))]})</div></div></div><div class="k" style="text-align:center">1 · ¿DÓNDE TIRAS? (en secreto)</div>`;
-    const sd=await dirPick(20000,'tiras');pn.innerHTML=`<div class="who"><img src="${shP.face||shP.card}" alt=""><div><b>${esc(shP.ap)}</b><div class="muted">Tiras a la ${['izquierda','centro','derecha'][sd]} · dirección bloqueada 🔒</div></div></div><div id="mg"></div>`;
+    const sd=await dirPick(20000,'tiras');pn.innerHTML=`<div class="who"><img src="${shP.face||shP.card}" alt=""><div><b>${esc(shP.ap)}</b><div class="muted">Tiras ${['a la izquierda','al centro','a la derecha'][sd]} · dirección bloqueada 🔒</div></div></div><div id="mg"></div>`;
     ov.classList.add('mgon');setTimeout(fit,260);const sq=await runMechanic(pn.querySelector('#mg'),shP,sd,oppGK);ov.classList.remove('mgon');setTimeout(fit,260);mine={d:sd,q:sq,s:mkSalt()};
    }else{if(home)boo();
     pn.innerHTML=`<div class="who"><img src="${shP.face||shP.card}" alt=""><div><b>Tira ${esc(shP.ap)}</b><div class="muted">Paras con ${esc(myGK.ap)} · ${{fuerte:'▼ le complicas la técnica',debil:'▲ le favoreces',neutro:'= neutro'}[vsGK(cont(myGK),cont(shP))]}</div></div></div><div class="k" style="text-align:center">¿A QUÉ LADO TE TIRAS? (en secreto)</div>`;
@@ -213,7 +248,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
   const R=NET.opp.r[i];const okH=await sha(i+'|'+R.d+'|'+(R.q||'')+'|'+R.s)===NET.opp.c[i];const okV=[0,1,2].includes(R.d)&&(iShoot||['gold','green','red'].includes(R.q));
   if(!okH||!okV){modal(`<h3>Jugada no válida</h3><p>La decisión revelada por el rival no coincide con la que selló. Partido anulado.</p><button class="btn" onclick="this.closest('.modal').remove()">Vale</button>`);aborted=true;break}
   const sd=iShoot?mine.d:R.d,sq=iShoot?mine.q:R.q,kd=iShoot?R.d:mine.d,out=resolve(sd,sq,kd);
-  if(!replay){pn.innerHTML=iShoot?`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(oppGK.ap)} se tira a la ${['izquierda','centro','derecha'][kd]}</div>`:`<div class="res">${kd===sd?'¡Acertaste el lado!':'Te tiraste a la '+['izquierda','centro','derecha'][kd]}</div><div class="small muted" style="text-align:center">${esc(shP.ap)} tira a la ${['izquierda','centro','derecha'][sd]}: ${colorTxt(sq)}</div>`;await anim(sd,sq,kd,out,iShoot)}
+  if(!replay){pn.innerHTML=iShoot?`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(oppGK.ap)} se tira ${['a la izquierda','al centro','a la derecha'][kd]}</div>`:`<div class="res">${kd===sd?'¡Acertaste el lado!':'Te tiraste '+['a la izquierda','al centro','a la derecha'][kd]}</div><div class="small muted" style="text-align:center">${esc(shP.ap)} tira ${['a la izquierda','al centro','a la derecha'][sd]}: ${colorTxt(sq)}</div>`;await anim(sd,sq,kd,out,iShoot);await titoSay(pn,iShoot?lineShot(shP,out,sq):lineKeep(myGK,out))}
   if(iShoot){A.res.push(out);st.shots++;if(sq=='gold'){st.gold++;if(!replay)retoAdd('gold')}if(out=='gol'){st.goals++;seal(shP)}}
   else{B.res.push(out);if(out=='parada'){st.saves++;seal(myGK);if(!replay)retoAdd('saves')}}
   dots();
