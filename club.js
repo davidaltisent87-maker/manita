@@ -3,17 +3,17 @@
    Se carga después del script principal: sustituye nav(), pass(), packs() y rob()
    sin tocar progreso, historias ni mecánicas. Precios = propuesta inicial de prueba.
    ========================================================================= */
-Object.assign(ECO,{carta:60,ojeador:100,ojeadorX:5,ojeadorUno:30});
+Object.assign(ECO,{carta:130,ojeador:100,ojeadorX:5,ojeadorUno:30});
 const SHOP=[
- {k:'mundial',t:'Pasaporte Mundial',c:60,n:2,pick:0,reg:0,nuevo:0,d:'2 futbolistas distintos de todo el mundo.'},
- {k:'continental',t:'Rumbo Continental',c:95,n:2,pick:0,reg:1,nuevo:0,d:'2 futbolistas distintos del continente que elijas.'},
- {k:'triple',t:'Triple Destino',c:115,n:3,pick:1,reg:0,nuevo:0,d:'Roberto te enseña 3 futbolistas del mundo y te quedas 1.'},
- {k:'horizonte',t:'Nuevo Horizonte',c:130,n:1,pick:0,reg:0,nuevo:1,d:'1 futbolista de un país que nunca has descubierto.'},
- {k:'trio',t:'Trío Continental',c:150,n:3,pick:1,reg:1,nuevo:0,d:'3 futbolistas del continente que elijas; te quedas 1.'},
- {k:'quinteto',t:'Quinteto Mundial',c:160,n:5,pick:1,reg:0,nuevo:0,d:'5 futbolistas del mundo; te quedas 1.'},
- {k:'oro',t:'Pasaporte de Oro',c:185,n:1,pick:0,reg:1,nuevo:1,d:'1 futbolista de un país nunca descubierto, en el continente que elijas.'},
- {k:'cinco',t:'Cinco Fronteras',c:210,n:5,pick:1,reg:1,nuevo:0,d:'5 futbolistas del continente que elijas; te quedas 1.'}];
-const RECIPES=[{k:'r3',t:'3 repetidos → 1 futbolista mundial',dup:3,f:0,give:'mundial1'},{k:'r5',t:'5 repetidos + 35 fichas → elige 1 de 3 mundiales',dup:5,f:35,give:'elige3'},{k:'r8',t:'8 repetidos + 60 fichas → 1 país nuevo garantizado',dup:8,f:60,give:'nuevo'}];
+ {k:'mundial',t:'Pasaporte Mundial',c:130,n:2,pick:0,reg:0,nuevo:0,d:'2 futbolistas distintos de todo el mundo.'},
+ {k:'continental',t:'Rumbo Continental',c:210,n:2,pick:0,reg:1,nuevo:0,d:'2 futbolistas distintos del continente que elijas.'},
+ {k:'triple',t:'Triple Destino',c:250,n:3,pick:1,reg:0,nuevo:0,d:'Roberto te enseña 3 futbolistas del mundo y te quedas 1.'},
+ {k:'horizonte',t:'Nuevo Horizonte',c:300,n:1,pick:0,reg:0,nuevo:1,d:'1 futbolista de un país que nunca has descubierto.'},
+ {k:'trio',t:'Trío Continental',c:330,n:3,pick:1,reg:1,nuevo:0,d:'3 futbolistas del continente que elijas; te quedas 1.'},
+ {k:'quinteto',t:'Quinteto Mundial',c:350,n:5,pick:1,reg:0,nuevo:0,d:'5 futbolistas del mundo; te quedas 1.'},
+ {k:'oro',t:'Pasaporte de Oro',c:420,n:1,pick:0,reg:1,nuevo:1,d:'1 futbolista de un país nunca descubierto, en el continente que elijas.'},
+ {k:'cinco',t:'Cinco Fronteras',c:460,n:5,pick:1,reg:1,nuevo:0,d:'5 futbolistas del continente que elijas; te quedas 1.'}];
+const RECIPES=[{k:'r3',t:'3 repetidos → 1 futbolista mundial',dup:3,f:0,give:'mundial1'},{k:'r5',t:'5 repetidos + 75 fichas → elige 1 de 3 mundiales',dup:5,f:75,give:'elige3'},{k:'r8',t:'8 repetidos + 130 fichas → 1 país nuevo garantizado',dup:8,f:130,give:'nuevo'}];
 const discoveredC=()=>new Set(S.col.map(id=>BY[id]&&BY[id].nacs[0]).filter(Boolean));   // países descubiertos alguna vez (aunque ya no tengas la carta)
 function poolFor(sb,reg){let p=PL.slice();if(sb.reg)p=p.filter(x=>cont(x)==reg);if(sb.nuevo){const d=discoveredC();p=p.filter(x=>!d.has(x.nacs[0]))}return p}
 const dupCount=()=>owned().reduce((a,id)=>a+Math.max(0,S.own[id]-1),0);

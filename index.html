@@ -262,7 +262,9 @@ function cfg(p){if(CFG[p.id])return CFG[p.id];const R=hrand(p.id+7);const k=cont
  return CFG[p.id]=c}
 // emparejamiento portero ↔ técnica: fuerte contra las dos siguientes del ciclo, débil contra las dos anteriores
 function vsGK(gkC,shC){const i=CORD.indexOf(gkC),j=CORD.indexOf(shC),d=(j-i+5)%5;return d==1?'fuerte':d==4?'debil':'neutro'}   // cada portero frena al siguiente del ciclo y sufre con el anterior
-function withGK(c,gk){if(!gk||!c.gw)return c;const r=vsGK(cont(gk),c.k);const m=r=='fuerte'?[.88,.85]:r=='debil'?[1.12,1.15]:[1,1];return{...c,gw:c.gw*m[0],gd:Math.min(c.gw*m[0]*.6,c.gd*m[1]),vs:r}}
+/* Emparejamiento con el portero: [zona verde, zona dorada, duración del recorrido]. Desfavorable = la línea va un 60 % más rápida y las zonas se encogen: conviene cambiar de lanzador. */
+const VSK={fuerte:[.45,.55,.62],debil:[1.15,1.2,1.1],neutro:[1,1,1]};
+function withGK(c,gk){if(!gk||!c.gw)return c;const r=vsGK(cont(gk),c.k);const m=VSK[r];return{...c,D:c.D*m[2],gw:c.gw*m[0],gd:Math.min(c.gw*m[0]*.6,c.gd*m[1]),vs:r}}
 const fmtS=x=>x.toFixed(1).replace('.',',')+' s';
 function zoneMs(c,zone){
  const w=c[zone];if(c.m=='orb'||c.m=='doble')return Math.round(w*c.D*1000);
@@ -358,8 +360,17 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)};
 
 /* ---------- economía (provisional, en revisión) ---------- */
-const ECO={ojeadorX:3,carta:40,tres:110,eleccion:65,asegurado:100,asegDesde:.7,recompra:10,win:50,lose:20,gold:5,save:10,fullTandas:12};
-const RETOS=[{k:'racha',t:'Marca 5 penaltis seguidos',g:5,r:60},{k:'gold',t:'Consigue 3 dorados',g:3,r:40},{k:'saves',t:'Para 3 penaltis',g:3,r:50},{k:'wins',t:'Gana 2 tandas',g:2,r:60},{k:'sellos',t:'Sella 2 países nuevos',g:2,r:60},{k:'tandas',t:'Juega 3 tandas',g:3,r:40}];
+const ECO={ojeadorX:3,carta:40,tres:110,eleccion:65,asegurado:100,asegDesde:.7,recompra:10,win:50,lose:20,gold:5,save:10,fullTandas:12,
+ /* Economía de temporada (calibrada para 198 futbolistas): habitual ≈ 10-11 semanas, ocasional ≈ 6 meses, intensivo ≈ 6 semanas */
+ primera:60,cpuFull:3,cpuRest:.15,humX:1.3,liga:60};
+/* Fichas de una tanda. mode: 'cpu' | 'amigo'. Cuenta la tanda del día y devuelve el desglose. */
+function tandaPay(win,st,mode){const d=today();S.dayT[d]=(S.dayT[d]||0)+1;S.dayC=S.dayC||{};
+ for(const k of Object.keys(S.dayC))if(k!==d)delete S.dayC[k];
+ const base=(win?ECO.win:ECO.lose)+st.gold*ECO.gold+st.saves*ECO.save;let mult=1,note='';
+ if(mode=='cpu'){S.dayC[d]=(S.dayC[d]||0)+1;if(S.dayC[d]>ECO.cpuFull){mult=ECO.cpuRest;note=`Contra la máquina, las fichas completas son para las ${ECO.cpuFull} primeras tandas del día. Contra amigos no hay límite y ganas un 30 % más.`}}
+ else{mult=ECO.humX;note='Contra un amigo: +30 % de fichas.'}
+ const first=S.dayT[d]==1?ECO.primera:0;const pay=Math.round(base*mult)+first;S.fichas+=pay;return{base,mult,first,pay,note}}
+const RETOS=[{k:'racha',t:'Marca 5 penaltis seguidos',g:5,r:50},{k:'gold',t:'Consigue 3 dorados',g:3,r:30},{k:'saves',t:'Para 3 penaltis',g:3,r:40},{k:'wins',t:'Gana 2 tandas',g:2,r:50},{k:'sellos',t:'Sella 2 países nuevos',g:2,r:50},{k:'tandas',t:'Juega 3 tandas',g:3,r:30}];
 function retosHoy(){const d=today();if(!S.retos||S.retos.d!==d){const R=hrand(+d.replace(/-/g,''));const pool=RETOS.slice();const l=[];while(l.length<3){l.push(pool.splice(Math.floor(R()*pool.length),1)[0])}S.retos={d,l:l.map(x=>({...x,p:0,done:false})),bonus:false,run:0};save()}return S.retos}
 function retoAdd(k,n=1,set=false){const R=retosHoy();let msg=[];R.l.forEach(x=>{if(x.k!==k||x.done)return;x.p=set?Math.max(x.p,n):x.p+n;if(x.p>=x.g){x.p=x.g;x.done=true;S.fichas+=x.r;msg.push(`Reto cumplido: +${x.r} fichas`)}});save();msg.forEach(m=>toast('✓ '+m))}
 
@@ -493,7 +504,7 @@ function guide(){const ov=document.createElement('div');ov.className='lobby';doc
  <div class="card"><div class="k">3 · PORTEROS: FAVORABLE Y DESFAVORABLE</div>
   <p>Cada portero <b>frena</b> una técnica y <b>sufre</b> con otra, según su continente. Con las otras tres es neutro.</p>
   <table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr class="muted" style="font-size:12px"><td>Portero de…</td><td>Frena (▼ al rival)</td><td>Sufre con (▲ al rival)</td></tr>${CORD.map(row).join('')}</table>
-  <p class="small" style="margin-top:8px"><b>▼ Desfavorable para el lanzador</b>: su zona verde se encoge un 12 % y la dorada un 15 %.<br><b>▲ Favorable para el lanzador</b>: su zona verde crece un 12 % y la dorada un 15 %.<br><b>= Neutro</b>: no cambia nada.</p>
+  <p class="small" style="margin-top:8px"><b>▼ Desfavorable para el lanzador</b>: la línea va mucho más rápida (un 60 % más) y la zona verde se queda en menos de la mitad. Un tirador normal pasa de meter unos 8 de cada 10 a menos de 5. <b>Casi siempre conviene cambiarlo.</b><br><b>▲ Favorable para el lanzador</b>: la línea va un 10 % más lenta y la zona verde crece un 15 % y la dorada un 20 %.<br><b>= Neutro</b>: no cambia nada.</p>
   <p class="small muted">El portero nunca decide el gol por sí solo: solo hace más fácil o más difícil la técnica. Sigue mandando el color del tiro y el lado.</p></div>
  <div class="card"><div class="k">4 · CÓMO ELEGIR TU ALINEACIÓN</div>
   <p>Alineas <b>5 lanzadores</b> (en el orden en que tirarán) y <b>1 portero</b>.</p>
@@ -510,7 +521,7 @@ function guide(){const ov=document.createElement('div');ov.className='lobby';doc
  <div class="card"><div class="k">6 · JUEGO LIMPIO EN PARTIDOS ONLINE</div>
   <p class="small">Cada decisión (alineación, cambio, lado y color del tiro) se sella en tu móvil antes de ver la del rival y luego se comprueba. Nadie puede ver tu elección antes de tiempo ni cambiarla después. Si una jugada no coincide con su sello, el partido se anula. La precisión se calcula en cada móvil: esta versión entre amigos no puede certificarla contra clientes manipulados. Si se corta la conexión, puedes intentar volver al partido.</p></div>
  <div class="card"><div class="k">7 · CONQUISTA EL MUNDO</div>
-  <p class="small">Cada gol sella en tu pasaporte el país del lanzador; cada parada, el de tu portero. Aunque pierdas la tanda. Los sellos son para siempre. Ganas fichas por jugar (más si ganas), y con ellas abres sobres en la tienda de Roberto.</p></div>
+  <p class="small">Cada gol sella en tu pasaporte el país del lanzador; cada parada, el de tu portero. Aunque pierdas la tanda. Los sellos son para siempre. Ganas fichas por jugar (más si ganas), y con ellas abres sobres en la tienda de Roberto. La primera tanda de cada día trae 🎁 ${ECO.primera} fichas de regalo. Contra la máquina, las fichas completas son para las ${ECO.cpuFull} primeras tandas del día; contra un amigo no hay límite y ganas un 30 % más.</p></div>
  <button class="btn big" id="ok" style="margin-bottom:24px">Entendido</button></div>`;
  ov.querySelector('#x').onclick=ov.querySelector('#ok').onclick=()=>ov.remove()}
 /* =========================================================================
@@ -645,7 +656,7 @@ function train(id){const p=BY[id],isGK=p.pos=='POR';const ov=document.createElem
    PARTIDO
    ========================================================================= */
 const RIVALS=['CD Tormenta','Atlético Pelusa','Real Chancla','Unión Sombra','Deportivo Botijo','Sporting Lunes','Racing Bigote','CF Calcetín'];
-const ARW=v=>v=='fuerte'?'<span style="color:#ff8a7a">▼ le cuesta</span>':v=='debil'?'<span style="color:#8fe0ae">▲ le favorece</span>':'<span style="color:#cdb98f">= neutro</span>';
+const ARW=v=>v=='fuerte'?'<span style="color:#ff8a7a;font-weight:800">▼ muy difícil</span>':v=='debil'?'<span style="color:#8fe0ae">▲ le favorece</span>':'<span style="color:#cdb98f">= neutro</span>';
 const gkLine=g=>{const i=CORD.indexOf(cont(g)),nx=CORD[(i+1)%5],pv=CORD[(i+4)%5];return`Portero de ${CF[cont(g)]} ${CN[cont(g)]} · frena a ${CF[nx]} ${CN[nx]} · sufre con ${CF[pv]} ${CN[pv]}`};
 // la máquina decide su cambio viendo tu alineación INICIAL (a la vez que tú, sin ver el tuyo)
 function cpuChange(rv,myShIds){if(Math.random()<.45)return null;const cnt={};myShIds.forEach(id=>{const k=cont(BY[id]);cnt[k]=(cnt[k]||0)+1});const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(cnt[top]<2)return null;
@@ -671,7 +682,7 @@ function preMatch(){autoLine();if(!lineOk()){toast('Necesitas 5 lanzadores y un 
 const IMG={w:582,h:364,ball:[330,322],keeper:[332,168],goal:{l:193,r:471,t:71,b:192}};
 const TGT={gold:[[214,92],[332,84],[450,92]],green:[[248,150],[332,138],[416,150]],red:[[176,128],[332,46],[490,128]],save:[[262,150],[332,132],[402,150]]};
 const pc=(x,y)=>({left:x/IMG.w*100+'%',top:y/IMG.h*100+'%'});
-function botShot(shooter,gk){const v=vsGK(cont(gk),cont(shooter));const g=v=='fuerte'?.05:v=='debil'?.11:.08,r=v=='fuerte'?.25:v=='debil'?.15:.2;const x=Math.random();return x<g?'gold':x<1-r?'green':'red'}
+function botShot(shooter,gk){const v=vsGK(cont(gk),cont(shooter));const g=v=='fuerte'?.03:v=='debil'?.12:.08,r=v=='fuerte'?.45:v=='debil'?.12:.2;const x=Math.random();return x<g?'gold':x<1-r?'green':'red'}
 function botKeep(){const r=Math.random();return r<.15?'gold':r<.58?'green':'red'}
 const botDir=()=>{const r=Math.random();return r<.4?0:r<.6?1:2};
 const RANK={red:0,green:1,gold:2};
@@ -772,15 +783,14 @@ async function match(rv){if($('#match'))return;const ov=document.createElement('
   i++}
  // ---- final
  if(window.drums)drums(false);Object.entries(st.pend).forEach(([c,id])=>{if(!S.sellos[c])S.sellos[c]={p:id,d:today()}});const win=tally(me.res)>tally(op.res);logMatch(st,'cpu',win);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;saveTechniques(st);
- const R=retosHoy();R.run=st.run;S.dayT[today()]=(S.dayT[today()]||0)+1;const full=S.dayT[today()]<=ECO.fullTandas;
- let pay=(win?ECO.win:ECO.lose)+st.gold*ECO.gold+st.saves*ECO.save;if(!full)pay=Math.round(pay/2);S.fichas+=pay;S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'cpu',r:rv.name+' (máquina)',a:tally(me.res),b:tally(op.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);save();
+ const R=retosHoy();R.run=st.run;const TP=tandaPay(win,st,'cpu'),pay=TP.pay;S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'cpu',r:rv.name+' (máquina)',a:tally(me.res),b:tally(op.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);save();
  retoAdd('tandas');if(win)retoAdd('wins');if(st.gold)retoAdd('gold',st.gold);if(st.saves)retoAdd('saves',st.saves);if(st.best)retoAdd('racha',st.best,true);if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);
  try{win?(SND.motif&&SND.motif()):0}catch(e){}
  ov.innerHTML=`<div class="panel" style="justify-content:center;text-align:center;padding-top:max(24px,env(safe-area-inset-top))"><img src="assets/tito/${win?'victoria':'derrota'}.webp" alt="Tito Pizarra" style="width:100%;max-height:34svh;object-fit:cover;object-position:50% 20%;border-radius:16px">
   <div style="font:900 34px Georgia,serif;color:${win?'var(--gold2)':'#e7d3c0'}">${win?'¡VICTORIA!':'DERROTA'}</div><div style="font:700 22px Georgia,serif">${tally(me.res)} – ${tally(op.res)}</div>
   <div style="font-size:14px;margin:4px 0">${win?'«¡Eso es! Así se conquista el mundo.»':'«Se pierde una tanda, no el pasaporte. Otra.»'}</div>
   ${st.newSeals.length?`<div class="k" style="margin-top:8px">NUEVOS SELLOS</div><div>${st.newSeals.map(n=>`<span class="stamp"><b>${(CO[n]||{}).f||''}</b>${esc((CO[n]||{}).n||n)}</span>`).join('')}</div>`:'<div class="small muted">Sin sellos nuevos: marca con futbolistas de otros países para conquistar más.</div>'}
-  <div class="card" style="margin-top:8px;text-align:left;font-size:14px"><div style="display:flex;justify-content:space-between"><span>${win?'Victoria':'Derrota'}</span><b>+${win?ECO.win:ECO.lose}</b></div><div style="display:flex;justify-content:space-between"><span>Dorados ×${st.gold}</span><b>+${st.gold*ECO.gold}</b></div><div style="display:flex;justify-content:space-between"><span>Paradas ×${st.saves}</span><b>+${st.saves*ECO.save}</b></div>${full?'':'<div class="small muted">A partir de la tanda '+(ECO.fullTandas+1)+' de hoy, las fichas van a la mitad.</div>'}<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Total</span><b style="color:var(--gold2)">🪙 +${pay}</b></div></div>
+  <div class="card" style="margin-top:8px;text-align:left;font-size:14px"><div style="display:flex;justify-content:space-between"><span>${win?'Victoria':'Derrota'}</span><b>+${win?ECO.win:ECO.lose}</b></div><div style="display:flex;justify-content:space-between"><span>Dorados ×${st.gold}</span><b>+${st.gold*ECO.gold}</b></div><div style="display:flex;justify-content:space-between"><span>Paradas ×${st.saves}</span><b>+${st.saves*ECO.save}</b></div>${TP.mult<1?`<div style="display:flex;justify-content:space-between"><span>Ritmo de máquina (${Math.round(TP.mult*100)} %)</span><b>${Math.round(TP.base*TP.mult)-TP.base}</b></div>`:''}${TP.first?`<div style="display:flex;justify-content:space-between"><span>🎁 Primera tanda del día</span><b>+${TP.first}</b></div>`:''}${TP.note&&TP.mult<1?`<div class="small muted">${TP.note}</div>`:''}<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Total</span><b style="color:var(--gold2)">🪙 +${pay}</b></div></div>
   <button class="btn big" id="again">⚽ OTRA TANDA</button><button class="btn g" id="hm">Inicio</button></div>`;
  ov.querySelector('#again').onclick=()=>{ov.remove();preMatch()};ov.querySelector('#hm').onclick=()=>{ov.remove();home()}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -808,4 +818,4 @@ function rob(){NAV='rob';const dup=owned().filter(id=>S.own[id]>1).map(id=>BY[id
   m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{if(!(S.own[p.id]>0)){m.remove();return rob()}S.own[p.id]--;S.fichas+=ECO.recompra;save();SND.coins&&SND.coins(3);m.remove();rob()}})}
 
 home();
-</script><script src="paul.js?v=2"></script><script src="club.js?v=3"></script><script src="online.js?v=3"></script></body></html>
+</script><script src="paul.js?v=2"></script><script src="club.js?v=4"></script><script src="online.js?v=4"></script></body></html>
