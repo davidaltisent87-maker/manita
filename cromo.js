@@ -57,7 +57,8 @@ function offerCard(o){const me=BY[o.mine],now=Date.now();
 
 function page(){NAV='compNav';const W=wk(),mine=stakes(),all=myShooters(),L=offers();if(!SEL||!mine.find(p=>p.id==SEL))SEL=mine[0]?mine[0].id:null;
  const act=L.filter(o=>o.st=='open'||o.st=='match'),old=L.filter(o=>o.st=='exp'||o.st=='done').slice(-4).reverse(),nOpen=act.length;
- paint(`<div id="cdpage"></div><div class="card" style="text-align:center;border-color:#d9b26a"><div style="font:900 30px Georgia,serif;color:var(--gold2);letter-spacing:.04em">⚔️ CROMODUELO</div><div style="font:italic 700 17px Georgia,serif;margin-top:2px">Gana a tus rivales los países que te faltan.</div>
+ paint(`<div id="cdpage"></div><div class="card" style="text-align:center;border-color:#d9b26a"><div style="font:900 30px Georgia,serif;color:var(--gold2);letter-spacing:.04em">⚔️ CROMODUELO</div><div style="font:italic 700 18px Georgia,serif;margin-top:2px">Como las canicas de toda la vida, pero a penaltis.</div>
+  <div class="small" style="margin-top:8px;line-height:1.5;text-align:left;background:#22140f;border-radius:10px;padding:8px 10px">🔵 ¿Te acuerdas de las <b>canicas</b>, los <b>tazos</b> o los <b>cromos</b> del patio? Te jugabas uno tuyo y, si ganabas, te quedabas uno del otro. <b>Esto es lo mismo</b>: te juegas un cromo, chutas mejor que tu rival y <b>te quedas con el suyo</b>. Y siempre es de un país que te falta.</div>
   <div class="small" style="margin-top:8px;background:#3a2414;border-radius:8px;padding:6px 8px;color:#f0d9a8"><b>VERSIÓN DE PRUEBA</b> · los rivales son simulados y todavía <b>no se gana ni se pierde ningún cromo</b>.</div></div>
  ${act.length?`<div class="k" style="margin:14px 2px 6px">TUS CROMODUELOS</div>${act.map(offerCard).join('')}`:''}
  <div class="card"><div class="k">CÓMO FUNCIONA</div>
