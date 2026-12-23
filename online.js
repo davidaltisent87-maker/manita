@@ -18,7 +18,7 @@ const cleanBanner=t=>{t=String(t||'').replace(/[<>"'`]/g,'').replace(/\s+/g,' ')
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const mkSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const clone=o=>JSON.parse(JSON.stringify(o));
-const fresh=(code,role)=>({code,role,opp:null,n:0,club:S.club||'Mi club',banner:(S.std&&S.std.banner)||'',seals:Object.keys(S.sellos).length,at:Date.now(),pref:'r',lc:null,lr:null,cc:null,cr:null,c:{},r:{},msg:null,rv:0,left:0,done:0});
+const fresh=(code,role)=>({code,role,opp:null,n:0,club:S.club||'Mi club',banner:(S.std&&S.std.banner)||'',seals:Object.keys(S.sellos).length,est:(S.std&&S.std.estadio)||'',at:Date.now(),pref:'r',lc:null,lr:null,cc:null,cr:null,c:{},r:{},msg:null,rv:0,left:0,done:0});
 
 /* ---------- conexión directa entre móviles (PeerJS, sin cuentas) ----------
    El servicio público de PeerJS solo presenta a los dos móviles; las jugadas
@@ -131,7 +131,7 @@ function pickSlot(sl,redraw){const isG=sl=='gk';const pool=ownP().filter(p=>isG?
  m.querySelector('#n').onclick=()=>m.remove();m.querySelectorAll('[data-in]').forEach(x=>x.onclick=()=>{const id=+x.dataset.in;if(isG)S.line.gk=id;else S.line.sh[+sl]=id;save();m.remove();redraw()})}
 async function lockLineup(){const me=NET.me;if(me.lc||!NET.opp)return;autoLine();if(!lineOk())return toast('Necesitas 5 lanzadores y un portero');
  const L={sh:S.line.sh.slice(),gk:S.line.gk,s:mkSalt()};S.sec=S.sec||{};S.sec['L'+me.code+me.n]=L;save();await cloudSave(true);
- me.banner=iAmHome()?(S.std&&S.std.banner)||'':'';me.club=S.club;me.lc=await sha('L|'+me.code+'|'+me.n+'|'+JSON.stringify([L.sh,L.gk])+'|'+L.s);await netSave();NET.view&&NET.view();
+ me.banner=iAmHome()?(S.std&&S.std.banner)||'':'';me.club=S.club;me.est=(S.std&&S.std.estadio)||'';me.lc=await sha('L|'+me.code+'|'+me.n+'|'+JSON.stringify([L.sh,L.gk])+'|'+L.s);await netSave();NET.view&&NET.view();
  const o=await waitOpp(o=>!!o.lc&&o.n===me.n);await reveal()}
 async function reveal(){const me=NET.me;if(me.lr)return;const L=(S.sec||{})['L'+me.code+me.n];if(!L){toast('No encuentro tu alineación guardada');return roomLeave()}me.lr=L;await netSave();await waitOpp(o=>!!o.lr&&o.n===me.n);startIfReady()}
 let started=false;
@@ -215,7 +215,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
   const cd=document.createElement('div');cd.className='timer';pn.appendChild(cd);const end=performance.now()+limit;const tk=()=>{if(done)return;const left=Math.max(0,Math.ceil((end-performance.now())/1000));cd.innerHTML=`<i style="width:${Math.max(0,(end-performance.now())/limit*100)}%"></i><span>${left} s · si no eliges, ${what} al centro</span>`;if(left<=0){toast('Sin elegir: centro');go(1)}else tmo=setTimeout(tk,250)};tk()});
  const waitBox=t=>{pn.innerHTML=`<div class="res" style="font-size:16px"><span class="spin"></span> ${t}</div><div class="small muted" id="cn" style="text-align:center"></div>`;const up=()=>{const c=pn.querySelector('#cn');if(c)c.textContent=oppAlive()?'Rival conectado':'El rival no responde… esperando a que vuelva (puede reconectarse).'};up();return setInterval(up,3000)};
  const seal=p=>{p.nacs.forEach(c=>{if(!S.sellos[c]){S.sellos[c]={p:p.id,d:today()};st.newSeals.push(c);if(!replay)toast(`🛂 Nuevo sello: ${(CO[c]||{}).f||''} ${(CO[c]||{}).n||c}`)}})};
- let replay=!!resume,aborted=false;if(!resume)await exteriorIntro((home?S.club:o0.club)||'Local',(home?o0.club:S.club)||'Visitante');crowd(true);
+ let replay=!!resume,aborted=false;if(!resume)await exteriorIntro((home?S.club:o0.club)||'Local',(home?o0.club:S.club)||'Visitante',home?(S.std||{}).estadio:o0.est);crowd(true);if(home&&window.drums)drums((S.std||{}).amb=='tambores');
  for(let i=0;!over()&&!aborted;i++){
   const iShoot=(i%2==0)==home,t=Math.floor(i/2),shP=iShoot?mySh[t%5]:oppSh[t%5],K='s'+me.code+n+'_'+i;
   if(replay&&!(NET.me.r[i]&&NET.opp.r&&NET.opp.r[i]))replay=false;
@@ -243,7 +243,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
   else{B.res.push(out);if(out=='parada'){st.saves++;seal(myGK);if(!replay)retoAdd('saves')}}
   dots();
   if(!replay&&NET.opp.left&&!over()){aborted='left';break}}
- crowd(false);
+ crowd(false);if(window.drums)drums(false);
  if(aborted===true){$('#match')&&ov.remove();return roomLeave()}
  // ---- final (recompensa una sola vez por partido)
  const key=me.code+':'+n,win=aborted=='left'?true:tally(A.res)>tally(B.res);S.done=S.done||{};let pay=0;

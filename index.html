@@ -168,8 +168,18 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 .extIntro.out{opacity:0}@keyframes extZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.extIntro img{animation:none}}
 .rules h2{font:900 28px Georgia,serif;margin:8px 0 2px;color:var(--gold2)}.rules p{margin:6px 0;font-size:14.5px;line-height:1.45}.rules li{margin:5px 0}
+
+.fld{display:block;font-size:13px;color:#cdb98f;margin-top:8px}.fld input{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #3a4a3e;background:#0f1a13;color:#fff;font-size:16px}
+.fld.c{flex:1;text-align:center}.fld.c input{height:44px;padding:2px}
+.shopi{display:flex;gap:12px;align-items:center}.sbx{width:58px;height:80px;flex:0 0 58px;border-radius:8px;background:radial-gradient(ellipse at 50% 35%,#8a2433,#4a0f19 62%,#1a0508);box-shadow:inset 0 0 0 2px #c9a24a;display:grid;place-items:center;font-size:26px}
+.mapbox{border-radius:14px;overflow:hidden;border:1px solid #2a3a2e;background:#0b1a24;touch-action:manipulation}.mapbox svg{display:block;width:100%;height:auto;aspect-ratio:1000/410}
+.mp{stroke:#0b1a24;cursor:pointer;transition:fill .2s}.mp.seal{fill:#e0b252}.mp.disc{fill:#3cc9b5}.mp.pub{fill:#5b6660}.mp.none{fill:url(#hatch)}.mp.sel{stroke:#fff!important;stroke-width:1.2!important;filter:drop-shadow(0 0 3px #fff)}
+.legend2{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:8px 2px}.legend2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}.legend2 .seal{background:#e0b252}.legend2 .disc{background:#3cc9b5}.legend2 .pub{background:#5b6660}.legend2 .none{background:repeating-linear-gradient(45deg,#26302a 0 3px,#3a463e 3px 5px)}
+.tag{font-size:11px;padding:3px 8px;border-radius:20px;background:#2a3a2e}.tag.seal{background:#e0b252;color:#2a1d05}.tag.disc{background:#3cc9b5;color:#052a25}
+.chip2{width:auto!important;padding:7px 10px!important;font-size:13px!important;flex:none}.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips2 .btn{width:auto;padding:7px 10px;font-size:13px}
+.unk{width:44px;height:58px;border-radius:8px;background:#2a3a2e;display:grid;place-items:center;font:900 22px Georgia;color:#7d8a80;flex:none}
 </style></head><body><div id="app"></div>
-<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=6"></script>
+<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=7"></script><script src="world.js?v=1"></script>
 <script>
 'use strict';
 /* =========================================================================
@@ -337,8 +347,8 @@ const cardImg=p=>`<img loading="lazy" src="${p.card}" alt="${esc(p.ap)}">`;
 function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosHoy();const nSel=Object.keys(S.sellos).length,nC=Object.keys(CO).length;
  const dup=owned().reduce((a,id)=>a+Math.max(0,S.own[id]-1),0);
  let tip;if(S.tandas==0)tip=['analisis','Pulsa JUGAR TANDA. Eliges dónde tiras y clavas la mecánica de tu futbolista. Marca con él y su país se sella en tu pasaporte.'];
- else if(S.fichas>=ECO.carta)tip=['bienvenida',`Tienes 🪙 ${nf(S.fichas)}. Abre un sobre en «Sobres»: cada futbolista nuevo es un país más por conquistar.`];
- else if(dup)tip=['alerta',`Tienes ${dup} repetido${dup>1?'s':''}. Roberto te da ${ECO.recompra} fichas por cada uno.`];
+ else if(S.fichas>=ECO.carta)tip=['bienvenida',`Tienes 🪙 ${nf(S.fichas)}. Abre un sobre en la Tienda: cada futbolista nuevo es un país más por conquistar.`];
+ else if(dup)tip=['alerta',`Tienes ${dup} repetido${dup>1?'s':''}. En la Tienda, «Intercambio», Roberto te los cambia por futbolistas.`];
  else if(nSel<3)tip=['analisis','Marca con futbolistas distintos para sellar más países. Cámbialos en «Plantilla».'];
  else tip=['victoria','Cumple los retos de hoy y gana fichas para el próximo sobre.'];
  paint(`<div class="card coach"><img src="assets/tito/avatar.webp" alt="Tito Pizarra"><div><div class="k">TITO PIZARRA · LO SIGUIENTE</div><div style="font-size:14px;line-height:1.4;margin-top:3px">${tip[1]}</div></div></div>
@@ -394,7 +404,7 @@ function manitaDemo(){const ms=shuffle(MDEMO).slice(0,5).map(r=>({h:r[0],a:r[1],
    <div style="display:flex;justify-content:space-between;border-top:1px solid #2a3a2e;margin-top:6px;padding-top:6px"><span>Total</span><b>${nf(tot)} puntos</b></div></div>
    <div class="k" style="margin:12px 0 6px">CÓMO SE CONVIERTEN</div>
    <div style="display:flex;align-items:center;justify-content:center;gap:10px;font:800 18px system-ui"><span>${nf(tot)} pts</span><span class="muted">→</span><span style="color:var(--gold2)">🪙 ${nf(f)} fichas</span></div>
-   <div class="small muted" style="margin-top:4px">Cada ${MFICHA} puntos = 1 ficha. Con ${nf(f)} fichas abrirías ${Math.floor(f/ECO.carta)} sobre${Math.floor(f/ECO.carta)==1?'':'s'} de 1 futbolista en la tienda de Roberto.</div>
+   <div class="small muted" style="margin-top:4px">Cada ${MFICHA} puntos = 1 ficha. Con ${nf(f)} fichas abrirías ${Math.floor(f/ECO.carta)} «Pasaporte Mundial» (2 futbolistas cada uno) en la tienda de Roberto.</div>
    <div class="small muted" style="margin-top:4px">En la liga de Manita, además, cada 200 puntos son 1 gol de tu equipo: hoy habrías marcado <b>${goles}</b>.</div>
    <div class="small" style="margin-top:8px;color:#e7c27a">Es una demo: estas fichas no se suman a tu saldo.</div>
    <button class="btn" id="shop" style="margin-top:10px">🎴 Ver la tienda de Roberto</button><button class="btn g" id="ag" style="margin-top:8px">🔁 Otra mano de prueba</button></div>`};
@@ -470,7 +480,7 @@ function welcome(){app.innerHTML=`<div class="wrap" style="padding-top:max(24px,
    SOBRES (animación con el motor MANIM)
    ========================================================================= */
 const mp=p=>({stage:{k:p.pos=='POR'?'PORTERO · PARA CON':'LANZADOR · TIRA CON',v:FAM[cfg(p).fam].n.toUpperCase(),d:(p.pos=='POR'?'Portero':'Lanzador')+' · '+FAM[cfg(p).fam].n},ap:p.ap,apodo:p.apodo,pos:p.pos=='POR'?'POR':'LAN',pen:null,paises:paises(p),flags:p.nacs.map(n=>(CO[n]||{}).f||''),card:p.card});
-const ROB_REP=[p=>`¿Otra vez ${p.apodo}? Te lo compro por ${ECO.recompra} fichas, que hoy estoy generoso.`,p=>`${p.ap} repetido… Tranquilo, conozco a alguien interesado. Yo.`,p=>`Dos ${p.apodo}. Uno para jugar y otro para cambiármelo, ¿eh?`];
+const ROB_REP=[p=>`¿Otra vez ${p.apodo}? Guárdelo: con tres repetidos le hago un intercambio.`,p=>`${p.ap} repetido… Tranquilo, conozco a alguien interesado. Yo.`,p=>`Dos ${p.apodo}. Uno para jugar y otro para cambiármelo, ¿eh?`];
 const robQuote=(p,isNew)=>isNew?((window.M2L||{})[p.id]||{}).r||`${p.ap}, ${p.apodo}. Un fichaje de los que me hacen ganar dinero… digo, a ti.`:pick(ROB_REP)(p);
 async function openAnim(items,theme){if(window.MANIM){await MANIM.sobre({items:items.map(i=>({p:mp(i.p),isNew:i.isNew,sell:ECO.recompra,quote:robQuote(i.p,i.isNew)})),theme})}}
 function packs(){NAV='packs';const col=S.col.length,N=PL.length,pct=col/N;const aW=S.asegW[weekKey()]||0;const asegOn=pct>=ECO.asegDesde;
@@ -650,7 +660,7 @@ function mkArena(ov){const R=ov.querySelector('.arenaStage'),q=c=>R.querySelecto
    if(result=='goal'&&P.celebrate){st.src=P.celebrate;st.classList.add('celebrate')}
    rs.textContent=result=='goal'?(sq=='gold'?'¡GOL PERFECTO!':'¡GOL!'):result=='save'?'¡PARADA!':'¡FUERA!';rs.className='arenaResult '+result;rs.hidden=false}};
  return A}
-function exteriorIntro(home,away){return new Promise(res=>{if(S.seenExt&&Math.random()<.5)return res();const d=document.createElement('div');d.className='extIntro';d.innerHTML=`<img src="${AGEN.exterior}" alt=""><div><div class="k">ESTADIO DE</div><b></b><span></span><small>Toca para saltar</small></div>`;d.querySelector('b').textContent=home;d.querySelector('span').textContent='recibe a '+away;document.body.appendChild(d);let done=false;const end=()=>{if(done)return;done=true;d.classList.add('out');setTimeout(()=>{d.remove();res()},300)};d.onclick=end;setTimeout(end,1600);S.seenExt=1})}
+function exteriorIntro(home,away,est){return new Promise(res=>{if(S.seenExt&&Math.random()<.5)return res();const d=document.createElement('div');d.className='extIntro';d.innerHTML=`<img src="${AGEN.exterior}" alt=""><div><div class="k">${est?esc(home).toUpperCase()+' JUEGA EN':'ESTADIO DE'}</div><b></b><span></span><small>Toca para saltar</small></div>`;d.querySelector('b').textContent=est||home;d.querySelector('span').textContent='recibe a '+away;document.body.appendChild(d);let done=false;const end=()=>{if(done)return;done=true;d.classList.add('out');setTimeout(()=>{d.remove();res()},300)};d.onclick=end;setTimeout(end,1600);S.seenExt=1})}
 const L_=window.M2L||{},T_=window.M2T||{},seenL={};
 function lineShot(p,out,q){const l=L_[p.id]||{};const pers=out=='gol'?l.g:l.f;const gen=out=='gol'?(q=='gold'?T_.gold:T_.gol):out=='parada'?T_.parada:T_.fuera;const k=p.id+out;if(pers&&(!seenL[k]||Math.random()<.55)){seenL[k]=1;return pers}return pick(gen||[''])}
 function lineKeep(g,out){const l=L_[g.id]||{};if(out=='parada')return l.p&&Math.random()<.75?l.p:pick(T_.parada);if(out=='gol')return l.e&&Math.random()<.6?l.e:pick(T_.gol);return pick(T_.fuera)}
@@ -674,7 +684,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   ov.querySelectorAll('.atg').forEach(t=>{t.classList.add('on');t.onclick=()=>go(+t.dataset.t)});pn.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go(+b.dataset.d));
   let sx=0,sy=0;scene.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};scene.onpointerup=e=>{if(sy-e.clientY<30)return;go(AR.pickX(e.clientX))};
   if(limit){const cd=document.createElement('div');cd.className='small';cd.style.cssText='text-align:center;color:#e7c27a';pn.appendChild(cd);let left=Math.round(limit/1000);const tick2=()=>{if(done)return;cd.textContent=`Si no eliges en ${left} s, te quedas en el centro`;left--;if(left<0){toast('Sin elegir: centro');go(1)}else tmo=setTimeout(tick2,1000)};tick2()}});
- await exteriorIntro(S.club||'Tu club',rv.name);let i=0;const myDirs=[];
+ await exteriorIntro(S.club||'Tu club',rv.name,(S.std||{}).estadio);if(window.drums)drums((S.std||{}).amb=='tambores');let i=0;const myDirs=[];
  while(!over()){
   // ---- tiras tú
   const sh=me.sh[i%5];AR.pair(sh,op.gk);
@@ -697,7 +707,7 @@ async function match(rv){const ov=document.createElement('div');ov.id='match';do
   if(out2=='parada'){st.saves++;seal(me.gk);retoAdd('saves')}
   i++}
  // ---- final
- const win=tally(me.res)>tally(op.res);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;
+ if(window.drums)drums(false);const win=tally(me.res)>tally(op.res);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;
  const R=retosHoy();R.run=st.run;S.dayT[today()]=(S.dayT[today()]||0)+1;const full=S.dayT[today()]<=ECO.fullTandas;
  let pay=(win?ECO.win:ECO.lose)+st.gold*ECO.gold+st.saves*ECO.save;if(!full)pay=Math.round(pay/2);S.fichas+=pay;S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'cpu',r:rv.name+' (máquina)',a:tally(me.res),b:tally(op.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);save();
  retoAdd('tandas');if(win)retoAdd('wins');if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);
@@ -734,4 +744,4 @@ function rob(){NAV='rob';const dup=owned().filter(id=>S.own[id]>1).map(id=>BY[id
   m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{if(!(S.own[p.id]>0)){m.remove();return rob()}S.own[p.id]--;S.fichas+=ECO.recompra;save();SND.coins&&SND.coins(3);m.remove();rob()}})}
 
 home();
-</script><script src="online.js?v=1"></script></body></html>
+</script><script src="club.js?v=1"></script><script src="online.js?v=2"></script></body></html>
