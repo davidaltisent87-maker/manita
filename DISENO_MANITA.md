@@ -38,7 +38,7 @@ Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Ent
 
 ## 5. Historias
 - Cada futbolista tendrá su historia: unas 250–300 palabras con título, frase gancho visible antes de sellar, 3 partes cortas con subtítulo y una frase final.
-- Se desbloquea para siempre al sellar su país. Sigue desbloqueada aunque el cromo se pierda en un Cromoduelo.
+- Se desbloquea para siempre al sellar su país: con un gol si es lanzador o con una parada si es portero. Sigue desbloqueada aunque el cromo se pierda en un Cromoduelo.
 - Proceso: ChatGPT escribe en tandas de 10, Claude revisa la coherencia con la bio, el apodo y las frases existentes, y David da el visto bueno.
 - Ya hay avisos en la app (ficha, pasaporte, reglamento y final de tanda). No hay ninguna historia escrita todavía.
 
