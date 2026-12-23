@@ -54,7 +54,9 @@ window.KITMASK={"stadium":{"width":1400,"height":1050,"goal":"M223 317 L1177 317
  window.kitOf=function(std,away,homeStd){std=std||{};let p=std.c1||'#7a1c2c';const s=std.c2||'#f3e6c4';if(away&&homeStd&&dist(p,homeStd.c1||'#7a1c2c')<110)p=std.c3||'#1f3a5a';
   return{primary:p,secondary:s,shorts:std.sh||s,pattern:PAT[std.pat]||'solid',goal:std.goal||null,letterColor:lum(p)>140?'#1a1418':'#f6eee3'}};
  window.dorsalOf=p=>p.dorsal||((p.id*7)%22)+2;
- window.kitURL=async function(key,kit,name,number){if(!window.ManitaKit||!KITMASK[key])return null;const k=key+'|'+JSON.stringify(kit)+'|'+(name||'')+'|'+(number??'');if(urls.has(k))return urls.get(k);
-  const pr=(async()=>{try{const b=await ManitaKit.asBlob(SRC[key],KITMASK[key],Object.assign({},kit,{name,number}));return URL.createObjectURL(b)}catch(e){console.warn('kit',key,e);return null}})();urls.set(k,pr);return pr};
+ window.kitURL=async function(key,kit,name,number){if(!window.ManitaKit||!KITMASK[key])return null;const k=key+'|'+JSON.stringify(kit)+'|'+(name||'')+'|'+(number??'');if(urls.has(k)){const v=urls.get(k);urls.delete(k);urls.set(k,v);return v}   // LRU: la usada pasa al final
+  const pr=(async()=>{try{const b=await ManitaKit.asBlob(SRC[key],KITMASK[key],Object.assign({},kit,{name,number}));return URL.createObjectURL(b)}catch(e){console.warn('kit',key,e);return null}})();urls.set(k,pr);
+  while(urls.size>36){const [ok,ov]=urls.entries().next().value;urls.delete(ok);ov.then(u=>{if(u)setTimeout(()=>URL.revokeObjectURL(u),20000)})}   // caché limitada: se liberan las equipaciones más antiguas
+  return pr};
  window.kitPresets=[{c1:'#174b90',c2:'#f2de9f',sh:'#e5e3d3',pat:'clasico',goal:'#286eaf'},{c1:'#0f6b3a',c2:'#f4f1e6',sh:'#0f6b3a',pat:'rayas',goal:'#e9e5d7'},{c1:'#f2f0ea',c2:'#9b1b30',sh:'#9b1b30',pat:'diagonal',goal:'#9b1b30'},{c1:'#1d1d22',c2:'#e3b23c',sh:'#1d1d22',pat:'rayas',goal:'#e3b23c'},{c1:'#e8672a',c2:'#1b2a4a',sh:'#1b2a4a',pat:'clasico',goal:'#e9e5d7'},{c1:'#5b2a86',c2:'#f6eee3',sh:'#f6eee3',pat:'clasico',goal:'#5b2a86'}];
 })();

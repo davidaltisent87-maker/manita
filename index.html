@@ -173,7 +173,7 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 .fld.c{flex:1;text-align:center}.fld.c input{height:44px;padding:2px}
 .shopi{display:flex;gap:12px;align-items:center}.sbx{width:58px;height:80px;flex:0 0 58px;border-radius:8px;background:radial-gradient(ellipse at 50% 35%,#8a2433,#4a0f19 62%,#1a0508);box-shadow:inset 0 0 0 2px #c9a24a;display:grid;place-items:center;font-size:26px}
 .mapbox{border-radius:14px;overflow:hidden;border:1px solid #2a3a2e;background:#0b1a24;touch-action:manipulation}.mapbox svg{display:block;width:100%;height:auto;aspect-ratio:1000/410}
-.mp{stroke:#0b1a24;cursor:pointer;transition:fill .2s}.mp.seal{fill:#e0b252}.mp.disc{fill:#3cc9b5}.mp.pub{fill:#5b6660}.mp.none{fill:url(#hatch)}.mp.sel{stroke:#fff!important;stroke-width:1.2!important;filter:drop-shadow(0 0 3px #fff)}
+.mp{stroke:#0b1a24;cursor:pointer;transition:fill .2s}.mp.seal{fill:#e0b252}.mp.disc{fill:#3cc9b5}.mp.pub{fill:#5b6660}.mp.none{fill:url(#hatch)}.mp.dim{opacity:.22}.mp.sel{stroke:#fff!important;stroke-width:1.2!important;filter:drop-shadow(0 0 3px #fff)}
 .legend2{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:8px 2px}.legend2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}.legend2 .seal{background:#e0b252}.legend2 .disc{background:#3cc9b5}.legend2 .pub{background:#5b6660}.legend2 .none{background:repeating-linear-gradient(45deg,#26302a 0 3px,#3a463e 3px 5px)}
 .tag{font-size:11px;padding:3px 8px;border-radius:20px;background:#2a3a2e}.tag.seal{background:#e0b252;color:#2a1d05}.tag.disc{background:#3cc9b5;color:#052a25}
 .chip2{width:auto!important;padding:7px 10px!important;font-size:13px!important;flex:none}.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips2 .btn{width:auto;padding:7px 10px;font-size:13px}
@@ -181,6 +181,13 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 
 .arenaStriker.kick{transform:translate(-55.6%,-100%)}
 .arenaKeeper.kcele{animation:diveIn .25s ease-out both}
+
+.quit{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:1px solid #ffffff30;background:#0008;color:#fff;font-size:15px;z-index:5}
+.sb{position:relative}.sb .tm:first-of-type{padding-left:34px}
+.stampfx{position:fixed;left:50%;top:22%;z-index:96;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6);opacity:0;pointer-events:none;border:3px solid #e0b252;border-radius:12px;padding:8px 16px;background:#1a1206e6;color:#ffd76a;text-align:center;box-shadow:0 0 30px #e0b25288;animation:stampIn 1.4s ease-out forwards}
+.stampfx b{display:block;font-size:30px}.stampfx span{display:block;font:900 18px Georgia,serif}.stampfx small{letter-spacing:.15em;font-size:10px;color:#cdb98f}
+@keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) rotate(-8deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.stampfx{animation:none;opacity:1;transform:translate(-50%,-50%)}}
 </style></head><body><div id="app"></div>
 <script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manim.js?v=7"></script><script src="world.js?v=1"></script><script src="kit.js?v=1"></script>
 <script>
@@ -276,7 +283,9 @@ async function mgStart(el,hint){const f=MGK&&FAM[MGK];if(f){const sc=document.qu
 const ready=async el=>{await wait(750);const s=el.querySelector('.go-s');if(s){s.textContent='¡YA!';s.style.color='#8fe0ae'}};
 function qual(d,c){return d<=c.gd/2?'gold':d<=c.gw/2?'green':'red'}
 // Registro local de tiros propios en tandas terminadas; no modifica el resultado.
-function recordTechnique(st,p,q){const k=cont(p);st.tech=st.tech||{};const r=st.tech[k]||(st.tech[k]={red:0,green:0,gold:0});r[q]++}
+function recordTechnique(st,p,q,gk){const k=cont(p);st.tech=st.tech||{};const r=st.tech[k]||(st.tech[k]={red:0,green:0,gold:0});r[q]++;(st.sl=st.sl||[]).push([k,q,gk?vsGK(cont(gk),k)[0]:'n'])}
+// Registro LOCAL (no sale del móvil salvo que el jugador lo exporte): tiros por técnica, color, efecto del portero y duración de la tanda.
+function logMatch(st,mode,win){S.log=S.log||[];S.log.push({t:Date.now(),m:mode,d:st.t0?Math.round((Date.now()-st.t0)/1000):0,w:win?1:0,s:st.sl||[]});if(S.log.length>150)S.log.splice(0,S.log.length-150)}
 function saveTechniques(st){S.tech=S.tech||{};for(const k of CORD){if(!st.tech?.[k])continue;const r=S.tech[k]||(S.tech[k]={red:0,green:0,gold:0});for(const q of ['red','green','gold'])r[q]=(r[q]||0)+st.tech[k][q]}}
 
 function oneTap(el,ondown){return new Promise(res=>{const h=e=>{e.preventDefault();el.removeEventListener('pointerdown',h);res(ondown())};el.addEventListener('pointerdown',h)})}
@@ -345,7 +354,7 @@ const ownP=()=>owned().map(id=>BY[id]).filter(Boolean);
 function addCard(id){const isNew=!S.col.includes(id);S.own[id]=(S.own[id]||0)+1;if(isNew)S.col.push(id);return isNew}
 function autoLine(){const f=ownP().filter(p=>p.pos!='POR'),g=ownP().filter(p=>p.pos=='POR');S.line.sh=S.line.sh.filter(id=>S.own[id]>0&&BY[id].pos!='POR');for(const p of shuffle(f)){if(S.line.sh.length>=5)break;if(!S.line.sh.includes(p.id))S.line.sh.push(p.id)}if(!(S.line.gk&&S.own[S.line.gk]>0))S.line.gk=g[0]?g[0].id:null}
 const lineOk=()=>S.line.sh.length==5&&S.line.gk;
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};   // día LOCAL del jugador (antes UTC)
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)};
 
 /* ---------- economía (provisional, en revisión) ---------- */
@@ -396,12 +405,24 @@ function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosH
  <button class="btn g" id="io" style="margin-top:8px">💾 Copia de mi club (pasar a otro móvil o versión)</button>`);
  $('#play').onclick=()=>{ac();preMatch()};$('#friend').onclick=()=>window.friendMenu&&friendMenu();$('#mdemo').onclick=manitaDemo;$('#comp').onclick=compPreview;if($('#resume'))$('#resume').onclick=()=>{ac();roomResume()};$('#tr').onclick=()=>squad('train');$('#gd').onclick=guide;$('#io').onclick=clubIO;
  if(R.l.every(x=>x.done)&&!R.bonus)setTimeout(choose3,400)}
+// Validación estricta de un club importado: solo se aceptan campos conocidos, ids reales y números razonables.
+function validClub(r){if(!r||typeof r!=='object'||r.v!==1||!r.own||typeof r.own!=='object')return null;const int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;const ds=/^\d{4}-\d{2}-\d{2}$/;
+ const own={};for(const[k,v]of Object.entries(r.own)){const id=+k;if(BY[id]&&int(v,0,99)&&v>0)own[id]=v}
+ const col=[...new Set((Array.isArray(r.col)?r.col:[]).filter(id=>BY[id]))];Object.keys(own).forEach(id=>{if(!col.includes(+id))col.push(+id)});
+ const sellos={};if(r.sellos&&typeof r.sellos==='object')for(const[c,v]of Object.entries(r.sellos)){if(CO[c]&&v&&BY[v.p]&&ds.test(v.d))sellos[c]={p:v.p,d:v.d}}
+ const line=r.line&&Array.isArray(r.line.sh)?{sh:r.line.sh.filter(id=>own[id]&&BY[id].pos!='POR').slice(0,5),gk:own[r.line.gk]&&BY[r.line.gk].pos=='POR'?r.line.gk:null}:{sh:[],gk:null};
+ const st=r.stats&&typeof r.stats==='object'?r.stats:{};const txt=(t,n)=>String(t||'').replace(/[<>"'`]/g,'').slice(0,n);
+ const out=Object.assign(JSON.parse(JSON.stringify(S)),{v:1,club:txt(r.club,24)||'Mi club',fichas:int(r.fichas,0,1e6)?r.fichas:0,own,col,line,sellos,tandas:int(r.tandas,0,1e6)?r.tandas:0,wins:int(r.wins,0,1e6)?r.wins:0,first:false,
+  stats:{gold:int(st.gold,0,1e7)?st.gold:0,saves:int(st.saves,0,1e7)?st.saves:0,goals:int(st.goals,0,1e7)?st.goals:0},sec:{},done:{},pend:null});
+ if(r.std&&typeof r.std==='object'){const hx=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:undefined;out.std={banner:window.cleanBanner?cleanBanner(r.std.banner):'',estadio:txt(r.std.estadio,28),aficion:txt(r.std.aficion,24),c1:hx(r.std.c1),c2:hx(r.std.c2),c3:hx(r.std.c3),sh:hx(r.std.sh),goal:hx(r.std.goal),pat:['clasico','rayas','diagonal'].includes(r.std.pat)?r.std.pat:'clasico',amb:['clasico','tambores'].includes(r.std.amb)?r.std.amb:'clasico'};Object.keys(out.std).forEach(k=>out.std[k]===undefined&&delete out.std[k])}
+ if(r.tech&&typeof r.tech==='object'){out.tech={};CORD.forEach(k=>{const t=r.tech[k];if(t)out.tech[k]={red:int(t.red,0,1e6)?t.red:0,green:int(t.green,0,1e6)?t.green:0,gold:int(t.gold,0,1e6)?t.gold:0}})}
+ return Object.keys(own).length?out:null}
 function clubIO(){const x=Object.assign({},S);delete x.sec;const code='MANITA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(x))));
  const m=modal(`<h3>Copia de tu club</h3><p class="small" style="text-align:left">Copia este código y pégalo en MANITA en otro móvil o en la otra versión (Claude o web). Se pasan tu plantilla, fichas, sellos e historial.</p>
  <textarea id="ex" readonly style="width:100%;height:70px;font-size:11px;border-radius:10px;background:#0f1a13;color:#cfe;border:1px solid #3a4a3e">${code}</textarea><button class="btn" id="cp">📋 Copiar código</button>
  <div class="k" style="text-align:left;margin:14px 0 6px">CARGAR UN CLUB</div><textarea id="im" placeholder="Pega aquí el código MANITA1:…" style="width:100%;height:70px;font-size:16px;border-radius:10px;background:#0f1a13;color:#fff;border:1px solid #3a4a3e"></textarea><button class="btn g" id="ld">Cargar este club</button><div class="small" id="er" style="color:#ff8a7a;min-height:18px"></div><button class="btn g" id="cx">Cerrar</button>`);
  m.querySelector('#cx').onclick=()=>m.remove();m.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Código copiado')}catch(e){const t=m.querySelector('#ex');t.focus();t.select();toast('Selecciónalo y cópialo')}};
- m.querySelector('#ld').onclick=()=>{const er=m.querySelector('#er');let r;try{const v=m.querySelector('#im').value.trim();if(!v.startsWith('MANITA1:'))throw 0;r=JSON.parse(decodeURIComponent(escape(atob(v.slice(8)))));if(!r||r.v!==1||!r.own)throw 0}catch(e){er.textContent='Ese código no es válido.';return}
+ m.querySelector('#ld').onclick=()=>{const er=m.querySelector('#er');let r;try{const v=m.querySelector('#im').value.trim();if(!v.startsWith('MANITA1:'))throw 0;r=validClub(JSON.parse(decodeURIComponent(escape(atob(v.slice(8))))));if(!r)throw 0}catch(e){er.textContent='Ese código no es válido.';return}
   const c=modal(`<h3>¿Cargar «${esc(r.club||'club')}»?</h3><p>Sustituye al club que tienes ahora en este móvil (🪙 ${nf(r.fichas||0)} · ${(r.col||[]).length} futbolistas).</p><button class="btn" id="y">Sí, cargar</button><button class="btn g" id="n" style="margin-top:8px">No</button>`);
   c.querySelector('#n').onclick=()=>c.remove();c.querySelector('#y').onclick=()=>{r.sec={};S=r;S.first=false;save();if(window.cloudSave)cloudSave(true);c.remove();m.remove();toast('Club cargado');home()}}}
 /* =========================================================================
@@ -532,7 +553,8 @@ async function buy(k){if(busy)return;const cost=ECO[k];if(S.fichas<cost)return;b
  S.fichas-=cost;const items=got.map(p=>({p,isNew:addCard(p.id)}));save();   // primero se guarda, luego se enseña
  await openAnim(items,{key:k=='asegurado'?'jornada':k=='eleccion'?'pasaporte':'manita',title:k=='carta'?'Sobre de 1 carta':k=='tres'?'Sobre de 3 cartas':k=='eleccion'?'Elige 1 entre 3':'Nuevo asegurado',sub:items.length+(items.length>1?' futbolistas':' futbolista')});
  }finally{busy=false}packs()}
-async function choose3(){const R=retosHoy();if(R.bonus||$('.modal.daily-bonus'))return;const notOwned=PL.filter(p=>!S.col.includes(p.id));if(!notOwned.length){R.bonus=true;save();return}const ops=shuffle(notOwned).slice(0,3);
+async function choose3(){const R=retosHoy();if(R.bonus||$('.modal.daily-bonus'))return;const notOwned=PL.filter(p=>!S.col.includes(p.id));if(!notOwned.length){R.bonus=true;save();return}
+ if(!R.bops||!R.bops.every(id=>BY[id])){R.bops=shuffle(notOwned).slice(0,3).map(p=>p.id);save()}const ops=R.bops.map(id=>BY[id]);   // candidatos guardados: recargar no da otros
  const ch=await new Promise(res=>{const m=modal(`<img src="assets/manolo/trato.webp" alt="Roberto" style="width:100%;border-radius:12px;max-height:180px;object-fit:cover"><h3>¡Retos completados!</h3><p class="small">«Como premio, elija uno. Gratis. No se acostumbre.»</p><div class="grid">${ops.map(p=>`<button class="pc" data-c="${p.id}">${cardImg(p)}${esc(p.ap)}<br><span class="muted">${FAM[cfg(p).fam].n}</span></button>`).join('')}</div>`);m.classList.add('daily-bonus');m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();res(BY[+b.dataset.c])})});
  R.bonus=true;const isNew=addCard(ch.id);save();await openAnim([{p:ch,isNew}],{key:'pasaporte',title:'Premio de Roberto',sub:'1 futbolista'});home()}
 
@@ -637,7 +659,7 @@ function preMatch(){autoLine();if(!lineOk()){toast('Necesitas 5 lanzadores y un 
   <div class="k" style="text-align:left;margin:12px 0 6px">TU PORTERO CONTRA SUS LANZADORES</div><div class="who" style="text-align:left"><img src="${myG.face||myG.card}" alt=""><div><b>${esc(myG.ap)}</b><div class="muted">${gkLine(myG)}</div><div class="small">${rv.sh.map(p=>`${FAM[cont(p)].ic}${vsGK(cont(myG),cont(p))=='fuerte'?'▼':vsGK(cont(myG),cont(p))=='debil'?'▲':'='}`).join(' ')}</div></div></div>
   ${changed?'':'<button class="btn g" id="cg" style="margin-top:8px">🧤 Cambiar el portero (gasta tu cambio)</button>'}
   <button class="btn big" id="kick" style="margin-top:10px">¡A LA TANDA!</button><button class="btn g" id="bk" style="margin-top:8px">Volver</button>`;
-  m.querySelector('#kick').onclick=()=>{m.remove();if(cpu){rv.gk=cpu.gk;const r=modal(`<div class="k">EL RIVAL TAMBIÉN HA CAMBIADO</div><h3>Entra ${esc(cpu.gk.ap)}</h3><p class="small">${gkLine(cpu.gk)}. Ha visto tus ${CN[cpu.why]} y ha cambiado a la vez que tú.</p><button class="btn" id="ok">A jugar</button>`);r.querySelector('#ok').onclick=()=>{r.remove();match(rv)}}else match(rv)};m.querySelector('#bk').onclick=()=>m.remove();
+  m.querySelector('#kick').onclick=()=>{if(m.dataset.go)return;m.dataset.go=1;m.remove();if(cpu){rv.gk=cpu.gk;const r=modal(`<div class="k">EL RIVAL TAMBIÉN HA CAMBIADO</div><h3>Entra ${esc(cpu.gk.ap)}</h3><p class="small">${gkLine(cpu.gk)}. Ha visto tus ${CN[cpu.why]} y ha cambiado a la vez que tú.</p><button class="btn" id="ok">A jugar</button>`);r.querySelector('#ok').onclick=()=>{r.remove();match(rv)}}else match(rv)};m.querySelector('#bk').onclick=()=>m.remove();
   const rg=m.querySelector('#rgl');if(rg)rg.onclick=e=>{e.preventDefault();guide()};
   const cg=m.querySelector('#cg');if(cg)cg.onclick=()=>{const pool=ownP().filter(p=>p.pos=='POR'&&p.id!=S.line.gk);if(!pool.length){toast('No tienes más porteros');return}
    const m2=modal(`<h3>¿Qué portero entra?</h3><div class="grid">${pool.map(p=>`<button class="pc" data-in="${p.id}">${cardImg(p)}${esc(p.ap)}<span class="fm">🧤</span></button>`).join('')}</div><button class="btn g" id="c2" style="margin-top:10px">Cancelar</button>`);m2.querySelector('#c2').onclick=()=>m2.remove();
@@ -672,9 +694,9 @@ function mkArena(ov){const R=ov.querySelector('.arenaStage'),q=c=>R.querySelecto
  let P={},K={},KU={},run=0;const pre=a=>a.forEach(u=>{if(u){const i=new Image();i.src=u}});pre(Object.values(AGEN));
  const A={scene:R,
   pair(shooter,keeper,kit){P=ART_P[shooter.id]||{};K=ART_K[keeper.id]||{};KU={};pre([P.back,P.kick,P.celebrate,K.ready,K.diveLeft,K.diveRight,K.catch,K.celebrate]);nm.textContent='';A.reset();
-   if(kit&&window.kitURL){const my=run,nmS=shooter.ap.split(' ').slice(-1)[0],num=dorsalOf(shooter);
-    kitURL(P.kb||'striker',kit,nmS,num).then(u=>{if(u){KU.back=u;if(run===my&&R.dataset.phase=='aim')st.src=u}});
-    if(P.kk)kitURL(P.kk,kit,nmS,num).then(u=>{if(u)KU.kick=u});if(P.kc)kitURL(P.kc,kit,nmS,num).then(u=>{if(u)KU.celebrate=u})}},
+   if(kit&&window.kitURL){const my=run,ku=KU,nmS=shooter.ap.split(' ').slice(-1)[0],num=dorsalOf(shooter);   // ku: solo escribe en la equipación de ESTE lanzador
+    kitURL(P.kb||'striker',kit,nmS,num).then(u=>{if(u&&KU===ku){ku.back=u;if(run===my&&R.dataset.phase=='aim')st.src=u}});
+    if(P.kk)kitURL(P.kk,kit,nmS,num).then(u=>{if(u&&KU===ku)ku.kick=u});if(P.kc)kitURL(P.kc,kit,nmS,num).then(u=>{if(u&&KU===ku)ku.celebrate=u})}},
   async stadium(goal){if(!goal||!window.kitURL||/^#e9e5d7$/i.test(goal))return;const u=await kitURL('stadium',{goal});if(u)R.querySelector('.arenaBackground').src=u},
   banner(t){t=String(t||'').slice(0,24);bn.textContent=t;bn.hidden=!t},
   reset(){run++;R.dataset.phase='aim';rs.hidden=true;rs.textContent='';rs.className='arenaResult';st.src=KU.back||P.back||AGEN.striker;st.className='arenaStriker';kp.src=K.ready||AGEN.ready;kp.className='arenaKeeper';kp.style.cssText='';sh.style.left='var(--keeper-x)';sh.style.top='var(--keeper-y)';bl.className='arenaBall';bl.style.cssText='';R.querySelectorAll('.atg').forEach(b=>b.setAttribute('aria-pressed','false'))},
@@ -702,52 +724,57 @@ const L_=window.M2L||{},T_=window.M2T||{},seenL={};
 function lineShot(p,out,q){const l=L_[p.id]||{};const pers=out=='gol'?l.g:l.f;const gen=out=='gol'?(q=='gold'?T_.gold:T_.gol):out=='parada'?T_.parada:T_.fuera;const k=p.id+out;if(pers&&(!seenL[k]||Math.random()<.55)){seenL[k]=1;return pers}return pick(gen||[''])}
 function lineKeep(g,out){const l=L_[g.id]||{};if(out=='parada')return l.p&&Math.random()<.75?l.p:pick(T_.parada);if(out=='gol')return l.e&&Math.random()<.6?l.e:pick(T_.gol);return pick(T_.fuera)}
 async function titoSay(pn,t,ms=1700){if(!t)return;const d=document.createElement('div');d.className='tito';d.innerHTML='<img src="assets/tito/avatar.webp" alt=""><span></span>';d.querySelector('span').textContent=t;pn.appendChild(d);await wait(ms)}
-async function match(rv){const ov=document.createElement('div');ov.id='match';document.body.appendChild(ov);
+// Un sello nuevo es un pequeño logro: destello dorado + golpe de tampón, rápido (≈1 s) y sin parar la tanda.
+function stampFx(c){try{const d=document.createElement('div');d.className='stampfx';d.innerHTML=`<b>${(CO[c]||{}).f||'🛂'}</b><span></span><small>NUEVO PAÍS</small>`;d.querySelector('span').textContent=(CO[c]||{}).n||c;document.body.appendChild(d);setTimeout(()=>d.remove(),1500);
+ const a=ac();if(a&&!S.mute){const t=a.currentTime;[[523,.0],[659,.08],[784,.16]].forEach(([f,dt])=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+dt);g.gain.exponentialRampToValueAtTime(.12,t+dt+.02);g.gain.exponentialRampToValueAtTime(.001,t+dt+.35);o.connect(g);g.connect(a.destination);o.start(t+dt);o.stop(t+dt+.4)})}}catch(e){}}
+async function match(rv){if($('#match'))return;const ov=document.createElement('div');ov.id='match';document.body.appendChild(ov);
  const me={sh:S.line.sh.map(id=>BY[id]),gk:BY[S.line.gk],res:[]},op={sh:rv.sh,gk:rv.gk,res:[]};
- const tally=a=>a.filter(x=>x=='gol').length;const st={gold:0,saves:0,goals:0,newSeals:[],run:retosHoy().run||0};
- ov.innerHTML=`<div class="sb"><div class="tm">${esc(S.club)}</div><div style="text-align:center"><div class="sc" id="sc">0 – 0</div><div class="dots" id="d1"></div><div class="dots" id="d2"></div></div><div class="tm" style="text-align:right">${esc(rv.name)}</div></div>
+ const tally=a=>a.filter(x=>x=='gol').length;const st={gold:0,saves:0,goals:0,newSeals:[],pend:{},t0:Date.now(),run:retosHoy().run||0};
+ ov.innerHTML=`<div class="sb"><button class="quit" id="quit" aria-label="Salir del partido">✕</button><div class="tm">${esc(S.club)}</div><div style="text-align:center"><div class="sc" id="sc">0 – 0</div><div class="dots" id="d1"></div><div class="dots" id="d2"></div></div><div class="tm" style="text-align:right">${esc(rv.name)}</div></div>
  ${arenaHTML()}
  <div class="panel" id="pn"></div>`;
- const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};const pn=ov.querySelector('#pn');AR.banner((S.std&&S.std.banner)||('¡Vamos '+(S.club||'equipo')+'!'));const KMY=window.kitOf?kitOf(S.std,false):null,KRV=window.kitOf?kitOf(rv.kit||(rv.kit=pick(kitPresets)),true,S.std||{}):null;AR.stadium((S.std||{}).goal);
+ const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};const pn=ov.querySelector('#pn');const alive=()=>document.body.contains(ov);
+ ov.querySelector('#quit').onclick=()=>{const m=modal(`<h3>¿Abandonar la tanda?</h3><p class="small">Si sales ahora no se cuenta la tanda: ni fichas, ni sellos, ni retos.</p><button class="btn" id="y">Salir</button><button class="btn g" id="n" style="margin-top:8px">Seguir jugando</button>`);m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{m.remove();if(window.drums)drums(false);ov.remove();home()}};
+ AR.banner((S.std&&S.std.banner)||('¡Vamos '+(S.club||'equipo')+'!'));const KMY=window.kitOf?kitOf(S.std,false):null,KRV=window.kitOf?kitOf(rv.kit||(rv.kit=pick(kitPresets)),true,S.std||{}):null;AR.stadium((S.std||{}).goal);
  const dots=()=>{const row=(a,el)=>{const arr=a.length<=5?a:a.slice(-5);ov.querySelector(el).innerHTML=Array.from({length:5},(_,i)=>`<i class="${arr[i]=='gol'?'g':arr[i]?'f':''}"></i>`).join('')};row(me.res,'#d1');row(op.res,'#d2');ov.querySelector('#sc').textContent=`${tally(me.res)} – ${tally(op.res)}`};dots();
  const over=()=>{const a=me.res,b=op.res,x=tally(a),y=tally(b);if(a.length<5||b.length<5)return false;return a.length==b.length&&x!=y};
  async function anim(sd,sq,kd,kq,out){whistle();await wait(450);kick();await AR.play(sd,sq,kd,out);
   if(out=='parada'){SND.hit&&SND.hit()}else if(out=='fuera'){post()}else{SND.applause&&SND.applause(1.6,sq=='gold'?1.2:.8)}
   await wait(1300);AR.reset()}
- const seal=p=>{p.nacs.forEach(n=>{if(!S.sellos[n]){S.sellos[n]={p:p.id,d:today()};st.newSeals.push(n);toast(`🛂 Nuevo sello: ${(CO[n]||{}).f||''} ${(CO[n]||{}).n||n}`)}})};
+ const seal=p=>{p.nacs.forEach(n=>{if(!S.sellos[n]&&!st.pend[n]){st.pend[n]=p.id;st.newSeals.push(n);stampFx(n)}})};   // se confirman al terminar la tanda
  const colorTxt=q=>q=='gold'?'<span class="dG">DORADO</span>':q=='green'?'<span class="dV">VERDE</span>':'<span class="dR">ROJO</span>';
- const dirPick=(ban,limit)=>new Promise(res=>{let done=false,tmo=null;const go=d=>{if(done||d===ban)return;done=true;clearTimeout(tmo);ov.querySelectorAll('.atg').forEach(t=>{t.classList.remove('on');t.onclick=null});scene.onpointerdown=scene.onpointerup=null;AR.mark(d);res(d)};
+ const dirPick=(ban,limit,what)=>new Promise(res=>{let done=false,tmo=null;const go=d=>{if(done||d===ban)return;done=true;clearTimeout(tmo);ov.querySelectorAll('.atg').forEach(t=>{t.classList.remove('on');t.onclick=null});scene.onpointerdown=scene.onpointerup=null;AR.mark(d);res(d)};
   pn.insertAdjacentHTML('beforeend',`<div class="dirs">${['⬅ Izquierda','⬆ Centro','Derecha ➡'].map((t,k)=>`<button data-d="${k}">${t}</button>`).join('')}</div><div class="small muted" style="text-align:center">También puedes tocar la portería o deslizar el dedo hacia ella.</div>`);
   ov.querySelectorAll('.atg').forEach(t=>{t.classList.add('on');t.onclick=()=>go(+t.dataset.t)});pn.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go(+b.dataset.d));
   let sx=0,sy=0;scene.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};scene.onpointerup=e=>{if(sy-e.clientY<30)return;go(AR.pickX(e.clientX))};
-  if(limit){const cd=document.createElement('div');cd.className='small';cd.style.cssText='text-align:center;color:#e7c27a';pn.appendChild(cd);let left=Math.round(limit/1000);const tick2=()=>{if(done)return;cd.textContent=`Si no eliges en ${left} s, te quedas en el centro`;left--;if(left<0){toast('Sin elegir: centro');go(1)}else tmo=setTimeout(tick2,1000)};tick2()}});
+  if(limit){const cd=document.createElement('div');cd.className='small';cd.style.cssText='text-align:center;color:#e7c27a';pn.appendChild(cd);let left=Math.round(limit/1000);const tick2=()=>{if(done)return;cd.textContent=`Si no eliges en ${left} s, ${what||'te quedas'} al centro`;left--;if(left<0){toast('Sin elegir: centro');go(1)}else tmo=setTimeout(tick2,1000)};tick2()}});
  await exteriorIntro(S.club||'Tu club',rv.name,(S.std||{}).estadio);if(window.drums)drums((S.std||{}).amb=='tambores');let i=0;const myDirs=[];
  while(!over()){
   // ---- tiras tú
   const sh=me.sh[i%5];AR.pair(sh,op.gk,KMY);
   pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>Tira ${esc(sh.ap)}</b><div class="muted">${FAM[cfg(sh).fam].ic} ${traits(sh)[0]}</div></div></div><div class="k" style="text-align:center">1 · ¿DÓNDE TIRAS?</div>`;
-  const sd=await dirPick();pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>${esc(sh.ap)}</b><div class="muted">Tiras ${['a la izquierda','al centro','a la derecha'][sd]}${sd==1?'':''}</div></div></div><div id="mg"></div>`;
+  const sd=await dirPick(null,20000,'tiras');if(!alive())return;pn.innerHTML=`<div class="who"><img src="${sh.face||sh.card}" alt=""><div><b>${esc(sh.ap)}</b><div class="muted">Tiras ${['a la izquierda','al centro','a la derecha'][sd]}${sd==1?'':''}</div></div></div><div id="mg"></div>`;
   ov.classList.add('mgon');setTimeout(fit,260);const sq=await runMechanic(pn.querySelector('#mg'),sh,sd,op.gk);ov.classList.remove('mgon');setTimeout(fit,260);const kd=cpuDir(myDirs);myDirs.push(sd);const out=resolve(sd,sq,kd);const kq='green';
   pn.innerHTML=`<div class="res">Tu tiro: ${colorTxt(sq)}</div><div class="small muted" style="text-align:center">${esc(op.gk.ap)} se tira ${['a la izquierda','al centro','a la derecha'][kd]}</div>`;
-  await anim(sd,sq,kd,kq,out);me.res.push(out);dots();recordTechnique(st,sh,sq);
-  if(sq=='gold'){st.gold++;retoAdd('gold')}
-  if(out=='gol'){st.goals++;seal(sh);st.run++;retoAdd('racha',st.run,true)}else st.run=0;
+  await anim(sd,sq,kd,kq,out);me.res.push(out);dots();recordTechnique(st,sh,sq,op.gk);if(!alive())return;
+  if(sq=='gold')st.gold++;
+  if(out=='gol'){st.goals++;seal(sh);st.run++;st.best=Math.max(st.best||0,st.run)}else st.run=0;
   if(over())break;
   // ---- paras tú
   const os=op.sh[i%5];AR.pair(os,me.gk,KRV);
   pn.innerHTML=`<div class="who"><img src="${os.face||os.card}" alt=""><div><b>Tira ${esc(os.ap)}</b><div class="muted">Paras tú con ${esc(me.gk.ap)} · ${FAM[cfg(me.gk).fam].ic} ${FAM[cfg(me.gk).fam].n}</div></div></div><div class="k" style="text-align:center">¿A QUÉ LADO TE TIRAS?</div>`;
   const sd2=botDir(),sq2=botShot(os,me.gk);const ban=null;{const v=vsGK(cont(me.gk),cont(os));pn.insertAdjacentHTML('beforeend',`<div class="small" style="text-align:center;color:${v=='fuerte'?'#8fe0ae':v=='debil'?'#ff8a7a':'#cdb98f'}">${v=='fuerte'?'Tu portero le complica la técnica ('+FAM[cont(os)].n+')':v=='debil'?'Ojo: su técnica ('+FAM[cont(os)].n+') le va bien contra tu portero':'Emparejamiento neutro'}</div>`)}
-  const kd2=await dirPick(ban,12000);
+  const kd2=await dirPick(ban,12000);if(!alive())return;
   const out2=resolve(sd2,sq2,kd2);const kq2=out2=='parada'&&sq2=='gold'?'gold':'green';
   pn.innerHTML=`<div class="res">${kd2===sd2?'¡Acertaste el lado!':'Te tiraste '+['a la izquierda','al centro','a la derecha'][kd2]}</div><div class="small muted" style="text-align:center">${esc(os.ap)} tira ${['a la izquierda','al centro','a la derecha'][sd2]}: ${colorTxt(sq2)}</div>`;
-  await anim(sd2,sq2,kd2,kq2,out2);op.res.push(out2);dots();
-  if(out2=='parada'){st.saves++;seal(me.gk);retoAdd('saves')}
+  await anim(sd2,sq2,kd2,kq2,out2);if(!alive())return;op.res.push(out2);dots();
+  if(out2=='parada'){st.saves++;seal(me.gk)}
   i++}
  // ---- final
- if(window.drums)drums(false);const win=tally(me.res)>tally(op.res);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;saveTechniques(st);
+ if(window.drums)drums(false);Object.entries(st.pend).forEach(([c,id])=>{if(!S.sellos[c])S.sellos[c]={p:id,d:today()}});const win=tally(me.res)>tally(op.res);logMatch(st,'cpu',win);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;saveTechniques(st);
  const R=retosHoy();R.run=st.run;S.dayT[today()]=(S.dayT[today()]||0)+1;const full=S.dayT[today()]<=ECO.fullTandas;
  let pay=(win?ECO.win:ECO.lose)+st.gold*ECO.gold+st.saves*ECO.save;if(!full)pay=Math.round(pay/2);S.fichas+=pay;S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'cpu',r:rv.name+' (máquina)',a:tally(me.res),b:tally(op.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);save();
- retoAdd('tandas');if(win)retoAdd('wins');if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);
+ retoAdd('tandas');if(win)retoAdd('wins');if(st.gold)retoAdd('gold',st.gold);if(st.saves)retoAdd('saves',st.saves);if(st.best)retoAdd('racha',st.best,true);if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);
  try{win?(SND.motif&&SND.motif()):0}catch(e){}
  ov.innerHTML=`<div class="panel" style="justify-content:center;text-align:center;padding-top:max(24px,env(safe-area-inset-top))"><img src="assets/tito/${win?'victoria':'derrota'}.webp" alt="Tito Pizarra" style="width:100%;max-height:34svh;object-fit:cover;object-position:50% 20%;border-radius:16px">
   <div style="font:900 34px Georgia,serif;color:${win?'var(--gold2)':'#e7d3c0'}">${win?'¡VICTORIA!':'DERROTA'}</div><div style="font:700 22px Georgia,serif">${tally(me.res)} – ${tally(op.res)}</div>
