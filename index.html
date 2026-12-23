@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>MANITA · Penaltis</title>
+<title>MANITA · Un gol, un país</title>
 <style>
 :root{--bg:#0c0909;--card:#1a1312;--line:#3a2a22;--gold:#e7c27a;--gold2:#f2d48f;--gar:#7a1f2d;--txt:#f3e6c8;--mut:#b8a27e;--green:#4cc477;--red:#e2574c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -189,6 +189,7 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 @keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) rotate(-8deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.stampfx{animation:none;opacity:1;transform:translate(-50%,-50%)}}
 .go.cding{filter:saturate(.75)}.go .cdn{display:inline-block;font:900 34px/1 system-ui;margin:-12px 0;letter-spacing:.02em;animation:cdpop .3s ease-out}.go .cdn.pum{color:#0d4a2a}#match .go.popgo,#tmg .go.popgo,.go.popgo{animation:cdpop .3s ease-out}@keyframes cdpop{from{transform:scale(1.7);opacity:0}35%{opacity:1}to{transform:scale(1);opacity:1}}
+.motto{text-align:center;margin:2px 0 10px}.motto b{display:block;font:italic 800 22px Georgia,serif;color:var(--gold2);letter-spacing:.01em}.motto span{display:block;font:600 12px system-ui;color:#b8a582;letter-spacing:.04em;margin-top:2px}
 #match .arenaStriker.runup{animation:runup .19s ease-in-out infinite alternate}@keyframes runup{from{translate:0 0}to{translate:0 -1.6%}}
 </style><link rel="stylesheet" href="manita-card.css?v=1"></head><body><div id="app"></div>
 <script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manita-stats.js?v=1"></script><script src="manita-card.js?v=1"></script><script src="manim.js?v=8"></script><script src="world.js?v=1"></script><script src="kit.js?v=1"></script>
@@ -431,7 +432,7 @@ function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosH
  else if(dup)tip=['alerta',`Tienes ${dup} repetido${dup>1?'s':''}. En la Tienda, «Intercambio», Roberto te los cambia por futbolistas.`];
  else if(nSel<3)tip=['analisis','Marca con futbolistas distintos para sellar más países. Cámbialos en «Plantilla».'];
  else tip=['victoria','Cumple los retos de hoy y gana fichas para el próximo sobre.'];
- paint(`<div class="card coach"><img src="assets/tito/avatar.webp" alt="Tito Pizarra"><div><div class="k">TITO PIZARRA · LO SIGUIENTE</div><div style="font-size:14px;line-height:1.4;margin-top:3px">${tip[1]}</div></div></div>
+ paint(`<div class="motto"><b>Un gol, un país.</b><span>Conquista el mundo a penaltis · llevas ${nSel} ${nSel==1?'país':'países'}</span></div><div class="card coach"><img src="assets/tito/avatar.webp" alt="Tito Pizarra"><div><div class="k">TITO PIZARRA · LO SIGUIENTE</div><div style="font-size:14px;line-height:1.4;margin-top:3px">${tip[1]}</div></div></div>
  ${(typeof NET!=='undefined'&&NET.me&&NET.me.code&&!NET.me.left&&!NET.me.done&&Date.now()-(NET.me.at||0)<2*36e5)?`<button class="btn big" id="resume" style="background:linear-gradient(#ffd76a,#e0a92e);color:#231a05">⏯ VOLVER AL PARTIDO · ${esc(NET.me.code)}</button>`:''}
  <button class="btn big" id="friend">🤝 JUGAR CONTRA UN AMIGO</button>
  <div class="row"><button class="btn g" id="play">🤖 Contra la máquina</button><button class="btn g" id="qk" disabled title="Próximamente">🌍 Online rápido<br><small style="font-weight:500">próximamente</small></button></div>
@@ -557,7 +558,7 @@ function guide(){const ov=document.createElement('div');ov.className='lobby';doc
    BIENVENIDA: nombre del club → sobre de bienvenida → primera tanda
    ========================================================================= */
 function welcome(){app.innerHTML=`<div class="wrap" style="padding-top:max(24px,env(safe-area-inset-top));gap:14px"><img src="assets/tito/bienvenida.webp" alt="Tito Pizarra" style="width:100%;border-radius:18px;max-height:42svh;object-fit:cover;object-position:50% 20%">
- <div style="text-align:center"><div style="font:900 34px Georgia,serif;color:var(--gold2);letter-spacing:.06em">MANITA</div><div style="font:600 17px Georgia,serif;margin-top:4px">Conquista el mundo a base de penaltis.</div></div>
+ <div style="text-align:center"><div style="font:900 34px Georgia,serif;color:var(--gold2);letter-spacing:.06em">MANITA</div><div style="font:italic 800 24px Georgia,serif;margin-top:6px;color:#f5e6c4">Un gol, un país.</div><div style="font:600 15px Georgia,serif;margin-top:4px;color:#cdb98f">Conquista el mundo a penaltis.</div></div>
  <div class="card" style="font-size:14px;line-height:1.5">«Soy Tito Pizarra, tu entrenador. Esto va así: <b>abres sobres</b>, <b>descubres futbolistas</b>, <b>tiras penaltis</b> y cada gol <b>sella un país</b> en tu pasaporte. ¿Cómo se llama tu club?»</div>
  <input class="name" id="cn" maxlength="24" placeholder="Nombre de tu club" value="${esc(S.club)}"><button class="btn big" id="go">Abrir mi sobre de bienvenida</button></div>`;
  $('#go').onclick=async()=>{const n=$('#cn').value.trim();if(!n){$('#cn').focus();toast('Ponle nombre a tu club');return}ac();S.club=n;
@@ -765,7 +766,7 @@ function lineShot(p,out,q){const l=L_[p.id]||{};const pers=out=='gol'?l.g:l.f;co
 function lineKeep(g,out){const l=L_[g.id]||{};if(out=='parada')return l.p&&Math.random()<.75?l.p:pick(T_.parada);if(out=='gol')return l.e&&Math.random()<.6?l.e:pick(T_.gol);return pick(T_.fuera)}
 async function titoSay(pn,t,ms=1700){if(!t)return;const d=document.createElement('div');d.className='tito';d.innerHTML='<img src="assets/tito/avatar.webp" alt=""><span></span>';d.querySelector('span').textContent=t;pn.appendChild(d);await wait(ms)}
 // Un sello nuevo es un pequeño logro: destello dorado + golpe de tampón, rápido (≈1 s) y sin parar la tanda.
-function stampFx(c){try{const d=document.createElement('div');d.className='stampfx';d.innerHTML=`<b>${(CO[c]||{}).f||'🛂'}</b><span></span><small>NUEVO PAÍS</small>`;d.querySelector('span').textContent=(CO[c]||{}).n||c;document.body.appendChild(d);setTimeout(()=>d.remove(),1500);
+function stampFx(c){try{const d=document.createElement('div');d.className='stampfx';d.innerHTML=`<b>${(CO[c]||{}).f||'🛂'}</b><span></span><small>UN GOL, UN PAÍS</small>`;d.querySelector('span').textContent=(CO[c]||{}).n||c;document.body.appendChild(d);setTimeout(()=>d.remove(),1500);
  const a=ac();if(a&&!S.mute){const t=a.currentTime;[[523,.0],[659,.08],[784,.16]].forEach(([f,dt])=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+dt);g.gain.exponentialRampToValueAtTime(.12,t+dt+.02);g.gain.exponentialRampToValueAtTime(.001,t+dt+.35);o.connect(g);g.connect(a.destination);o.start(t+dt);o.stop(t+dt+.4)})}}catch(e){}}
 async function match(rv){if($('#match'))return;const ov=document.createElement('div');ov.id='match';document.body.appendChild(ov);
  const me={sh:S.line.sh.map(id=>BY[id]),gk:BY[S.line.gk],res:[]},op={sh:rv.sh,gk:rv.gk,res:[]};
