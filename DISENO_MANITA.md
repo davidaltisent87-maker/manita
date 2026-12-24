@@ -42,6 +42,11 @@ Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Ent
 - Proceso: ChatGPT escribe en tandas de 10, Claude revisa la coherencia con la bio, el apodo y las frases existentes, y David da el visto bueno.
 - Ya hay avisos en la app (ficha, pasaporte, reglamento y final de tanda). No hay ninguna historia escrita todavía.
 
+- Con el cromo se lee una presentación corta; la historia completa se desbloquea al sellar el país. Mientras no haya versión corta propia, se muestran las dos primeras frases.
+
+## 5b. Medias
+- Las medias y atributos actuales son provisionales. Cuando estén los 198 futbolistas, David, ChatGPT y Claude calibrarán juntos todas las medias, midiendo al milímetro el equilibrio competitivo. Las estadísticas van siempre separadas de las imágenes.
+
 ## 6. Monetización
 - No se venden sobres con dinero real (riesgo de pagar para ganar y riesgo legal, al poder disputarse los cromos).
 - Futuro: cromos dorados u holográficos con las mismas estadísticas, pase de temporada cosmético, anuncios voluntarios fuera de las tandas, club sin anuncios, patrocinadores locales y merchandising.
