@@ -66,6 +66,15 @@ Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Ent
 - **Completar el álbum:** trofeo de conquistador, fecha grabada, escudo conmemorativo y celebración. Más adelante, competiciones especiales para quien ya lo ha completado.
 - Lema reservado para la segunda generación: «El mundo se conquista. Las leyendas permanecen.»
 
+## 7b. Idea de fondo: La Carrera Mundial (NO implementar todavía)
+- Sustituiría a las ligas tradicionales. Competición entre amigos con fecha de fin: «Quien más países conquiste en X días, gana».
+- Un jugador crea la carrera (1 semana, 2 semanas o 1 mes) y comparte un código. De 5 a 100 participantes o más.
+- Todos empiezan a 0: solo cuentan los países sellados durante la carrera con cromos conseguidos durante la carrera. El pasaporte general no se toca.
+- Un punto por país nuevo sellado (gol con un lanzador o parada con un portero). En caso de empate gana quien llegó antes.
+- Clasificación en directo, notificaciones moderadas (te han adelantado, quedan 2 días, final) y podio con trofeo y registro permanente.
+- Antitrampas: como mucho 1 fichaje por semana entre las mismas dos personas, cuentas verificadas y sin premios en dinero.
+- Requiere servidor. Voz y vídeo solo en partidos privados con amigos (la voz ya está de prueba en el modo amigo de la web).
+
 ## 8. Prioridades actuales
 1. Los 198 futbolistas originales.
 2. Pulir los cinco minijuegos.
