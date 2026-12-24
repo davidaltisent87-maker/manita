@@ -46,6 +46,7 @@ function wire(conn,pending){if(!pending){if(NET.conn&&NET.conn!==conn){try{NET.c
  conn.on('open',()=>{if(NET.conn===conn){send();NET.view&&NET.view()}else if(pending){try{conn.send({t:'hello',code:NET.me&&NET.me.code})}catch(e){}}});
  conn.on('data',m=>{if(!NET.me||!m)return;
   if(m.t==='full'){if(NET.me.role=='g'&&!NET.me.opp){NET.full=true}try{conn.close()}catch(e){}return}
+  if(m.t==='rx'){if(conn===NET.conn&&window.VOZ)VOZ.react(m.e);return}
   if(m.t!=='doc'||!m.d)return;const d=m.d;if(d.code!==NET.me.code||typeof d.uid!=='string'||d.role===NET.me.role)return;
   if(NET.me.role=='h'){if(d.role!=='g')return;
    if(NET.me.opp&&d.uid!==NET.me.opp){try{conn.send({t:'full'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return}   // tercer participante: fuera
@@ -253,7 +254,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
  let replay=!!resume,aborted=false;
  // Si el rival abandona mientras eliges o chutas, se cierra en el acto (sin esperar a tu cuenta atrás). Los países ya sellados con tiros válidos se quedan.
  let finished=false;NET.view=()=>{if(finished||!live()||!NET.opp||!NET.opp.left||NET.opp.n!==n)return;finished=true;const key=me.code+':'+n;S.done=S.done||{};if(!S.done[key]){applySeals();S.done[key]=Date.now();save()}crowd(false);if(window.drums)drums(false);ov.remove();toast('El rival salió antes de terminar. Sin premio de tanda; los países que sellaste se quedan.');roomLeave()};if(!resume)await exteriorIntro((isHome?S.club:o0.club)||'Local',(isHome?o0.club:S.club)||'Visitante',isHome?(S.std||{}).estadio:o0.est);crowd(true);if(isHome&&window.drums)drums((S.std||{}).amb=='tambores');
- for(let i=0;!over()&&!aborted;i++){
+ for(let i=0;live()&&!over()&&!aborted;i++){
   const iShoot=(i%2==0)==isHome,t=Math.floor(i/2),shP=iShoot?mySh[t%5]:oppSh[t%5],K='s'+me.code+n+'_'+i;
   if(replay&&!(NET.me.r[i]&&NET.opp.r&&NET.opp.r[i]))replay=false;
   AR.pair(shP,iShoot?oppGK:myGK,iShoot?KMY:KOP);
@@ -283,6 +284,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
   dots();
   if(!live())return;if(!replay&&NET.opp&&NET.opp.left&&!over()){aborted='left';break}}
  crowd(false);if(window.drums)drums(false);
+ if(!live())return;
  if(aborted===true||aborted==='cancel'||aborted==='left'||aborted==='timeout'){
   ov.remove();NET.view=null;save();
   if(aborted==='timeout'){toast('Conexión interrumpida. Puedes volver al partido desde Inicio.');home();return}
