@@ -47,6 +47,11 @@ Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Ent
 ## 5b. Medias
 - Las medias y atributos actuales son provisionales. Cuando estén los 198 futbolistas, David, ChatGPT y Claude calibrarán juntos todas las medias, midiendo al milímetro el equilibrio competitivo. Las estadísticas van siempre separadas de las imágenes.
 
+## 5c. Identidad visual (norma obligatoria)
+- Escudo oficial: la M dorada con laureles (assets/brand/manita-escudo-oficial.png). Sustituye al logo anterior en la app: cabecera, bienvenida, sobres, reverso de cromos, cabecera de todas las cartas, favicon e icono de la app (192/512).
+- **Los 198 futbolistas deben llevar el escudo en el pecho de su camiseta**, porteros y lanzadores, con libertad de colores y diseños, sin tocar las caras aprobadas. El catálogo no se da por terminado hasta que todos cumplan.
+- Estado (24-12-2026): con escudo en el pecho, Dara Vannak (KH-001) y Kellan Joseph (VC-001). Pendientes de la revisión global de vestimenta: el resto de retratos (los 109 originales y los lotes 2 a 6, salvo esos dos). Se hará con edición de imagen que conserve rasgos, no pegando el logo encima.
+
 ## 6. Monetización
 - No se venden sobres con dinero real (riesgo de pagar para ganar y riesgo legal, al poder disputarse los cromos).
 - Futuro: cromos dorados u holográficos con las mismas estadísticas, pase de temporada cosmético, anuncios voluntarios fuera de las tandas, club sin anuncios, patrocinadores locales y merchandising.

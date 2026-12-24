@@ -266,7 +266,7 @@ const sub=(html,on=true,top=false)=>{const s=root.querySelector('.mx-sub');if(ht
 const preload=srcs=>Promise.all(srcs.filter(Boolean).map(s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=s;if(i.complete)r()})));
 const A=s=>CFG.base+s;
 
-function cardBlock(L,p,{back=false}={}){const w=el(L,'mx-cardw');w.innerHTML=`<div class="mx-glow"></div><div class="mx-card" style="transform:rotateY(${back?180:70}deg) translateZ(-220px)"><div class="f">${window.MANITA_CARD?MANITA_CARD.render(p,{src:A(p.card)}):`<img src="${A(p.card)}" alt="${esc(p.ap)}">`}</div><div class="b"><img src="${A('assets/mano/base.webp')}" alt=""></div></div>`;return w}
+function cardBlock(L,p,{back=false}={}){const w=el(L,'mx-cardw');w.innerHTML=`<div class="mx-glow"></div><div class="mx-card" style="transform:rotateY(${back?180:70}deg) translateZ(-220px)"><div class="f">${window.MANITA_CARD?MANITA_CARD.render(p,{src:A(p.card)}):`<img src="${A(p.card)}" alt="${esc(p.ap)}">`}</div><div class="b"><img src="${A('assets/brand/escudo.webp')}" alt=""></div></div>`;return w}
 function infoBlock(L,p){const nat=(p.paises||[]).join(' · ');return el(L,'mx-info',`<div class="n">${esc(p.ap)}</div><div class="a">«${esc(p.apodo||'')}»</div><div class="d">${p.stage?esc(p.stage.d):(POSN[p.pos]||p.pos)} · ${esc(nat)}${p.pen?` · ${p.pen} % penaltis`:''}</div>`)}
 async function showCard(w,info,variant){const c=w.querySelector('.mx-card'),g=w.querySelector('.mx-glow');const from=variant==1?'rotateY(-70deg) translateX(-30%)':variant==2?'rotateX(55deg) translateY(30%)':'rotateY(70deg) translateZ(-220px)';
  c.style.transition='none';c.style.transform=from;c.style.filter='blur(6px) brightness(2)';void c.offsetWidth;c.style.transition='';c.style.opacity=1;c.style.transform='none';c.style.filter='none';g.style.opacity=1;SND.reveal();
@@ -275,7 +275,7 @@ async function showCard(w,info,variant){const c=w.querySelector('.mx-card'),g=w.
 /* ================= FICHAJE ================= */
 async function fichaje({p,club,roberto,tito}){if(running)return;running=true;SND.unlock();
  const L=mount();const reduced=CFG.reduced();const variant=Math.floor(Math.random()*3);const warm=pick([[255,226,170],[255,236,200],[255,214,150]]);
- await preload([A('assets/manolo/trato.webp'),A(p.card),A('assets/tito/avatar.webp'),A('assets/mano/base.webp')]);
+ await preload([A('assets/manolo/trato.webp'),A(p.card),A('assets/tito/avatar.webp'),A('assets/brand/escudo.webp')]);
  const crestSVG=club&&club.crest?`<svg viewBox="-60 -60 120 120">${club.crest}</svg>`:'';
  if(!reduced){
   // 1 · despacho
@@ -307,13 +307,13 @@ async function fichaje({p,club,roberto,tito}){if(running)return;running=true;SND
 /* ================= SOBRE ================= */
 const THEMES={manita:{a1:'#4a0f19',a2:'#8a2433'},baltico:{a1:'#132433',a2:'#2b4f66'},porteros:{a1:'#10291d',a2:'#245a3e'},pasaporte:{a1:'#2a1838',a2:'#5a3473'},jornada:{a1:'#3a2410',a2:'#7a5222'}};
 async function sobre({items,theme}){if(running)return;running=true;SND.unlock();const L=mount();const reduced=CFG.reduced();theme=theme||{};const th=THEMES[theme.key]||THEMES.manita;
- await preload(items.map(i=>A(i.p.card)).concat([A('assets/mano/base.webp')]));
+ await preload(items.map(i=>A(i.p.card)).concat([A('assets/brand/escudo.webp')]));
  // escenario: foco cenital
  scene=(()=>{const st=performance.now()/1000;return()=>{const t=performance.now()/1000-st;cx.fillStyle='#030203';cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H*.42,10,W/2,H*.46,H*.6);g.addColorStop(0,'rgba(120,40,50,.35)');g.addColorStop(.5,'rgba(40,14,18,.25)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
   cx.save();cx.globalCompositeOperation='lighter';const c=cx.createLinearGradient(W/2,0,W/2,H*.8);c.addColorStop(0,'rgba(255,235,200,.10)');c.addColorStop(1,'rgba(255,235,200,0)');cx.fillStyle=c;cx.beginPath();cx.moveTo(W/2-30,0);cx.lineTo(W/2+30,0);cx.lineTo(W/2+W*.45,H*.82);cx.lineTo(W/2-W*.45,H*.82);cx.fill();
   for(let i=0;i<14;i++){const x=(Math.sin(i*91.7+t*.15)*.5+.5)*W,y=((i*0.137+t*.03)%1)*H;cx.fillStyle='rgba(255,220,170,.08)';cx.fillRect(x,y,1.5,1.5)}cx.restore()}})();
  const flags=[...new Set(items.flatMap(i=>i.p.flags||[]))].slice(0,4).join(' ');
- const P3=el(L,'mx-pack3d',`<div class="mx-pack" style="transform:translateY(40px) scale(.72) rotateX(10deg);--a1:${th.a1};--a2:${th.a2}"><div class="mx-pk"><div class="wm">MANITA</div><img class="em" src="${A('assets/mano/base.webp')}" alt=""><div class="lb"><b>${esc(theme.title||'Sobre de la Manita')}</b><span>${esc(theme.sub||items.length+(items.length>1?' futbolistas':' futbolista'))}</span></div></div><div class="mx-strip"></div><div class="mx-slit"></div></div>`);
+ const P3=el(L,'mx-pack3d',`<div class="mx-pack" style="transform:translateY(40px) scale(.72) rotateX(10deg);--a1:${th.a1};--a2:${th.a2}"><div class="mx-pk"><div class="wm">MANITA</div><img class="em" src="${A('assets/brand/escudo.webp')}" alt=""><div class="lb"><b>${esc(theme.title||'Sobre de la Manita')}</b><span>${esc(theme.sub||items.length+(items.length>1?' futbolistas':' futbolista'))}</span></div></div><div class="mx-strip"></div><div class="mx-slit"></div></div>`);
  el(L,'mx-refl');const hint=el(L,'mx-hint','DESLIZA O TOCA PARA ABRIR');
  const pack=P3.querySelector('.mx-pack');
  if(!reduced){requestAnimationFrame(()=>{pack.style.transform='none'});SND.whoosh(true);await wait(1100);pack.animate([{transform:'translateY(0) rotateZ(0)'},{transform:'translateY(-8px) rotateZ(-.6deg)'},{transform:'translateY(0) rotateZ(0)'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'})}
