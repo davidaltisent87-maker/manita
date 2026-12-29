@@ -108,7 +108,7 @@ async function recipe(r){if(shopBusy||$('.modal.rcp'))return;if(S.pend&&S.pend.o
 
 /* ---------- PASAPORTE: mapa mundial ---------- */
 const W2=window.M2W||{sh:[],iso:{}};
-const ISO_P={};PL.forEach(p=>{const c=(W2.iso[p.cid]||'').replace('GB-ENG','GB');if(c)(ISO_P[c]=ISO_P[c]||[]).push(p)});
+const ISO_P={};PL.forEach(p=>{const c=(W2.iso[p.cid]||'').replace(/^GB-[A-Z]+$/,'GB');if(c)(ISO_P[c]=ISO_P[c]||[]).push(p)});
 const REGS=['África','Europa','Asia','América','Oceanía'];const BASE=new Set(Object.values(W2.base||{}).flat());
 let BB=null;function bboxes(){if(BB)return BB;BB={};for(const s of W2.sh){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const nums=(s[3]||'').match(/-?\d+(\.\d+)?/g)||[];for(let i=0;i+1<nums.length;i+=2){const x=+nums[i],y=+nums[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(s[4]){x0=Math.min(x0,s[4][0]-4);x1=Math.max(x1,s[4][0]+4);y0=Math.min(y0,s[4][1]-4);y1=Math.max(y1,s[4][1]+4)}BB[s[0]]=[x0,y0,x1,y1]}return BB}
 function cState(code){const ps=ISO_P[code];if(!ps)return'none';if(ps.some(p=>S.sellos[p.nacs[0]]))return'seal';if(ps.some(p=>S.col.includes(p.id)))return'disc';return'pub'}
