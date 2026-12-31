@@ -107,10 +107,10 @@ window.M2L={
 7100:{g:"¡Bekzod Yusupov! Semáforo en verde: ¡gol!",f:"Bekzod falla. Semáforo en rojo.",r:"Bekzod Yusupov, El Semáforo. Hasta su entrenador tiene que esperar."},
 7115:{p:"¡Šimon Kováčik! Y eso que había anunciado la catástrofe.",e:"Gol a Šimon. Por fin ha acertado un pronóstico.",r:"Šimon Kováčik, El Cenizo. Dice que vas a perder. Y ganas."},
 7168:{g:"¡Lucien St. Rose! Gol torcido, como el escudo. Y precioso.",f:"Lucien falla. Hasta los escudos torcidos tienen días malos.",r:"Lucien St. Rose, El Escudo Torcido. No le cambies el dibujo."},
-7022:{g:"¡Isidro Nguema! Seguridad máxima: gol garantizado.",f:"Isidro falla. Fallo de seguridad.",r:"Isidro Nguema, El Seguridad. Con él, todo bajo control."},
-7020:{g:"¡Lansana Kourouma! Un peluche con pegada.",f:"Lansana falla. Pide un abrazo, que lo necesita.",r:"Lansana Kourouma, El Peluche. Blandito por fuera, duro dentro del área."},
-7071:{g:"¡Tariel Tsintsadze! Prueba a decirlo tres veces rápido. Gol.",f:"Tariel falla. Más difícil que pronunciar su apellido.",r:"Tariel Tsintsadze, El Trabalenguas. Primero aprende a decir su nombre."},
-7039:{p:"¡Célestin Mugisha! ¡Para y se va al recreo!",e:"Gol a Célestin. Se le ha acabado el recreo.",r:"Célestin Mugisha, El Recreo. Juega como si sonara el timbre."}
+7022:{tito:"No sé si ponerlo de central o contratárselo a la discoteca.",g:"¡Isidro Nguema! Seguridad máxima: gol garantizado.",f:"Isidro falla. Fallo de seguridad.",r:"Isidro Nguema, El Seguridad. Con él, todo bajo control."},
+7020:{tito:"Lleva años intentando ser titular. El hipopótamo lo consiguió en una tarde.",g:"¡Lansana Kourouma! Un peluche con pegada.",f:"Lansana falla. Pide un abrazo, que lo necesita.",r:"Lansana Kourouma, El Peluche. Blandito por fuera, duro dentro del área."},
+7071:{tito:"Me sé de memoria su nombre. Lo que no sé es cómo cojones pronunciarlo.",g:"¡Tariel Tsintsadze! Prueba a decirlo tres veces rápido. Gol.",f:"Tariel falla. Más difícil que pronunciar su apellido.",r:"Tariel Tsintsadze, El Trabalenguas. Primero aprende a decir su nombre."},
+7039:{tito:"A este, para acabar un entrenamiento, le tengo que tocar el timbre.",p:"¡Célestin Mugisha! ¡Para y se va al recreo!",e:"Gol a Célestin. Se le ha acabado el recreo.",r:"Célestin Mugisha, El Recreo. Juega como si sonara el timbre."}
 };
 /* Frases genéricas de Tito (para variar y para el rival) */
 window.M2T={
