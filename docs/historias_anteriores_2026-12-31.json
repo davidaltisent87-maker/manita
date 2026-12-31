@@ -1,0 +1,40 @@
+[
+ {
+  "id": 7191,
+  "cid": "M191",
+  "nombre": "Mika Kila",
+  "bio_anterior": "En el periódico de su colegio entrevistaba siempre al suplente antes que a la estrella. Una vez le preguntaron por qué, y respondió: «Al que marca ya lo conoce todo el mundo». Ahora, después de cada victoria, busca al compañero que menos ha jugado y se asegura de que también salga en la foto.",
+  "frases_anteriores": "7191:{g:\"¡Mika Kila! Y en la foto sale el suplente, como siempre.\",f:\"Mika falla. Ya está entrevistando al portero rival.\",r:\"Mika Kila, El Reportero. Siempre busca al que nadie mira.\"}"
+ },
+ {
+  "id": 7056,
+  "cid": "M056",
+  "nombre": "Faisal Al-Harbi",
+  "bio_anterior": "En su primer desplazamiento con su equipo italiano se equivocó de planta del hotel y acabó en una celebración de bodas. Cuando sus compañeros lo encontraron, llevaba media hora bailando con los novios. Desde entonces, el matrimonio le escribe cada aniversario. Faisal nunca recuerda la fecha, pero fue el primer futbolista al que invitaron a bautizar al hijo de unos desconocidos.",
+  "frases_anteriores": "7056:{g:\"¡Faisal Al-Harbi! Planta correcta: gol.\",f:\"Faisal se ha equivocado de planta. Seguro que está en una boda.\",r:\"Faisal Al-Harbi, El Ascensor. Si se pierde, búscalo bailando.\"}"
+ },
+ {
+  "id": 7022,
+  "cid": "M022",
+  "nombre": "Isidro Nguema",
+  "roberto_anterior": "Isidro Nguema, El Seguridad. Con él, todo bajo control."
+ },
+ {
+  "id": 7020,
+  "cid": "M020",
+  "nombre": "Lansana Kourouma",
+  "roberto_anterior": "Lansana Kourouma, El Peluche. Blandito por fuera, duro dentro del área."
+ },
+ {
+  "id": 7071,
+  "cid": "M071",
+  "nombre": "Tariel Tsintsadze",
+  "roberto_anterior": "Tariel Tsintsadze, El Trabalenguas. Primero aprende a decir su nombre."
+ },
+ {
+  "id": 7039,
+  "cid": "M039",
+  "nombre": "Célestin Mugisha",
+  "roberto_anterior": "Célestin Mugisha, El Recreo. Juega como si sonara el timbre."
+ }
+]

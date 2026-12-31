@@ -33,10 +33,10 @@ window.M2L={
 7066:{g:"¡Andreas Ioannou! ¡Toma limonada, portero!",f:"Andreas falla. Ya está buscando un limón para regalármelo.",r:"Andreas Ioannou, El Limón. Si lo sientas, te regala limones."},
 7013:{g:"¡Karim El-Sayed! Ya tiene titular para su crónica.",f:"Karim falla. Esta noche la crónica habla de otra cosa.",r:"Karim El-Sayed, El Manuscrito. Te escribe una crónica de cada partido."},
 7128:{g:"¡Mantas Petrauskas! ¡Canasta! Perdón… ¡golazo!",f:"Mantas ha lanzado como si fuera un tiro libre de baloncesto. Fatal.",r:"Mantas Petrauskas, El Salto. Celebra encestando. Cuidado con el fisio."},
-7056:{g:"¡Faisal Al-Harbi! Planta correcta: gol.",f:"Faisal se ha equivocado de planta. Seguro que está en una boda.",r:"Faisal Al-Harbi, El Ascensor. Si se pierde, búscalo bailando."},
+7056:{tito:"Le he dicho que si quiere seguir subiendo pisos, que empiece por subirnos en la clasificación.",g:"¡Faisal Al-Harbi! Más rápido que el ascensor: gol.",f:"Faisal falla. Hoy le ha ganado el ascensor.",r:"Presidente, es el único fichaje que te pide la planta dieciocho en lugar de una prima por victoria."},
 7004:{g:"¡Kabelo Molefe! Kilómetro cero hasta la red.",f:"Kabelo falla. Se le ha salido la cadena.",r:"Kabelo Molefe, Kilómetro Cero. Te arregla la bici y la carrera."},
 7131:{p:"¡Liam Borg! Hasta el árbitro le choca la mano.",e:"Gol a Liam. Ni su amigo el árbitro le puede ayudar.",r:"Liam Borg, El Colega del Árbitro. Se lleva bien hasta con el que le saca tarjetas."},
-7191:{g:"¡Mika Kila! Y en la foto sale el suplente, como siempre.",f:"Mika falla. Ya está entrevistando al portero rival.",r:"Mika Kila, El Reportero. Siempre busca al que nadie mira."},
+7191:{tito:"Este cabrón ha conseguido que los periodistas entrenen más que algunos de mis delanteros.",g:"¡Mika Kila! Gol… y encima se lo narra él mismo.",f:"Mika falla. Ya puede preparar la respuesta para la rueda de prensa.",r:"Presidente, te llevas a un gran lanzador y un reportero que consigue que la prensa se trague sus propias palabras."},
 7147:{g:"¡Jalen Joseph! Fecha correcta, gol correcto.",f:"Jalen se ha equivocado de día. El gol era mañana.",r:"Jalen Joseph, El Cartel. No le dejes imprimir nada."},
 7055:{g:"¡Farid Ahmadi! Más mérito tenía la portería de cartón.",f:"Farid falla. La portería de cartón se habría caído igual.",r:"Farid Ahmadi, El Constructor. Si se cae la portería, la levanta."},
 7176:{g:"¡Ravi Persaud! Ha hablado la mitad y ha pensado el doble.",f:"Ravi falla. Su abuela ya le avisó: habla menos.",r:"Ravi Persaud, El Dominó. Imbatible… menos contra su abuela."},
@@ -107,10 +107,10 @@ window.M2L={
 7100:{g:"¡Bekzod Yusupov! Semáforo en verde: ¡gol!",f:"Bekzod falla. Semáforo en rojo.",r:"Bekzod Yusupov, El Semáforo. Hasta su entrenador tiene que esperar."},
 7115:{p:"¡Šimon Kováčik! Y eso que había anunciado la catástrofe.",e:"Gol a Šimon. Por fin ha acertado un pronóstico.",r:"Šimon Kováčik, El Cenizo. Dice que vas a perder. Y ganas."},
 7168:{g:"¡Lucien St. Rose! Gol torcido, como el escudo. Y precioso.",f:"Lucien falla. Hasta los escudos torcidos tienen días malos.",r:"Lucien St. Rose, El Escudo Torcido. No le cambies el dibujo."},
-7022:{tito:"No sé si ponerlo de central o contratárselo a la discoteca.",g:"¡Isidro Nguema! Seguridad máxima: gol garantizado.",f:"Isidro falla. Fallo de seguridad.",r:"Isidro Nguema, El Seguridad. Con él, todo bajo control."},
-7020:{tito:"Lleva años intentando ser titular. El hipopótamo lo consiguió en una tarde.",g:"¡Lansana Kourouma! Un peluche con pegada.",f:"Lansana falla. Pide un abrazo, que lo necesita.",r:"Lansana Kourouma, El Peluche. Blandito por fuera, duro dentro del área."},
-7071:{tito:"Me sé de memoria su nombre. Lo que no sé es cómo cojones pronunciarlo.",g:"¡Tariel Tsintsadze! Prueba a decirlo tres veces rápido. Gol.",f:"Tariel falla. Más difícil que pronunciar su apellido.",r:"Tariel Tsintsadze, El Trabalenguas. Primero aprende a decir su nombre."},
-7039:{tito:"A este, para acabar un entrenamiento, le tengo que tocar el timbre.",p:"¡Célestin Mugisha! ¡Para y se va al recreo!",e:"Gol a Célestin. Se le ha acabado el recreo.",r:"Célestin Mugisha, El Recreo. Juega como si sonara el timbre."}
+7022:{tito:"No sé si ponerlo de central o contratárselo a la discoteca.",g:"¡Isidro Nguema! Seguridad máxima: gol garantizado.",f:"Isidro falla. Fallo de seguridad.",r:"Presidente, este te cierra la defensa y, si Tito sigue perdiendo, también le cierra la puerta del vestuario."},
+7020:{tito:"Lleva años intentando ser titular. El hipopótamo lo consiguió en una tarde.",g:"¡Lansana Kourouma! Un peluche con pegada.",f:"Lansana falla. Pide un abrazo, que lo necesita.",r:"Te lo llevas por futbolista y te ahorras contratar una mascota. Negocio redondo, presidente."},
+7071:{tito:"Me sé de memoria su nombre. Lo que no sé es cómo cojones pronunciarlo.",g:"¡Tariel Tsintsadze! Prueba a decirlo tres veces rápido. Gol.",f:"Tariel falla. Más difícil que pronunciar su apellido.",r:"Presidente, te llevas un futbolista. Los otros dos nombres te los regalo."},
+7039:{tito:"A este, para acabar un entrenamiento, le tengo que tocar el timbre.",p:"¡Célestin Mugisha! ¡Para y se va al recreo!",e:"Gol a Célestin. Se le ha acabado el recreo.",r:"Presidente, este todavía juega por diversión. No dejes que Tito le quite las ganas."}
 };
 /* Frases genéricas de Tito (para variar y para el rival) */
 window.M2T={
