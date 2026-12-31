@@ -450,7 +450,7 @@ function home(){NAV='home';if(S.first)return welcome();autoLine();const R=retosH
  else if(S.fichas>=ECO.carta)tip=['bienvenida',`Tienes 🪙 ${nf(S.fichas)}. Abre un sobre en la Tienda: cada futbolista nuevo es un país más por conquistar.`];
  else if(dup)tip=['alerta',`Tienes ${dup} repetido${dup>1?'s':''}. En la Tienda, «Intercambio», Roberto te los cambia por futbolistas.`];
  else if(nSel<3)tip=['analisis','Marca con futbolistas distintos para sellar más países. Cámbialos en «Plantilla».'];
- else tip=['victoria','Cumple los retos de hoy y gana fichas para el próximo sobre.'];
+ else tip=['victoria','Mira tus Misiones de Club: 3 de las semanales te dan 2 futbolistas nuevos a elegir.'];
  paint(`<div class="motto"><b>Un gol, un país.</b><span>Conquista el mundo a penaltis · llevas ${nSel} ${nSel==1?'país':'países'}</span></div>
  ${(typeof NET!=='undefined'&&NET.me&&NET.me.code&&!NET.me.left&&!NET.me.done&&Date.now()-(NET.me.at||0)<2*36e5)?`<button class="btn big" id="resume" style="background:linear-gradient(#ffd76a,#e0a92e);color:#231a05">⏯ VOLVER AL PARTIDO · ${esc(NET.me.code)}</button>`:''}
  <div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">PASAPORTE MUNDIAL</div><b>${nSel} / ${nC}</b></div><div class="prog" style="margin-top:6px"><i style="width:${Math.round(nSel/nC*100)}%"></i></div></div>
@@ -801,14 +801,14 @@ async function match(rv){if($('#match'))return;const ov=document.createElement('
  ${arenaHTML()}
  <div class="panel" id="pn"></div>`;
  const AR=mkArena(ov),scene=AR.scene;const fit=()=>{};const pn=ov.querySelector('#pn');const alive=()=>document.body.contains(ov);
- ov.querySelector('#quit').onclick=()=>{const m=modal(`<h3>¿Abandonar la tanda?</h3><p class="small">Si sales ahora no se cuenta la tanda: ni fichas, ni sellos, ni retos.</p><button class="btn" id="y">Salir</button><button class="btn g" id="n" style="margin-top:8px">Seguir jugando</button>`);m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{m.remove();if(window.drums)drums(false);ov.remove();if(rv.onQuit)rv.onQuit();home()}};
+ ov.querySelector('#quit').onclick=()=>{const m=modal(`<h3>¿Abandonar la tanda?</h3><p class="small">Si sales ahora no se cuenta la tanda: ni fichas, ni sellos, ni misiones.</p><button class="btn" id="y">Salir</button><button class="btn g" id="n" style="margin-top:8px">Seguir jugando</button>`);m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{m.remove();if(window.drums)drums(false);ov.remove();if(rv.onQuit)rv.onQuit();home()}};
  AR.banner((S.std&&S.std.banner)||('¡Vamos '+(S.club||'equipo')+'!'));const KMY=window.kitOf?kitOf(S.std,false):null,KRV=window.kitOf?kitOf(rv.kit||(rv.kit=pick(kitPresets)),true,S.std||{}):null;AR.stadium((S.std||{}).goal);
  const dots=()=>{const row=(a,el)=>{const arr=a.length<=5?a:a.slice(-5);ov.querySelector(el).innerHTML=Array.from({length:5},(_,i)=>`<i class="${arr[i]=='gol'?'g':arr[i]?'f':''}"></i>`).join('')};row(me.res,'#d1');row(op.res,'#d2');ov.querySelector('#sc').textContent=`${tally(me.res)} – ${tally(op.res)}`};dots();
  const over=()=>{const a=me.res,b=op.res,x=tally(a),y=tally(b);if(a.length<5||b.length<5)return false;return a.length==b.length&&x!=y};
  async function anim(sd,sq,kd,kq,out){whistle();await wait(450);kick();await AR.play(sd,sq,kd,out);
   if(out=='parada'){SND.hit&&SND.hit()}else if(out=='fuera'){post()}else{SND.applause&&SND.applause(1.6,sq=='gold'?1.2:.8)}
   await wait(1300);AR.reset()}
- const seal=p=>{p.nacs.forEach(n=>{if(!S.sellos[n]&&!st.pend[n]){st.pend[n]=p.id;st.newSeals.push(n);stampFx(n)}})};   // se confirman al terminar la tanda
+ const seal=p=>{(p.pos=='POR'?(st.sv=st.sv||[]):(st.sc=st.sc||[])).push(p.id);p.nacs.forEach(n=>{if(!S.sellos[n]&&!st.pend[n]){st.pend[n]=p.id;st.newSeals.push(n);stampFx(n)}})};   // se confirman al terminar la tanda
  const colorTxt=q=>q=='gold'?'<span class="dG">DORADO</span>':q=='green'?'<span class="dV">VERDE</span>':'<span class="dR">ROJO</span>';
  const dirPick=(ban,limit,what)=>new Promise(res=>{let done=false,tmo=null;const go=d=>{if(done||d===ban)return;done=true;clearTimeout(tmo);ov.querySelectorAll('.atg').forEach(t=>{t.classList.remove('on');t.onclick=null});scene.onpointerdown=scene.onpointerup=null;AR.mark(d);res(d)};
   pn.insertAdjacentHTML('beforeend',`<div class="dirs">${['⬅ Izquierda','⬆ Centro','Derecha ➡'].map((t,k)=>`<button data-d="${k}">${t}</button>`).join('')}</div><div class="small muted" style="text-align:center">También puedes tocar la portería o deslizar el dedo hacia ella.</div>`);
@@ -840,7 +840,7 @@ async function match(rv){if($('#match'))return;const ov=document.createElement('
  // ---- final
  if(window.drums)drums(false);Object.entries(st.pend).forEach(([c,id])=>{if(!S.sellos[c])S.sellos[c]={p:id,d:today()}});const win=tally(me.res)>tally(op.res);logMatch(st,'cpu',win);S.tandas++;if(win)S.wins++;S.stats.gold+=st.gold;S.stats.saves+=st.saves;S.stats.goals+=st.goals;saveTechniques(st);
  const R=retosHoy();R.run=st.run;const TP=tandaPay(win,st,'cpu'),pay=TP.pay;S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'cpu',r:rv.name+' (máquina)',a:tally(me.res),b:tally(op.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);save();
- retoAdd('tandas');if(win)retoAdd('wins');if(st.gold)retoAdd('gold',st.gold);if(st.saves)retoAdd('saves',st.saves);if(st.best)retoAdd('racha',st.best,true);if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);
+ retoAdd('tandas');if(win)retoAdd('wins');if(st.gold)retoAdd('gold',st.gold);if(st.saves)retoAdd('saves',st.saves);if(st.best)retoAdd('racha',st.best,true);if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);if(window.misMatch)misMatch(st,win,'cpu');
  try{win?(SND.motif&&SND.motif()):0}catch(e){}
  ov.innerHTML=`<div class="panel" style="justify-content:center;text-align:center;padding-top:max(24px,env(safe-area-inset-top))"><img src="assets/tito/${win?'victoria':'derrota'}.webp" alt="Tito Pizarra" style="width:100%;max-height:34svh;object-fit:cover;object-position:50% 20%;border-radius:16px">
   <div style="font:900 34px Georgia,serif;color:${win?'var(--gold2)':'#e7d3c0'}">${win?'¡VICTORIA!':'DERROTA'}</div><div style="font:700 22px Georgia,serif">${tally(me.res)} – ${tally(op.res)}</div>
@@ -874,4 +874,4 @@ function rob(){NAV='rob';const dup=owned().filter(id=>S.own[id]>1).map(id=>BY[id
   m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{if(!(S.own[p.id]>0)){m.remove();return rob()}S.own[p.id]--;S.fichas+=ECO.recompra;save();SND.coins&&SND.coins(3);m.remove();rob()}})}
 
 home();
-</script><script src="paul.js?v=2"></script><script src="club.js?v=10"></script><script src="online.js?v=7"></script><script src="voz.js?v=1"></script><script src="cromo.js?v=6"></script></body></html>
+</script><script src="paul.js?v=2"></script><script src="club.js?v=10"></script><script src="online.js?v=8"></script><script src="voz.js?v=1"></script><script src="cromo.js?v=6"></script><script src="misiones.js?v=1"></script></body></html>

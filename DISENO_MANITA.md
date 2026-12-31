@@ -89,3 +89,11 @@ Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Ent
 - Porteros: su media encoge o agranda las zonas hasta ±6 % y afina a la CPU cuando paras tú; paradón activo (paradonPct) solo si aciertan el lado ante un dorado. En online, el sorteo del paradón sale de las dos sales reveladas: es idéntico en los dos móviles.
 - La máquina elige el continente del portero con la misma probabilidad (no según cuántos hay en el catálogo).
 - Tope contra amigos: +30 % solo las 5 primeras tandas del día; después, 15 %.
+
+## 5e. Misiones de Club (31-12-2026, aplicadas · misiones.js)
+- Diarias: 3 al día (juega, dorados, paradas, victorias, goles, racha, sellar), 30–50 fichas cada una: el mismo presupuesto que los antiguos retos. Se quita la carta diaria por completar los 3, para que no haga falta entrar todos los días.
+- Semanales: 5 adaptadas a la colección (técnicas, países, continentes, porteros distintos, victorias, dorados, sellos). Con 3: 2 elecciones de 1 futbolista nuevo entre 3, más 60 fichas. Con las 5: +60 fichas. Se renuevan el lunes.
+- Hazañas permanentes (S.mis.haz, nunca se borran): 25/50/100/198 países, los 5 continentes completos, dorados (50/250/1.000), paradas (25/100/500) y victorias (10/50/200). Maestro de las Canicas y Estrella de campeón quedan bloqueadas hasta el servidor.
+- Resumen de la semana: se guardan las 12 últimas (tandas, victorias, derrotas, goles, paradas, dorados, países descubiertos y sellados, mejor futbolista). El lunes sale un botón en Inicio, y desde Misiones se consultan cuando quieras.
+- Arquitectura competitiva: S.comp queda reservado (ruta, copa y cromoduelo en null). No hay divisiones ni clasificaciones ficticias, y nada jugado contra la CPU cuenta.
+- Economía (docs/simulador_economia.py, Monte Carlo con 60 partidas por perfil): el habitual completa al mismo ritmo que antes (≈13 semanas en el modelo), el ocasional pasa de 155 a 187 cromos a las 24 semanas y el intensivo no cambia (≈5–6 semanas). Con la futura Ruta Mundial, el habitual se adelantaría unas 2 semanas: hay que compensarlo antes de activarla.

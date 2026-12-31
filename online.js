@@ -248,7 +248,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
   const cd=document.createElement('div');cd.className='timer';pn.appendChild(cd);const end=performance.now()+limit;const tk=()=>{if(done)return;const left=Math.max(0,Math.ceil((end-performance.now())/1000));cd.innerHTML=`<i style="width:${Math.max(0,(end-performance.now())/limit*100)}%"></i><span>${left} s · si no eliges, ${what} al centro</span>`;if(left<=0){toast('Sin elegir: centro');go(1)}else tmo=setTimeout(tk,250)};tk()});
  const waitBox=t=>{pn.innerHTML=`<div class="res" style="font-size:16px"><span class="spin"></span> ${t}</div><div class="small muted" id="cn" style="text-align:center"></div>`;const up=()=>{const c=pn.querySelector('#cn');if(c)c.textContent=oppAlive()?'Rival conectado':'El rival no responde… esperando a que vuelva (puede reconectarse).'};up();return setInterval(up,3000)};
  // Los sellos quedan PENDIENTES hasta que el partido termina de forma válida (un partido anulado no sella nada).
- const seal=p=>{p.nacs.forEach(c=>{if(!S.sellos[c]&&!st.pend[c]){st.pend[c]=p.id;st.newSeals.push(c);if(!replay&&window.stampFx)stampFx(c)}})};
+ const seal=p=>{(p.pos=='POR'?(st.sv=st.sv||[]):(st.sc=st.sc||[])).push(p.id);p.nacs.forEach(c=>{if(!S.sellos[c]&&!st.pend[c]){st.pend[c]=p.id;st.newSeals.push(c);if(!replay&&window.stampFx)stampFx(c)}})};
  const applySeals=()=>{Object.entries(st.pend).forEach(([c,id])=>{if(!S.sellos[c])S.sellos[c]={p:id,d:today()}})};
  const live=()=>document.body.contains(ov)&&NET.me===me;
  let replay=!!resume,aborted=false;
@@ -298,7 +298,7 @@ async function onlineMatch(resume){const me=NET.me,o0=NET.opp,n=me.n;hbStart();
   const TP=tandaPay(win,st,'amigo');pay=TP.pay;S.lastTP=TP;
   S.hist=S.hist||[];S.hist.unshift({t:Date.now(),m:'amigo',r:NET.opp.club||'Rival',a:tally(A.res),b:tally(B.res),s:st.newSeals,w:win});S.hist=S.hist.slice(0,30);
   const ks=Object.keys(S.done);if(ks.length>60)ks.sort((a,b)=>S.done[a]-S.done[b]).slice(0,ks.length-60).forEach(k=>delete S.done[k]);
-  applySeals();if(window.logMatch)logMatch(st,'amigo',win);save();retoAdd('tandas');if(win)retoAdd('wins');if(st.gold)retoAdd('gold',st.gold);if(st.saves)retoAdd('saves',st.saves);if(st.best)retoAdd('racha',st.best,true);if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);cloudSave(true)}
+  applySeals();if(window.logMatch)logMatch(st,'amigo',win);save();retoAdd('tandas');if(win)retoAdd('wins');if(st.gold)retoAdd('gold',st.gold);if(st.saves)retoAdd('saves',st.saves);if(st.best)retoAdd('racha',st.best,true);if(st.newSeals.length)retoAdd('sellos',st.newSeals.length);if(window.misMatch)misMatch(st,win,'amigo');cloudSave(true)}
  NET.me.done=1;await netSave();try{win?(SND.motif&&SND.motif()):0}catch(e){}
  const endView=()=>{const o=NET.opp||{};const wantRv=NET.me.rv===n+1,oppRv=o.rv===n+1||o.n===n+1;
   ov.innerHTML=`<div class="panel" style="justify-content:center;text-align:center;padding-top:max(24px,env(safe-area-inset-top))"><img src="assets/tito/${win?'victoria':'derrota'}.webp" alt="Tito Pizarra" style="width:100%;max-height:28svh;object-fit:cover;object-position:50% 20%;border-radius:16px">
