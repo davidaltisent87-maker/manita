@@ -111,7 +111,7 @@ function play(o){const me=BY[o.mine],th=BY[o.rv.their];const bk={sh:S.line.sh.sl
  // el cromo de la mesa no tira: si solo tienes ese ejemplar, sale de la alineación para este duelo
  if(S.own[me.id]<2&&S.line.sh.includes(me.id)){const sub=myShooters().filter(p=>p.id!=me.id&&!S.line.sh.includes(p.id)).sort((a,b)=>med(b)-med(a))[0];if(sub)S.line.sh=S.line.sh.map(x=>x==me.id?sub.id:x)}save();
  const rsh=shuffle(FIELD.filter(p=>p.id!=th.id&&!S.line.sh.includes(p.id))).slice(0,5);
- const rv={name:o.rv.name,title:'⚔️ CROMODUELO · '+esc(me.ap)+' vs '+esc(th.ap)+' en la mesa',sh:rsh,gk:pick(GKS.filter(p=>p.id!=S.line.gk)),noIn:S.own[me.id]<2?me.id:null,
+ const rv={name:o.rv.name,title:'⚔️ CROMODUELO · '+esc(me.ap)+' vs '+esc(th.ap)+' en la mesa',sh:rsh,gk:pickGKfair(S.line.gk),noIn:S.own[me.id]<2?me.id:null,
   onStart:restore,onQuit:restore,onEnd:(win)=>{o.st='done';o.win=win;o.end=Date.now();const W=wk();if(win&&W.n<CD.max)W.n++;save();setTimeout(()=>result(o,win),700)}};
  preMatch(rv);
  const pm=$('#pm');if(pm){const b=pm.querySelector('#bk');if(b){const f=b.onclick;b.onclick=()=>{restore();f&&f()}}}}

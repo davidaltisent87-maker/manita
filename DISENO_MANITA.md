@@ -81,3 +81,11 @@ Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Ent
 3. Servidor.
 4. Cromoduelo en directo real.
 5. Biografías.
+
+## 5d. Calibración competitiva (31-12-2026, aplicada)
+- La dificultad sale de los atributos de la carta: PRE → zona válida, TEM → zona dorada, CON → duración (más control, línea más lenta). El QL queda solo como respaldo.
+- Objetivos con jugador de nivel bueno (error ≈ 60 ms): neutro ≈ 73,5 %, desfavorable ≈ 50 %, favorable ≈ 78,5 %. Tam-Tam: ≈ 71 % en neutro, mejor técnica para expertos y la más dura para principiantes (especialista).
+- Ranking individual en neutro: del ≈ 57 % al ≈ 79 %; correlación media de carta ↔ P(gol) ≈ 0,9.
+- Porteros: su media encoge o agranda las zonas hasta ±6 % y afina a la CPU cuando paras tú; paradón activo (paradonPct) solo si aciertan el lado ante un dorado. En online, el sorteo del paradón sale de las dos sales reveladas: es idéntico en los dos móviles.
+- La máquina elige el continente del portero con la misma probabilidad (no según cuántos hay en el catálogo).
+- Tope contra amigos: +30 % solo las 5 primeras tandas del día; después, 15 %.
