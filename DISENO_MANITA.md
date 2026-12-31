@@ -50,7 +50,7 @@ Modos: **Cromoduelo** (principal), **Amistoso con un amigo** (sin riesgo), **Ent
 ## 5c. Identidad visual (norma obligatoria)
 - Escudo oficial: la M dorada con laureles (assets/brand/manita-escudo-oficial.png). Sustituye al logo anterior en la app: cabecera, bienvenida, sobres, reverso de cromos, cabecera de todas las cartas, favicon e icono de la app (192/512).
 - **Los 198 futbolistas deben llevar el escudo en el pecho de su camiseta**, porteros y lanzadores, con libertad de colores y diseños, sin tocar las caras aprobadas. El catálogo no se da por terminado hasta que todos cumplan.
-- Estado (24-12-2026): ya llevan el escudo en el pecho Dara Vannak (KH-001), Kellan Joseph (VC-001) y todos los de los lotes 7 a 18 (ML, LA, GR, GM, TL, CO, RS, JO, NA, LU, SD, BY, IQ, ER, MD, OM, LI, GA, TJ, MC, SL, QA, BG, LR, KW, HU, TD, BH, ZW, MV, SY, SC, SM, MR, BN-001). Pendientes de la revisión global de vestimenta: los 109 originales y los lotes 2 a 6, salvo KH y VC. Se hará con edición de imagen que conserve rasgos, no pegando el logo encima.
+- Estado (31-12-2026): revisión de vestuario hecha sobre los 198. 28 retratos de los lotes 2-6 bordados, 20 cartas históricas sin escudo bordadas, 22 con «M sola» o escudo no oficial sustituidas por el oficial (se limpia el antiguo y se borda encima), y sus rostros de primer plano igualados. Las demás ya llevaban la M con laurel. Bordado por composición local: solo cambia la zona del pecho, la cara y el resto de la foto quedan intactos. Casos a vigilar: M160 (escudo tapado en parte por la chaqueta), SY/SM/MR (el escudo queda fuera del encuadre de la carta).
 
 ## 6. Monetización
 - No se venden sobres con dinero real (riesgo de pagar para ganar y riesgo legal, al poder disputarse los cromos).
