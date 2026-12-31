@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sb .tm{font-size:12px;font-weight:800;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb .sc{font:900 26px/1 Georgia,serif;color:var(--gold2)}
 .dots{display:flex;gap:4px;justify-content:center;margin-top:4px}.dots i{width:11px;height:11px;border-radius:50%;background:#2a201c;border:1px solid #4a3a30;display:block}
-.dots i.g{background:var(--green);border-color:var(--green)}.dots i.f{background:var(--red);border-color:var(--red)}.dots i.n{box-shadow:0 0 0 2px var(--gold)}
+.dots i.g{background:var(--green);border-color:var(--green)}.flimg{height:1em;width:auto;vertical-align:-.12em;border-radius:2px;display:inline-block}.dots i.f{background:var(--red);border-color:var(--red)}.dots i.n{box-shadow:0 0 0 2px var(--gold)}
 .scene{position:relative;height:44svh;min-height:240px;transition:height .25s;overflow:hidden;background:#05070a}
 .world{position:absolute;top:0;height:100%}
 .world img.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -193,7 +193,7 @@ input.name{width:100%;padding:14px;border-radius:12px;border:1px solid #6b4a2c;b
 .motto{text-align:center;margin:2px 0 10px}.motto b{display:block;font:italic 800 22px Georgia,serif;color:var(--gold2);letter-spacing:.01em}.motto span{display:block;font:600 12px system-ui;color:#b8a582;letter-spacing:.04em;margin-top:2px}
 #match .arenaStriker.runup{animation:runup .19s ease-in-out infinite alternate}@keyframes runup{from{translate:0 0}to{translate:0 -1.6%}}
 </style><link rel="stylesheet" href="manita-card.css?v=1"></head><body><div id="app"></div>
-<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manita-stats.js?v=1"></script><script src="manita-card.js?v=1"></script><script src="manim.js?v=9"></script><script src="world.js?v=1"></script><script src="nuevos.js?v=16"></script><script src="kit.js?v=1"></script>
+<script src="lines.js?v=1"></script><script src="data.js?v=4"></script><script src="manita-stats.js?v=1"></script><script src="manita-card.js?v=1"></script><script src="manim.js?v=10"></script><script src="world.js?v=1"></script><script src="nuevos.js?v=17"></script><script src="kit.js?v=1"></script>
 <script>
 'use strict';
 /* =========================================================================
@@ -854,4 +854,4 @@ function rob(){NAV='rob';const dup=owned().filter(id=>S.own[id]>1).map(id=>BY[id
   m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{if(!(S.own[p.id]>0)){m.remove();return rob()}S.own[p.id]--;S.fichas+=ECO.recompra;save();SND.coins&&SND.coins(3);m.remove();rob()}})}
 
 home();
-</script><script src="paul.js?v=2"></script><script src="club.js?v=9"></script><script src="online.js?v=6"></script><script src="voz.js?v=1"></script><script src="cromo.js?v=4"></script></body></html>
+</script><script src="paul.js?v=2"></script><script src="club.js?v=10"></script><script src="online.js?v=6"></script><script src="voz.js?v=1"></script><script src="cromo.js?v=5"></script></body></html>

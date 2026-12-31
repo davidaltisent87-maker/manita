@@ -31,7 +31,7 @@ const left=ms=>{const m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor
 /* ---------- emparejamiento simulado ---------- */
 function findRival(o){const me=BY[o.mine];const need=FIELD.filter(p=>!sealedP(p)&&!S.col.includes(p.id)&&(o.fil=='all'||cont(p)==o.fil));if(!need.length)return null;
  const their=need.slice().sort((a,b)=>Math.abs(med(a)-med(me))-Math.abs(med(b)-med(me))).slice(0,6);return{name:pick(RIVALS),their:pick(their).id}}
-function notify(t,b){toast('⚔️ '+t);try{if(window.Notification&&Notification.permission=='granted'&&document.hidden)new Notification('MANITA · '+t,{body:b,icon:'assets/tito/avatar.webp'})}catch(e){}}
+function notify(t,b){toast('⚔️ '+t);try{if(window.Notification&&Notification.permission=='granted'&&document.hidden)new Notification('MANITA · '+t,{body:String(b||'').replace(/<img[^>]*alt="([^"]*)"[^>]*>/g,'$1').replace(/<[^>]+>/g,''),icon:'assets/tito/avatar.webp'})}catch(e){}}
 let INV=null;
 function tickOffers(){const now=Date.now();let ch=false;
  // una oferta deja de existir si el cromo ya no se puede jugar (protegido, vendido, etc.)
